@@ -1029,50 +1029,58 @@ export const OFFICIAL_REFERENCES = [
 ];
 
 export const CANDIDATE_PROFILE = {
-  name: 'Fadhil Afif',
-  title: 'Football Performance Analyst & Applied Sports Scientist',
-  subtitle: 'S.Pd Sport Physical Coaching (GPA 3.90) · IISMA University of Twente · Python, Tactical & S&C Analytics',
+  name: 'Fadhil Afif, S.Or.',
+  title: 'Applied Sports Scientist & Strength & Conditioning Coach',
+  subtitle: 'B.Sc. in Sport Physical Coaching (S.Or., GPA 3.90/4.00) · IISMA University of Twente · Athlete Testing, Mobility Systems & Sports Analytics (Python)',
   email: 'afif7145@gmail.com',
   linkedin: 'https://linkedin.com/in/fadhil-afif',
   summary:
-    'Applied sport scientist and strength & conditioning coach bridging football physical profiling, longitudinal testing pipelines, matchday workload governance, and Opta/StatsBomb-style tactical scouting automation.',
+    'Applied Sports Scientist, Strength & Conditioning Coach, and former PON XX Papua national rowing athlete bridging floor coaching with evidence-based athlete testing, mobility systems, and applied sports analytics.',
   highlights: [
-    { label: 'Sport Physical Coaching', value: 'GPA 3.90', sub: 'Universitas Pendidikan Indonesia' },
-    { label: 'IISMA Exchange (NL)', value: 'U. of Twente', sub: 'Python · IoT · GIS Modules' },
-    { label: 'National Coaching Staff', value: 'Silver Medal', sub: 'KONI Assistant S&C Coach' },
-    { label: 'Applied Football Stack', value: 'End-to-End', sub: 'Testing · Load · Tactical Video' }
+    { label: 'Sport Physical Coaching', value: 'GPA 3.90', sub: 'B.Sc. (S.Or.) · UPI' },
+    { label: 'IISMA Exchange (NL)', value: 'U. of Twente', sub: '30 ECTS · GIS & Python' },
+    { label: 'National Coaching Staff', value: 'Silver Medal', sub: 'KONI West Java PELATDA' },
+    { label: 'Applied Sports Systems', value: 'Open-Source', sub: 'Testing · Mobility · Scouting' }
   ],
   experience: [
     {
-      role: 'Founding Stretch Trainer & Mobility Dashboard Architect',
-      org: 'Stretchku, Jakarta',
+      role: 'Assisted Stretching & Mobility Trainer (Founding Trainer)',
+      org: 'StretchKu (PT StretchKu Gerak Lentur) · Jakarta',
       period: 'Oct 2026 – Present',
       points: [
-        'Architected the studio’s structured Mobility Assessment Dashboard with standardized SOPs, before/after delta tracking, and non-diagnostic screening guardrails.'
+        'Authored standardized Full-Body Assisted Stretching protocols, bilateral before/after mobility tracking (Apley Scratch, Sit-and-Reach), and non-diagnostic clinical stop-and-referral SOPs.'
       ]
     },
     {
-      role: 'Independent Football Analytics & Video Pipeline Builder',
-      org: 'Sports Auto Studio · DAZN-Scout · Athlete Testing Dashboard',
-      period: '2026 – Present',
+      role: 'Personal Trainer',
+      org: 'FIT HUB (PT Jaya Digital Properti) · Jakarta & Bandung',
+      period: 'Sep 2023 – May 2026',
       points: [
-        'Engineered automated tactical scouting video pipelines (mplsoccer pitch overlays, XTTS-v2 narration, script-aligned subtitles) and strict zero-unit-pooling S&C testing dashboards.'
-      ]
-    },
-    {
-      role: 'Personal Trainer (Top 3 National · 5× Regional Best)',
-      org: 'FIT HUB',
-      period: '2023 – 2026',
-      points: [
-        'Delivered periodized strength & body-recomposition blocks (up to 8% body-fat reduction, +2 kg muscle gain).'
+        'Top 3 Personal Trainers Nationally for Session Conduct (Aug 2024) & Best Selling PT (Jun 2025) across up to 285 coaching hours/month; documented a 10-month single-client Tanita BIA recomposition case study (-16.4 kg / -17.2% BW, -11.5 percentage points body fat, 99.9% lean mass retention).'
       ]
     },
     {
       role: 'Strength & Conditioning Coach',
-      org: 'XGC Elite Basketball & KONI Assistant S&C Coach',
-      period: '2022 – 2023',
+      org: 'XGC Elite Basketball · Bandung',
+      period: 'May 2023 – Aug 2023',
       points: [
-        'Built individualized speed, agility, and injury-prevention programs contributing to a 70% tournament win rate and a KONI national silver medal.'
+        'Administered standardized general physical parameter (TPU) testing batteries and LTAD-aligned strength, agility, endurance, and injury-prevention curricula across four youth cohorts (U-11, U-13, U-14, U-18) for Indonesian Basketball Association (PERBASI) Cup preparation.'
+      ]
+    },
+    {
+      role: 'Strength & Conditioning Assistant Coach',
+      org: 'National Sports Committee of Indonesia (KONI) – West Java',
+      period: 'Aug 2022 – Dec 2022',
+      points: [
+        'Assessed competitive athlete fitness baselines, monitored conditioning readiness, and supported periodization and load adjustments for West Java Regional Training Center (PELATDA) rowing and shooting squads, contributing to a Silver Medal finish.'
+      ]
+    },
+    {
+      role: 'Rowing Athlete (Bandung & West Java / PELATDA)',
+      org: 'Indonesian Rowing and Canoeing Association (PODSI)',
+      period: 'Jan 2020 – Dec 2022',
+      points: [
+        'Represented West Java at the 20th Indonesian National Games (PON XX Papua), training under national-level conditioning, nutrition, and recovery standards.'
       ]
     }
   ]

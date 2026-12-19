@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Applied Sports Science & Performance Analytics Studio — Portfolio Platform by Fadhil Afif",
+  "description": "UEFA Euro 2024 Football Scouting & Applied S&C Benchmarking Studio by Fadhil Afif, S.Or.",
   "scripts": {
     "dev": "vite --port 5174",
     "build": "vite build",

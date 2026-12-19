@@ -78,7 +78,7 @@ export function DossierView() {
       <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
         <div className={`p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6 border-b ${theme.divider}`}>
           <div className="space-y-2 max-w-2xl">
-            <p className={`text-xs font-mono ${theme.muted}`}>Football Performance Analyst &amp; Sports Scientist</p>
+            <p className={`text-xs font-mono ${theme.muted}`}>{CANDIDATE_PROFILE.title}</p>
             <h2 className="font-serif text-3xl leading-tight">{CANDIDATE_PROFILE.name}</h2>
             <p className={`text-xs font-mono ${theme.muted}`}>{CANDIDATE_PROFILE.subtitle}</p>
             <p className={`font-editorial text-[15px] leading-relaxed pt-1 ${theme.mutedStrong}`}>
@@ -300,10 +300,10 @@ export function DossierView() {
             ))}
             <div className="p-5 space-y-1">
               <div className="text-sm font-semibold">
-                UPI (S.Pd Sport Physical Coaching, GPA 3.90) · IISMA University of Twente (NL)
+                UPI (B.Sc. in Sport Physical Coaching, S.Or., GPA 3.90/4.00) · IISMA University of Twente (30 ECTS)
               </div>
               <p className={`text-xs ${theme.muted}`}>
-                Python, IoT, GIS, Performance Analysis, Strength &amp; Conditioning, Sports Medicine, Injury Prevention.
+                Grade A Undergraduate Thesis (rowing ergometer predictors of 2000m PELATDA performance) · Runner-Up (2nd Place), PILMAPRES 2022 FPOK UPI · GIS &amp; Earth Observation Science (Faculty of ITC).
               </p>
             </div>
           </div>

@@ -7,7 +7,7 @@
 ![Data: Hudl StatsBomb Open Data](https://img.shields.io/badge/Data-Hudl%20StatsBomb%20Euro%202024-2DA46F)
 ![Stack: React 19 + Vite + Recharts](https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20Vite%206%20%C2%B7%20Recharts-374151)
 
-Football performance analytics and recruitment scouting application built by **Fadhil Afif** (*S.Pd Sport Physical Coaching, UPI GPA 3.90 · IISMA Exchange, University of Twente*). Converts public UEFA Euro 2024 event streams and peer-reviewed physical testing norms into decision-ready scouting briefs, role rankings, and load monitoring workflows.
+Football performance analytics and recruitment scouting application built by **Fadhil Afif, S.Or.** (*B.Sc. in Sport Physical Coaching, UPI GPA 3.90/4.00 · IISMA Exchange Scholar, University of Twente*). Converts public UEFA Euro 2024 event streams and peer-reviewed physical testing norms into decision-ready scouting briefs, role rankings, and load monitoring workflows.
 
 ---
 
@@ -50,7 +50,7 @@ This application enforces an explicit separation between **real public tournamen
 ## Architecture, Performance & Verification
 
 - **Frontend Stack:** React 19, Vite 6, Tailwind CSS 4, Recharts, `lucide-react`.
-- **Code-Splitting & Chunk Budget:** Route-level `React.lazy` plus `manualChunks` (`vite.config.js`) keeping the main entry chunk `< 90 KiB` (`87.38 KiB` verified) and every production JS chunk `< 500 KiB` (11 chunks, largest `418.27 KiB`), enforced automatically by `npm run verify:chunks`.
+- **Code-Splitting & Chunk Budget:** Route-level `React.lazy` plus `manualChunks` (`vite.config.js`) keeping the main entry chunk `< 90 KiB` (`88.20 KiB` verified) and every production JS chunk `< 500 KiB` (11 chunks, largest `418.27 KiB`), enforced automatically by `npm run verify:chunks`.
 - **Automated Integrity & Unit Tests (`npm run verify`):** Validates StatsBomb dataset schema (`51 matches`, `166 screenerPlayers`), positional benchmark math, strict CSV duplicate/unit guards, screener filtering/sorting, and deterministic scouting intelligence functions (`getSampleConfidence`, `ROLE_PRESETS`, `computeRoleFitScore`, `findSimilarPlayers`, `generateScoutingVerdict`).
 - **CI/CD Pipeline:** Every push to `main` runs `ci.yml` (integrity tests + production build + chunk budget gate) and deploys automatically to GitHub Pages via `deploy.yml`.
 
@@ -79,7 +79,15 @@ npm run etl:statsbomb
 
 ---
 
+## Related Open-Source Portfolio
+
+- **[Performance-Lab](https://github.com/apipadil/performance-lab):** Local-first Python & Streamlit physical testing platform applying reliability statistics (`SEM`, `MDC95`, `SWC`, empirical `TE/ICC`, `Hedges' gz`, `Spearman's ρ`) with automated PDF/DOCX/PPTX/XLSX athlete reports and 61 pytest checks under GitHub Actions CI.
+- **[Mobility Assessment Automation](https://github.com/apipadil/mobility-assessment-automation):** Schema-validated Google Apps Script (ES6) clinical mobility screening ETL with idempotent duplicate prevention and bilateral before/after delta tracking.
+- **[Amsterdam PM10 Air Quality Spatial Analysis](https://github.com/apipadil/amsterdam-air-quality-gis):** University of Twente (Faculty of ITC) spatial environmental health analysis using QGIS interpolation and Python WHO/EEA threshold benchmarking.
+
+---
+
 ## Attribution & Contact
 
 - **Public Event Data:** Provided by **Hudl StatsBomb Open Data** ([github.com/statsbomb/open-data](https://github.com/statsbomb/open-data)) under the StatsBomb Public Data License.
-- **Author:** Fadhil Afif · [LinkedIn](https://linkedin.com/in/fadhil-afif) · `afif7145@gmail.com`
+- **Author:** Fadhil Afif, S.Or. · [LinkedIn](https://linkedin.com/in/fadhil-afif) · `afif7145@gmail.com`
