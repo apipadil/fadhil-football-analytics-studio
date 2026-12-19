@@ -1,71 +1,85 @@
-# Fadhil Football Lab — Performance & Scouting Intelligence
+# Fadhil Football Analytics Studio
 
-[![CI Build & Integrity](https://github.com/apipadil/fadhil-football-analytics-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/apipadil/fadhil-football-analytics-studio/actions/workflows/ci.yml)
-![Data Source: Hudl StatsBomb Open Data](https://img.shields.io/badge/Event%20Data-Hudl%20StatsBomb%20Euro%202024-10B981)
-![Stack: React 19 + Vite + Recharts](https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20Vite%20%C2%B7%20Recharts-D4AF6A)
-![License: MIT](https://img.shields.io/badge/License-MIT-blue)
+**Live Demo:** https://apipadil.github.io/fadhil-football-analytics-studio/
 
-An end-to-end **Football Performance Analytics & Player Scouting Platform** built by **Fadhil Afif** (*S.Pd Sport Physical Coaching, UPI GPA 3.90 · IISMA Exchange, University of Twente*). Designed to bridge applied strength & conditioning, Matchday microcycle load monitoring, and real public event-data scouting with strict scientific guardrails.
+[![CI Build & Verify](https://github.com/apipadil/fadhil-football-analytics-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/apipadil/fadhil-football-analytics-studio/actions/workflows/ci.yml)
+[![Deploy GitHub Pages](https://github.com/apipadil/fadhil-football-analytics-studio/actions/workflows/deploy.yml/badge.svg)](https://github.com/apipadil/fadhil-football-analytics-studio/actions/workflows/deploy.yml)
+![Data: Hudl StatsBomb Open Data](https://img.shields.io/badge/Data-Hudl%20StatsBomb%20Euro%202024-2DA46F)
+![Stack: React 19 + Vite + Recharts](https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20Vite%206%20%C2%B7%20Recharts-374151)
 
----
-
-## Data Provenance & Scientific Architecture
-
-This repository enforces a **strict two-layer data provenance boundary** (no fabricated medical metrics are ever attributed to real players):
-
-| Layer | Data Source | Scope | Reproducibility |
-| :--- | :--- | :--- | :--- |
-| **1. Real Match Event & Scouting Layer** | **[Hudl StatsBomb Open Data](https://github.com/statsbomb/open-data)** (`competition_id=55`, `season_id=282`) | **UEFA Euro 2024** — all **51 matches**, **187,924 events**, **166 qualified outfield players** (`≥ 270 min`), 11 featured international profiles across `CB`, `FB`, `CM`, `W`, `ST`. | Run `npm run etl:statsbomb` (`pipeline/build_statsbomb_dataset.mjs`) |
-| **2. Positional Physical Benchmarks & S&C Lab** | Peer-reviewed sport-science literature (FIFA Training Centre, Di Salvo 2007, Rampinini 2007, Bradley 2009, Bangsbo 2008, Buchheit 2010, Haugen 2014, Opar 2015, Timmins 2016, Nimphius 2016, Comfort 2019, Turner 2019) | Position-specific **Core (2× weight)** vs **Supporting (1× weight)** physical test components, Pro vs U19/U21 Academy corridors, paired with a de-identified Club S&C template cohort + strict local UTF-8 CSV uploader. | Run `npm run verify` (`pipeline/verify_integrity.mjs`) |
+Football performance analytics and recruitment scouting application built by **Fadhil Afif** (*S.Pd Sport Physical Coaching, UPI GPA 3.90 · IISMA Exchange, University of Twente*). Converts public UEFA Euro 2024 event streams and peer-reviewed physical testing norms into decision-ready scouting briefs, role rankings, and load monitoring workflows.
 
 ---
 
-## Core Modules
+## Core Capabilities
 
-1. **Squad Hub (Interactive 4-3-3 Formation Pitch)** — Click any outfield position node (`CB`, `FB/WB`, `CM`, `W`, `ST`) to inspect Role-Fit Index, Senior Pro vs U19/U21 Academy status, and FIFA Training Centre positional GPS demands.
-2. **Real UEFA Euro 2024 Player Scouting & Comparison Lab** — Powered directly by `src/data/statsbombEuro2024.json`:
-   - 4-layer `105×68m` scouting pitch (*Real Touch Heatmap*, *Real Top-xT Progressive Carries & Passes*, *Real Pressure Clusters*, *Real Non-Penalty `statsbomb_xg` Shot Map*).
-   - Empirical Euro 2024 positional percentiles (computed across all 166 qualified players `≥ 270 min`).
-   - Head-to-head player comparison (e.g., Lamine Yamal vs Bukayo Saka, Rodri vs Fabián Ruiz, Aymeric Laporte vs William Saliba, Marc Cucurella vs Jules Koundé, Harry Kane vs Cody Gakpo) + Physical-to-Tactical Demand Bridge + 1-click Markdown Scouting Report export.
-3. **Position-Specific S&C Testing & Benchmark Lab** — 8-test football battery (`10 m Sprint`, `30 m Sprint`, `505 COD` + auto-computed **COD Deficit**, `CMJ`, `IMTP Peak Force`, `Yo-Yo IR1`, `30-15 IFT`, `NordBord Eccentric Hamstring`) prioritized by position (`Core` vs `Supporting` + supporting physiological determinants), shaded positional benchmark corridors, `±TE/SWC` noise envelopes, zero unit-pooling, and strict 5-column UTF-8 CSV ingestion (`date,athlete_id,test,value,unit`).
-4. **Matchday Microcycle (`MD-4 → MD+2`) & NordBord Screening Lab** — EWMA Acute (7d) vs Chronic (28d) ACWR, Monotony & Strain, interactive 7-day Matchday Microcycle Simulator, NordBord bilateral eccentric hamstring strength & asymmetry calculator, football ROM screen, and non-diagnostic stop/referral guardrails.
-5. **Analyst Dossier & Official Reference Library** — Full candidate CV, normative reference matrix, and clickable primary literature citations.
+### 1. UEFA Euro 2024 166-Player Screener
+- Built directly from **Hudl StatsBomb Open Data** (`competition_id=55`, `season_id=282`): **51 matches**, **187,924 events**, and all **166 qualified outfield players (`>= 270 minutes`)**.
+- Filter by position (`CB`, `FB`, `CM`, `W`, `ST`), nation (`24 teams`), minutes, `xT/90`, `npXG/90`, and under-pressure pass retention (`Press Res %`), with 1-click loading into Head-to-Head Comparison and 4-layer `105×68m` pitch inspection.
 
----
-
-## Position-Specific Physical Components Matrix (Senior Pro Reference)
-
-| Position | Core Test Components (2× Weight) | Supporting Determinants | FIFA Match Dist / HSR (>20 km/h) |
-| :--- | :--- | :--- | :--- |
-| **CB** | `CMJ (40–46 cm)`, `IMTP (42–49 N/kg)`, `10 m (1.70–1.78 s)`, `505 COD (2.24–2.34 s)` | Penultimate foot braking, aerial takeoff impulse, NordBord recovery resilience | `9.8–10.5 km` / `450–680 m` |
-| **FB / WB** | `30 m (3.80–4.00 s)`, `30-15 IFT (20.0–21.5 km/h)`, `Yo-Yo IR1 (2100–2450 m)`, `NordBord (350–450 N)`, `10 m (1.60–1.70 s)` | Anaerobic Speed Reserve (ASR), late-swing eccentric protection, ankle WBLT | `11.2–12.5 km` / `780–1080 m` |
-| **CM / DM** | `Yo-Yo IR1 (2200–2600 m)`, `30-15 IFT (20.0–21.5 km/h)`, `505 COD (2.16–2.26 s)`, `10 m (1.68–1.75 s)` | Lactate clearance / MAS, 360° thoracic scanning, central duel IMTP braking | `11.5–13.0 km` / `680–950 m` |
-| **W** | `10 m (1.60–1.70 s)`, `30 m (3.80–4.00 s)`, `505 COD (2.10–2.20 s)`, `NordBord (350–445 N)` | Horizontal Force-Velocity profile, COD Deficit (`505 − 10 m`), unilateral ankle symmetry | `11.6–13.1 km` / `860–1180 m` |
-| **ST** | `10 m (1.62–1.72 s)`, `CMJ (42–48 cm)`, `IMTP (41–48 N/kg)`, `30 m (3.85–4.05 s)` | Back-to-goal hold-up force, pre-shot deceleration, run-in-behind eccentric protection | `9.5–11.0 km` / `620–880 m` |
+### 2. Decision Intelligence Layer (`src/utils/scoutingIntelligence.js`)
+- **5 Role Fit Presets (`0–100` score):** `Ball-Playing CB`, `Press-Resistant #6`, `Box-to-Box Progressor`, `Inverted Winger`, and `Transition Striker` — explicit metric weights applied to empirical positional percentiles for 1-click ranking across all 166 players.
+- **Sample Confidence Indicator (`Low / Medium / High`):** Transparent tournament sample grading (`270–359 min`: Low, `360–494 min`: Medium, `>= 495 min`: High) paired with exact `90s` played (`minutes / 90`).
+- **Top 3 Similar Players (1-click `Compare`):** Weighted percentile distance (`% Match`), shared primary strength, largest stylistic trade-off, and instant transfer into `Player B`.
+- **Deterministic Scouting Verdict + Copy Summary:** Rule-based `Key Strengths`, `Watch-Out & Risk`, and `Tactical Fit`, with 1-click plain-text copy formatted for coaches and recruitment messages.
+- **1-Page A4 Printable Scouting Brief:** Clean `@media print` A4 portrait stylesheet hiding sidebar navigation and interactive controls for PDF export from both **Player Scouting** and **Analyst Profile**.
 
 ---
 
-## Local Setup & Reproducibility
+## Interface Previews
+
+### Decision Intelligence & UEFA Euro 2024 Role Fit Screener
+![Scouting Verdict, Top 3 Similar Players, and Role Fit Screener](docs/screenshots/scouting-screener.png)
+
+### 1-Page A4 Scouting Brief & Positional Reference Matrix
+![1-Page A4 Scouting Brief and Positional Normative Matrix](docs/screenshots/a4-scouting-brief.png)
+
+---
+
+## Data Transparency & Provenance Boundary
+
+This application enforces an explicit separation between **real public tournament event data** and **illustrative physical benchmark templates** — no fictional medical or testing figures are ever attributed to real players.
+
+| Application Tabs | Data Classification | Source & Scope |
+| :--- | :--- | :--- |
+| **Player Scouting & Screener** (`PlayerScoutingStudio`, `TournamentScreener`, `A4 Scouting Brief`) | **Real Public Match Data** | **Hudl StatsBomb Open Data** — UEFA Euro 2024 (`51 matches`, `187,924 events`, `166 outfield players >= 270 min`), reproducible via `npm run etl:statsbomb`. |
+| **Physical Testing & Matchday Load Labs** (`OverviewView`, `TestingLab`, `MatchdayLoadLab`) | **Template / Illustrative Benchmark** | Peer-reviewed positional reference bands (FIFA Training Centre, Di Salvo 2007, Bradley 2009, Bangsbo 2008, Buchheit 2010, Haugen 2014, Opar 2015, Timmins 2016, Nimphius 2016) paired with a de-identified Club S&C template cohort and local UTF-8 CSV uploader (`date,athlete_id,test,value,unit`). |
+
+---
+
+## Architecture, Performance & Verification
+
+- **Frontend Stack:** React 19, Vite 6, Tailwind CSS 4, Recharts, `lucide-react`.
+- **Code-Splitting & Chunk Budget:** Route-level `React.lazy` plus `manualChunks` (`vite.config.js`) keeping the main entry chunk `< 90 KiB` and every production JS chunk `< 500 KiB`, enforced automatically by `npm run verify:chunks`.
+- **Automated Integrity & Unit Tests (`npm run verify`):** Validates StatsBomb dataset schema (`51 matches`, `166 screenerPlayers`), positional benchmark math, strict CSV duplicate/unit guards, screener filtering/sorting, and deterministic scouting intelligence functions (`getSampleConfidence`, `ROLE_PRESETS`, `computeRoleFitScore`, `findSimilarPlayers`, `generateScoutingVerdict`).
+- **CI/CD Pipeline:** Every push to `main` runs `ci.yml` (integrity tests + production build + chunk budget gate) and deploys automatically to GitHub Pages via `deploy.yml`.
+
+---
+
+## Local Setup & Commands
 
 ```bash
 git clone https://github.com/apipadil/fadhil-football-analytics-studio.git
 cd fadhil-football-analytics-studio
 npm install
 
-# (Optional) Re-fetch & re-aggregate all 51 UEFA Euro 2024 matches from Hudl StatsBomb Open Data
-npm run etl:statsbomb
-
-# Verify dataset integrity, positional benchmark math, and strict CSV guards
+# Run integrity, screener, and scouting intelligence tests
 npm run verify
 
-# Build & launch local studio server on http://127.0.0.1:5174/
+# Build production bundle and verify JS chunk budget (< 500 KiB)
 npm run build
+npm run verify:chunks
+
+# Launch local studio server at http://127.0.0.1:5174/
 npm start
+
+# (Optional) Re-aggregate all 51 UEFA Euro 2024 matches from Hudl StatsBomb Open Data
+npm run etl:statsbomb
 ```
 
 ---
 
 ## Attribution & Contact
 
-- **Match Event Data:** Data provided by **Hudl StatsBomb Open Data** ([github.com/statsbomb/open-data](https://github.com/statsbomb/open-data)) under the StatsBomb Public Data License.
+- **Public Event Data:** Provided by **Hudl StatsBomb Open Data** ([github.com/statsbomb/open-data](https://github.com/statsbomb/open-data)) under the StatsBomb Public Data License.
 - **Author:** Fadhil Afif · [LinkedIn](https://linkedin.com/in/fadhil-afif) · `afif7145@gmail.com`
