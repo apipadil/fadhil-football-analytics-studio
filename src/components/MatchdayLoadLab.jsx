@@ -29,10 +29,19 @@ import {
 } from '../services/footballAnalytics.js';
 
 export function MatchdayLoadLab() {
-  const { theme, loadTab, setLoadTab } = usePerformance();
+  const {
+    theme,
+    loadTab,
+    setLoadTab,
+    selectedAthleteId,
+    setSelectedAthleteId,
+    showToast
+  } = usePerformance();
 
-  const [workloadId, setWorkloadId] = useState('FB-01');
-  const [screenId, setScreenId] = useState('FB-01');
+  const [workloadId, setWorkloadId] = useState(() =>
+    FOOTBALL_WORKLOAD[selectedAthleteId] ? selectedAthleteId : 'FB-01'
+  );
+  const screenId = FOOTBALL_SQUAD.some((p) => p.id === selectedAthleteId) ? selectedAthleteId : 'FB-01';
 
   const [simLoads, setSimLoads] = useState([520, 680, 260, 170, 780, 70, 0]);
   const [leftN, setLeftN] = useState(382);
@@ -56,6 +65,15 @@ export function MatchdayLoadLab() {
 
   const calcAsym = computeBilateralAsymmetry(leftN, rightN);
   const calcCodDeficit = Number((time505 - time10m).toFixed(2));
+
+  const acwrToneClass = (tone) =>
+    tone === 'risk' ? 'text-[#D46A6A]' : tone === 'caution' ? 'text-[#D49B42]' : theme.goldText;
+
+  const handleLoadPlayerIntoCalc = () => {
+    setLeftN(screenPlayer.nordbord.leftN);
+    setRightN(screenPlayer.nordbord.rightN);
+    showToast(`Loaded ${screenPlayer.id} NordBord values (${screenPlayer.nordbord.leftN} / ${screenPlayer.nordbord.rightN} N) into calculator.`, 'info');
+  };
 
   const applyMicrocyclePreset = (preset) => {
     if (preset === 'one_match') setSimLoads([520, 680, 260, 170, 780, 70, 0]);
@@ -136,11 +154,13 @@ export function MatchdayLoadLab() {
           {/* Flat 4-Column Divided KPI Strip */}
           <div className={`rounded-xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
             <div className="p-4">
-              <div className={`text-xs ${theme.muted}`}>EWMA ACWR</div>
-              <div className={`font-mono text-2xl font-semibold mt-1 ${theme.goldText}`}>
-                {workload.latest?.acwr.toFixed(2)}
+              <div className={`text-xs ${theme.muted}`}>Peak 7d EWMA ACWR</div>
+              <div className={`font-mono text-2xl font-semibold mt-1 ${acwrToneClass(workload.last7Peak?.status?.tone)}`}>
+                {workload.last7Peak?.acwr.toFixed(2)}
               </div>
-              <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>Band 0.80–1.30</div>
+              <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>
+                {workload.last7Peak?.mdTag} ({workload.last7Peak?.status?.shortLabel}) · End {workload.latest?.mdTag}: {workload.latest?.acwr.toFixed(2)}
+              </div>
             </div>
             <div className="p-4">
               <div className={`text-xs ${theme.muted}`}>7-Day Total Load</div>
@@ -230,25 +250,31 @@ export function MatchdayLoadLab() {
                   <p className={`text-xs ${theme.muted}`}>Project next microcycle EWMA ACWR</p>
                 </div>
 
-                <div className={`py-4 border-y text-center space-y-1 tabular-nums ${theme.divider}`}>
-                  <div className={`text-xs ${theme.muted}`}>Projected End-of-Week ACWR</div>
-                  <div className="font-mono text-3xl font-semibold">{projected?.acwr.toFixed(2)}</div>
-                  <div
-                    className={`text-xs font-medium ${
-                      projected?.acwr > 1.45
-                        ? 'text-[#D46A6A]'
-                        : projected?.acwr < 0.8
-                          ? 'text-[#D49B42]'
-                          : theme.goldText
-                    }`}
-                  >
-                    {projected?.acwr > 1.45
-                      ? 'Spike (>1.45) — review MD-3 HSR cap'
-                      : projected?.acwr < 0.8
-                        ? 'Under-loaded / Taper (<0.80)'
-                        : 'Within 0.80–1.30 corridor'}
+                <div className={`py-4 border-y space-y-2 tabular-nums ${theme.divider}`}>
+                  <div className="grid grid-cols-2 divide-x text-center">
+                    <div className="pr-2">
+                      <div className={`text-[11px] ${theme.muted}`}>Peak Microcycle ACWR</div>
+                      <div className={`font-mono text-2xl font-semibold mt-0.5 ${acwrToneClass(projected?.peakStatus?.tone)}`}>
+                        {projected?.peakAcwr?.toFixed(2)}
+                      </div>
+                      <div className={`text-[10px] font-mono ${theme.muted}`}>
+                        Peak on {projected?.peakMdTag} ({projected?.peakLoad} AU)
+                      </div>
+                    </div>
+                    <div className="pl-2">
+                      <div className={`text-[11px] ${theme.muted}`}>End-of-Week (MD+2)</div>
+                      <div className={`font-mono text-2xl font-semibold mt-0.5 ${acwrToneClass(projected?.endStatus?.tone)}`}>
+                        {projected?.acwr?.toFixed(2)}
+                      </div>
+                      <div className={`text-[10px] font-mono ${theme.muted}`}>
+                        {projected?.endStatus?.shortLabel}
+                      </div>
+                    </div>
                   </div>
-                  <div className={`text-[11px] font-mono ${theme.muted}`}>
+                  <div className={`text-xs text-center font-medium ${acwrToneClass(projected?.peakStatus?.tone)}`}>
+                    Peak Risk: {projected?.peakStatus?.label}
+                  </div>
+                  <div className={`text-[11px] text-center font-mono ${theme.muted}`}>
                     7d Planned: {projected?.weeklyTotal} AU · Monotony {projected?.monotony.toFixed(2)}
                   </div>
                 </div>
@@ -302,25 +328,34 @@ export function MatchdayLoadLab() {
       {loadTab === 'nordbord' && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className={`inline-flex p-0.5 rounded-lg border ${theme.surfaceSubtle}`}>
-              {[
-                { id: 'FB-01', label: 'FB-01 · Wing-Back (5.4%)' },
-                { id: 'W-07', label: 'W-07 · Winger (11.8% Monitor)' }
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => setScreenId(item.id)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    screenId === item.id ? theme.goldButton : `${theme.muted} ${theme.hover}`
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+            <div className={`inline-flex flex-wrap p-0.5 rounded-lg border gap-0.5 ${theme.surfaceSubtle}`}>
+              {FOOTBALL_SQUAD.map((item) => {
+                const asym = computeBilateralAsymmetry(item.nordbord.leftN, item.nordbord.rightN);
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setSelectedAthleteId(item.id)}
+                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                      screenId === item.id ? theme.goldButton : `${theme.muted} ${theme.hover}`
+                    }`}
+                  >
+                    {item.id} ({asym.pct}%)
+                  </button>
+                );
+              })}
             </div>
-            <span className={`text-xs font-mono ${theme.muted}`}>
-              Opar &amp; Timmins: 350–450+ N bilateral · MD-4 longitudinal tracking
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleLoadPlayerIntoCalc}
+                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+              >
+                Load {screenPlayer.id} to Calculator
+              </button>
+              <span className={`text-xs font-mono ${theme.muted}`}>
+                Opar &amp; Timmins: 350–450+ N bilateral · MD-4
+              </span>
+            </div>
           </div>
 
           <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>

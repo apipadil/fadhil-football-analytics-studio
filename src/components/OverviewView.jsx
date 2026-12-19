@@ -113,7 +113,16 @@ export function OverviewView() {
 
   const sprint10 = benchmarkCard.items.find((i) => i.key === '10 m Sprint|s');
   const cmj = benchmarkCard.items.find((i) => i.key === 'Countermovement Jump|cm');
-  const acwr = workloadData.latest?.acwr ?? 1.0;
+  const peakWl = workloadData.last7Peak || workloadData.latest;
+  const peakAcwr = peakWl?.acwr ?? 1.0;
+  const peakAcwrStatus = peakWl?.status || { shortLabel: 'Optimal', tone: 'good' };
+  const devGaps = benchmarkCard.items.filter((i) => i.tone === 'caution');
+  const acwrColor =
+    peakAcwrStatus.tone === 'risk'
+      ? 'text-[#D46A6A]'
+      : peakAcwrStatus.tone === 'caution'
+        ? 'text-[#D49B42]'
+        : theme.goldText;
 
   return (
     <div className="space-y-6">
@@ -122,10 +131,15 @@ export function OverviewView() {
       {/* Page Header */}
       <div className={`pb-5 border-b flex flex-col md:flex-row md:items-end justify-between gap-4 ${theme.divider}`}>
         <div>
-          <p className={`text-xs font-mono ${theme.muted}`}>
-            Football Performance &amp; Recruitment · Fadhil Afif
-          </p>
-          <h2 className="font-serif text-2xl sm:text-3xl mt-1">Squad Overview</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.goldBg}`}>
+              Real Data: Euro 2024 ({statsbombData.metadata.qualifiedOutfieldPlayers} Players)
+            </span>
+            <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
+              Template Lab: Club S&amp;C Cohort (n={footballSquad.length})
+            </span>
+          </div>
+          <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">Squad Overview</h2>
           <p className={`text-sm mt-1 max-w-2xl ${theme.muted}`}>
             Position-specific physical testing benchmarks (FIFA Training Centre, PubMed, Buchheit, Opar &amp; Timmins), Matchday microcycle load, and Euro 2024 event scouting.
           </p>
@@ -219,6 +233,19 @@ export function OverviewView() {
                 {activePlayer.summary}
               </p>
               <p className={`text-xs ${theme.muted}`}>{activePlayer.scoutVerdict}</p>
+              {(devGaps.length > 0 || benchmarkCard.nordbordAsym.pct >= 10) && (
+                <div className={`px-3 py-2 rounded-lg border text-xs leading-snug ${
+                  darkMode
+                    ? 'bg-[#251E12] border-[#594420] text-[#E6C07B]'
+                    : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
+                }`}>
+                  <strong className="font-mono text-[11px] uppercase mr-1.5">Coach Flags:</strong>
+                  {[
+                    ...devGaps.map((g) => `${g.test} (${formatNum(g.latestValue)} ${g.unit} vs ${g.range?.[0]}–${g.range?.[1]})`),
+                    ...(benchmarkCard.nordbordAsym.pct >= 10 ? [`NordBord Asym ${benchmarkCard.nordbordAsym.pct}%`] : [])
+                  ].join(' · ')}
+                </div>
+              )}
             </div>
 
             {/* Flat Divided FIFA GPS Row */}
@@ -304,14 +331,17 @@ export function OverviewView() {
           className={`text-left p-5 transition-colors ${theme.hover}`}
         >
           <div className="flex items-center justify-between text-xs">
-            <span className={theme.muted}>Matchday EWMA ACWR</span>
+            <span className={theme.muted}>Peak 7d EWMA ACWR</span>
             <ArrowUpRight className={`w-3.5 h-3.5 ${theme.muted}`} />
           </div>
-          <div className="font-mono text-2xl font-semibold tabular-nums mt-2">
-            {acwr.toFixed(2)}
+          <div className={`font-mono text-2xl font-semibold tabular-nums mt-2 ${acwrColor}`}>
+            {peakAcwr.toFixed(2)}
+            <span className={`ml-2 text-xs font-sans font-medium ${acwrColor}`}>
+              {peakAcwrStatus.shortLabel}
+            </span>
           </div>
           <div className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
-            7d Load {workloadData.latest?.weeklyTotal} AU · Band 0.80–1.30
+            Peak {peakWl?.mdTag || 'MD'} · End {workloadData.latest?.mdTag}: {workloadData.latest?.acwr.toFixed(2)}
           </div>
         </button>
 

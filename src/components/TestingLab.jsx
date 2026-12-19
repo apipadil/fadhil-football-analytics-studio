@@ -268,7 +268,15 @@ export function TestingLab() {
                     <td className={`py-2.5 px-3 text-right font-mono whitespace-nowrap ${theme.mutedStrong}`}>
                       {item.range ? `${item.range[0]}–${item.range[1]} ${item.unit}` : '—'}
                     </td>
-                    <td className={`py-2.5 px-3 text-right font-mono whitespace-nowrap ${theme.muted}`}>
+                    <td className={`py-2.5 px-3 text-right font-mono whitespace-nowrap ${
+                      item.delta === null
+                        ? theme.muted
+                        : (item.meta.polarity === 'lower' ? item.delta < 0 : item.delta > 0)
+                          ? theme.goldText
+                          : (item.meta.polarity === 'lower' ? item.delta > 0 : item.delta < 0)
+                            ? 'text-[#D49B42]'
+                            : theme.muted
+                    }`}>
                       {item.delta !== null ? `${item.delta >= 0 ? '+' : ''}${formatNum(item.delta)}` : '—'}
                     </td>
                     <td className="py-2.5 pl-3 pr-5 text-right whitespace-nowrap font-medium">
@@ -295,6 +303,8 @@ export function TestingLab() {
               <p className={`text-xs font-mono tabular-nums ${theme.muted}`}>
                 {seriesStats.signalLabel} · SWC {formatNum(seriesStats.swc)} {activeTestUnit}
                 {seriesStats.te ? ` · TE ${formatNum(seriesStats.te)} ${activeTestUnit}` : ''}
+                {seriesStats.mdc95 ? ` · MDC95 ${formatNum(seriesStats.mdc95)} ${activeTestUnit}` : ''}
+                {seriesStats.cohortN ? ` · Cohort n=${seriesStats.cohortN}` : ''}
               </p>
             </div>
             {normRange && (

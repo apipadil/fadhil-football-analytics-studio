@@ -18,10 +18,10 @@ Football performance analytics and recruitment scouting application built by **F
 - Filter by position (`CB`, `FB`, `CM`, `W`, `ST`), nation (`24 teams`), minutes, `xT/90`, `npXG/90`, and under-pressure pass retention (`Press Res %`), with 1-click loading into Head-to-Head Comparison and 4-layer `105×68m` pitch inspection.
 
 ### 2. Decision Intelligence Layer (`src/utils/scoutingIntelligence.js`)
-- **5 Role Fit Presets (`0–100` score):** `Ball-Playing CB`, `Press-Resistant #6`, `Box-to-Box Progressor`, `Inverted Winger`, and `Transition Striker` — explicit metric weights applied to empirical positional percentiles for 1-click ranking across all 166 players.
+- **5 Role Fit Presets (`0–100` score):** `Ball-Playing CB`, `Press-Resistant #6`, `Box-to-Box Progressor`, `Inverted Winger`, and `Transition Striker` — explicit metric weights benchmarked empirically against each role-eligible Euro 2024 cohort (with 1-click toggle between eligible positions and out-of-position full-pool evaluation).
 - **Sample Confidence Badge (`Low / Medium / High`):** Transparent tournament sample grading (`270–359 min`: Low, `360–494 min`: Medium, `>= 495 min`: High) paired with exact `90s` played (`minutes / 90`).
-- **Top 3 Similar Players (1-click `Compare`):** Weighted percentile distance (`% Match`), shared primary strength, largest stylistic trade-off, and instant transfer into `Player B`.
-- **Deterministic Scouting Verdict + Copy Summary:** Rule-based `Key Strengths`, `Watch-Out & Risk`, and `Tactical Fit`, with 1-click plain-text copy formatted for coaches and recruitment messages.
+- **Top 3 Similar Players (1-click `Compare`):** Standardized per-90 z-distance across tactically compatible positions (`Same Position` or `Adjacent Roles`), displaying real per-90 shared strengths, largest stylistic trade-off, and instant transfer into `Player B`.
+- **Cross-Position Radar & Deterministic Scouting Verdict:** Re-ranks Player B empirically against Player A's positional cohort for apples-to-apples cross-position radar comparisons; generates truthful percentile-banded `Key Strengths`, `Watch-Out & Risk`, and `Tactical Fit`, plus 1-click plain-text copy and `.md` export.
 - **1-Page A4 Printable Scouting Brief:** Clean `@media print` A4 portrait stylesheet hiding sidebar navigation and interactive controls for PDF export from both **Player Scouting** and **Analyst Profile**.
 
 ---
@@ -50,8 +50,8 @@ This application enforces an explicit separation between **real public tournamen
 ## Architecture, Performance & Verification
 
 - **Frontend Stack:** React 19, Vite 6, Tailwind CSS 4, Recharts, `lucide-react`.
-- **Code-Splitting & Chunk Budget:** Route-level `React.lazy` plus `manualChunks` (`vite.config.js`) keeping the main entry chunk `< 90 KiB` (`88.20 KiB` verified) and every production JS chunk `< 500 KiB` (11 chunks, largest `418.27 KiB`), enforced automatically by `npm run verify:chunks`.
-- **Automated Integrity & Unit Tests (`npm run verify`):** Validates StatsBomb dataset schema (`51 matches`, `166 screenerPlayers`), positional benchmark math, strict CSV duplicate/unit guards, screener filtering/sorting, and deterministic scouting intelligence functions (`getSampleConfidence`, `ROLE_PRESETS`, `computeRoleFitScore`, `findSimilarPlayers`, `generateScoutingVerdict`).
+- **Code-Splitting & Chunk Budget:** Route-level `React.lazy` (including deferred modals/drawer) plus `manualChunks` (`vite.config.js`) keeping the main entry chunk `< 90 KiB` (`81.83 KiB` verified) and every production JS chunk `< 500 KiB` (13 chunks, largest `418.27 KiB`), enforced automatically by `npm run verify:chunks`.
+- **Automated Integrity & Unit Tests (`npm run verify`):** Validates StatsBomb dataset schema (`51 matches`, `166 screenerPlayers`), deduplicated cohort `SWC`/`MDC95` math, gapless EWMA ACWR risk bands and peak-microcycle simulation, strict CSV duplicate/unit guards, screener filtering/sorting, role-eligible cohort scoring, cross-position similarity guards, and truthful percentile-banded verdicts.
 - **CI/CD Pipeline:** Every push to `main` runs `ci.yml` (integrity tests + production build + chunk budget gate) and deploys automatically to GitHub Pages via `deploy.yml`.
 
 ---

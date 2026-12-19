@@ -99,6 +99,14 @@ export const ROLE_PRESETS = [
   }
 ];
 
+export const ADJACENT_POSITIONS = {
+  CB: ['CB', 'FB'],
+  FB: ['FB', 'CB', 'CM', 'W'],
+  CM: ['CM', 'FB', 'W'],
+  W: ['W', 'ST', 'CM'],
+  ST: ['ST', 'W']
+};
+
 const SIMILARITY_KEYS = [
   'xTPer90',
   'progPassesPer90',
@@ -140,6 +148,78 @@ function resolveRolePreset(rolePresetOrId) {
 }
 
 /**
+ * Checks whether a player's listed position is naturally eligible for a tactical role preset.
+ */
+export function isRoleEligible(player, rolePresetOrId) {
+  const preset = resolveRolePreset(rolePresetOrId);
+  if (!player || !preset || !Array.isArray(preset.positions)) return false;
+  return preset.positions.includes(player.position);
+}
+
+/**
+ * Computes empirical mid-rank percentiles (1–99) for a player's raw metrics
+ * against any reference cohort (e.g. a single position or a role-eligible pool).
+ * Eliminates the cross-position percentile fallacy when comparing players from
+ * different positions or evaluating out-of-position role conversions.
+ */
+export function computeEmpiricalPercentilesAgainstPool(player, cohort = [], keys = null) {
+  if (!player?.metrics || !Array.isArray(cohort) || cohort.length === 0) {
+    return extractPercentiles(player);
+  }
+
+  const metricKeys = keys || Object.keys(METRIC_LABELS);
+  const result = {};
+
+  for (const key of metricKeys) {
+    const val = player.metrics[key];
+    if (typeof val !== 'number' || !Number.isFinite(val)) continue;
+
+    let below = 0;
+    let equal = 0;
+    let total = 0;
+
+    for (const peer of cohort) {
+      const pVal = peer?.metrics?.[key];
+      if (typeof pVal !== 'number' || !Number.isFinite(pVal)) continue;
+      total += 1;
+      if (pVal < val) below += 1;
+      else if (pVal === val) equal += 1;
+    }
+
+    if (total === 0) continue;
+    const rawPct = ((below + 0.5 * equal) / total) * 100;
+    result[key] = Math.max(1, Math.min(99, Math.round(rawPct)));
+  }
+
+  return result;
+}
+
+/**
+ * Computes average raw metric values for a specific position directly from a player pool.
+ */
+export function computePositionAveragesFromPool(players = [], position) {
+  const cohort = players.filter((p) => p && (!position || p.position === position) && p.metrics);
+  if (!cohort.length) return {};
+
+  const avgs = {};
+  for (const key of Object.keys(METRIC_LABELS)) {
+    let sum = 0;
+    let count = 0;
+    for (const p of cohort) {
+      const v = p.metrics[key];
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        sum += v;
+        count += 1;
+      }
+    }
+    if (count > 0) {
+      avgs[key] = sum / count;
+    }
+  }
+  return avgs;
+}
+
+/**
  * Classifies sample size reliability honestly from tournament minutes played.
  * Bands: 270–359 => Low, 360–494 => Medium, >=495 => High.
  */
@@ -176,13 +256,27 @@ export function getSampleConfidence(minutes) {
 }
 
 /**
- * Computes weighted Role Fit Score (0–100) from a player's empirical positional percentiles.
+ * Computes weighted Role Fit Score (0–100).
+ * When `pool` is provided, evaluates the player's raw per-90 metrics empirically against
+ * the role-eligible cohort (`preset.positions`) so multi-position presets and out-of-position
+ * evaluations stay apples-to-apples (a CM with low attacking volume cannot outrank elite Wingers
+ * as an Inverted Winger). Falls back to stored positional percentiles when `pool` is omitted.
  */
-export function computeRoleFitScore(player, rolePresetOrId) {
+export function computeRoleFitScore(player, rolePresetOrId, pool = null) {
   const preset = resolveRolePreset(rolePresetOrId);
   if (!player || !preset) return null;
 
-  const pcts = extractPercentiles(player);
+  const weightKeys = Object.keys(preset.weights);
+  let pcts;
+
+  if (Array.isArray(pool) && pool.length > 0 && player.metrics) {
+    const roleCohort = pool.filter((p) => p && preset.positions.includes(p.position) && p.metrics);
+    const refCohort = roleCohort.length > 0 ? roleCohort : pool;
+    pcts = computeEmpiricalPercentilesAgainstPool(player, refCohort, weightKeys);
+  } else {
+    pcts = extractPercentiles(player);
+  }
+
   let weightedSum = 0;
   let totalWeight = 0;
 
@@ -201,7 +295,7 @@ export function computeRoleFitScore(player, rolePresetOrId) {
 /**
  * Selects the highest-fitting tactical role preset aligned with the player's position.
  */
-export function inferDefaultRolePreset(player) {
+export function inferDefaultRolePreset(player, pool = null) {
   if (!player) return ROLE_PRESETS[0];
   const posMatches = ROLE_PRESETS.filter((r) => r.positions.includes(player.position));
   const candidates = posMatches.length > 0 ? posMatches : ROLE_PRESETS;
@@ -209,7 +303,7 @@ export function inferDefaultRolePreset(player) {
   let best = candidates[0];
   let bestScore = -1;
   for (const preset of candidates) {
-    const score = computeRoleFitScore(player, preset) ?? 0;
+    const score = computeRoleFitScore(player, preset, pool) ?? 0;
     if (score > bestScore) {
       bestScore = score;
       best = preset;
@@ -218,122 +312,250 @@ export function inferDefaultRolePreset(player) {
   return best;
 }
 
+function buildPoolZStats(players, keys) {
+  const stats = {};
+  for (const key of keys) {
+    const vals = [];
+    for (const p of players) {
+      const v = p?.metrics?.[key];
+      if (typeof v === 'number' && Number.isFinite(v)) vals.push(v);
+    }
+    if (vals.length < 2) continue;
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const variance = vals.reduce((acc, v) => acc + (v - mean) ** 2, 0) / (vals.length - 1);
+    const sd = Math.sqrt(variance);
+    if (sd > 0) stats[key] = { mean, sd };
+  }
+  return stats;
+}
+
+function clampZ(z) {
+  return Math.max(-2.5, Math.min(2.5, z));
+}
+
 /**
- * Finds the top N statistically similar players using weighted RMS percentile distance
- * with a light positional-affinity penalty, plus shared strength and primary trade-off.
+ * Finds the top N statistically similar players using standardized raw per-90 metric distance
+ * across the full tournament pool (not incomparable within-position percentiles), constrained
+ * to tactically compatible positions (`scope: 'same' | 'adjacent'`).
+ * Prevents cross-position fallacies (e.g. a CB matching a Winger).
  */
-export function findSimilarPlayers(target, players = [], limit = 3) {
+export function findSimilarPlayers(target, players = [], limit = 3, options = {}) {
   if (!target || !Array.isArray(players) || players.length === 0 || limit <= 0) {
     return [];
   }
 
+  const scope = options.scope === 'same' ? 'same' : 'adjacent';
+  const allowedPositions =
+    scope === 'same'
+      ? [target.position]
+      : ADJACENT_POSITIONS[target.position] || [target.position];
+
+  const poolStats = buildPoolZStats(players, SIMILARITY_KEYS);
+  const useRawMetrics = Boolean(target.metrics && Object.keys(poolStats).length >= 4);
   const targetPcts = extractPercentiles(target);
+
   const scored = [];
 
   for (const candidate of players) {
     if (!candidate || candidate.id === target.id) continue;
-    const candPcts = extractPercentiles(candidate);
-
-    const sharedKeys = SIMILARITY_KEYS.filter(
-      (k) =>
-        typeof targetPcts[k] === 'number' &&
-        Number.isFinite(targetPcts[k]) &&
-        typeof candPcts[k] === 'number' &&
-        Number.isFinite(candPcts[k])
-    );
-
-    if (sharedKeys.length === 0) continue;
-
-    let sqSum = 0;
-    let bestShared = null;
-    let maxDiff = null;
-
-    for (const k of sharedKeys) {
-      const tVal = targetPcts[k];
-      const cVal = candPcts[k];
-      const delta = cVal - tVal;
-      const absDelta = Math.abs(delta);
-      sqSum += delta * delta;
-
-      const sharedStrengthScore = Math.min(tVal, cVal) - absDelta * 0.25;
-      if (!bestShared || sharedStrengthScore > bestShared.score) {
-        bestShared = {
-          key: k,
-          label: METRIC_LABELS[k]?.short || k,
-          targetPct: Math.round(tVal),
-          candidatePct: Math.round(cVal),
-          score: sharedStrengthScore
-        };
-      }
-
-      if (!maxDiff || absDelta > maxDiff.absDelta) {
-        maxDiff = {
-          key: k,
-          label: METRIC_LABELS[k]?.short || k,
-          deltaPct: Math.round(delta),
-          absDelta
-        };
-      }
+    if (target.position && candidate.position && !allowedPositions.includes(candidate.position)) {
+      continue;
     }
 
-    const rmsDist = Math.sqrt(sqSum / sharedKeys.length);
-    const posPenalty = candidate.position === target.position ? 0 : 12;
-    const similarityPct = Math.max(0, Math.min(100, Math.round(100 - (rmsDist + posPenalty))));
+    if (useRawMetrics && candidate.metrics) {
+      const sharedKeys = SIMILARITY_KEYS.filter(
+        (k) =>
+          poolStats[k] &&
+          typeof target.metrics[k] === 'number' &&
+          Number.isFinite(target.metrics[k]) &&
+          typeof candidate.metrics[k] === 'number' &&
+          Number.isFinite(candidate.metrics[k])
+      );
+      if (sharedKeys.length === 0) continue;
 
-    const sharedMinPct = Math.min(bestShared.targetPct, bestShared.candidatePct);
-    const sharedText = `Both strong in ${bestShared.label} (${bestShared.targetPct}th vs ${bestShared.candidatePct}th %ile; floor ${sharedMinPct}th)`;
+      let sqSum = 0;
+      let bestShared = null;
+      let maxDiff = null;
 
-    const diffDir = maxDiff.deltaPct >= 0 ? `+${maxDiff.deltaPct}` : `${maxDiff.deltaPct}`;
-    const diffTone = maxDiff.deltaPct >= 0 ? 'higher' : 'lower';
-    const diffText =
-      maxDiff.absDelta <= 3
-        ? `Nearly identical across core metrics (max gap ${diffDir} %ile in ${maxDiff.label})`
-        : `${candidate.name.split(' ')[0]} is ${diffDir} %ile ${diffTone} in ${maxDiff.label}`;
+      for (const k of sharedKeys) {
+        const { mean, sd } = poolStats[k];
+        const tRaw = target.metrics[k];
+        const cRaw = candidate.metrics[k];
+        const tZ = clampZ((tRaw - mean) / sd);
+        const cZ = clampZ((cRaw - mean) / sd);
+        const deltaZ = cZ - tZ;
+        const absDeltaZ = Math.abs(deltaZ);
+        sqSum += deltaZ * deltaZ;
 
-    scored.push({
-      player: candidate,
-      similarityPct,
-      sharedStrength: {
-        key: bestShared.key,
-        label: bestShared.label,
-        targetPct: bestShared.targetPct,
-        candidatePct: bestShared.candidatePct,
-        text: sharedText
-      },
-      biggestDifference: {
-        key: maxDiff.key,
-        label: maxDiff.label,
-        deltaPct: maxDiff.deltaPct,
-        text: diffText
+        const sharedScore = Math.min(tZ, cZ) - absDeltaZ * 0.28;
+        if (!bestShared || sharedScore > bestShared.score) {
+          bestShared = {
+            key: k,
+            label: METRIC_LABELS[k]?.short || k,
+            format: METRIC_LABELS[k]?.format || ((v) => String(v)),
+            targetRaw: tRaw,
+            candidateRaw: cRaw,
+            targetPct: Math.round(targetPcts[k] ?? 50),
+            candidatePct: Math.round(extractPercentiles(candidate)[k] ?? 50),
+            score: sharedScore
+          };
+        }
+
+        if (!maxDiff || absDeltaZ > maxDiff.absDeltaZ) {
+          maxDiff = {
+            key: k,
+            label: METRIC_LABELS[k]?.short || k,
+            format: METRIC_LABELS[k]?.format || ((v) => String(v)),
+            targetRaw: tRaw,
+            candidateRaw: cRaw,
+            deltaZ,
+            absDeltaZ
+          };
+        }
       }
-    });
+
+      const rmsZ = Math.sqrt(sqSum / sharedKeys.length);
+      const posPenalty = candidate.position === target.position ? 0 : 0.18;
+      const similarityPct = Math.max(0, Math.min(99, Math.round(100 * Math.exp(-0.52 * (rmsZ + posPenalty)))));
+
+      const tFmt = bestShared.format(bestShared.targetRaw);
+      const cFmt = bestShared.format(bestShared.candidateRaw);
+      const sharedText = `Both strong in ${bestShared.label} (${tFmt} vs ${cFmt})`;
+
+      const diffDir = maxDiff.candidateRaw >= maxDiff.targetRaw ? 'higher' : 'lower';
+      const candFmt = maxDiff.format(maxDiff.candidateRaw);
+      const targFmt = maxDiff.format(maxDiff.targetRaw);
+      const diffText =
+        maxDiff.absDeltaZ <= 0.25
+          ? `Closely aligned across core metrics (closest gap in ${maxDiff.label}: ${candFmt} vs ${targFmt})`
+          : `${candidate.name.split(' ')[0]} is ${diffDir} in ${maxDiff.label} (${candFmt} vs ${targFmt})`;
+
+      scored.push({
+        player: candidate,
+        similarityPct,
+        samePosition: candidate.position === target.position,
+        sharedStrength: {
+          key: bestShared.key,
+          label: bestShared.label,
+          targetPct: bestShared.targetPct,
+          candidatePct: bestShared.candidatePct,
+          targetRaw: bestShared.targetRaw,
+          candidateRaw: bestShared.candidateRaw,
+          text: sharedText
+        },
+        biggestDifference: {
+          key: maxDiff.key,
+          label: maxDiff.label,
+          deltaZ: Number(maxDiff.deltaZ.toFixed(2)),
+          text: diffText
+        }
+      });
+    } else {
+      // Fallback for legacy objects that carry percentiles without raw metrics
+      const candPcts = extractPercentiles(candidate);
+      const sharedKeys = SIMILARITY_KEYS.filter(
+        (k) =>
+          typeof targetPcts[k] === 'number' &&
+          Number.isFinite(targetPcts[k]) &&
+          typeof candPcts[k] === 'number' &&
+          Number.isFinite(candPcts[k])
+      );
+      if (sharedKeys.length === 0) continue;
+
+      let sqSum = 0;
+      let bestShared = null;
+      let maxDiff = null;
+
+      for (const k of sharedKeys) {
+        const tVal = targetPcts[k];
+        const cVal = candPcts[k];
+        const delta = cVal - tVal;
+        const absDelta = Math.abs(delta);
+        sqSum += delta * delta;
+
+        const sharedStrengthScore = Math.min(tVal, cVal) - absDelta * 0.25;
+        if (!bestShared || sharedStrengthScore > bestShared.score) {
+          bestShared = {
+            key: k,
+            label: METRIC_LABELS[k]?.short || k,
+            targetPct: Math.round(tVal),
+            candidatePct: Math.round(cVal),
+            score: sharedStrengthScore
+          };
+        }
+        if (!maxDiff || absDelta > maxDiff.absDelta) {
+          maxDiff = {
+            key: k,
+            label: METRIC_LABELS[k]?.short || k,
+            deltaPct: Math.round(delta),
+            absDelta
+          };
+        }
+      }
+
+      const rmsDist = Math.sqrt(sqSum / sharedKeys.length);
+      const posPenalty = candidate.position === target.position ? 0 : 20;
+      const similarityPct = Math.max(0, Math.min(99, Math.round(100 - (rmsDist + posPenalty))));
+
+      scored.push({
+        player: candidate,
+        similarityPct,
+        samePosition: candidate.position === target.position,
+        sharedStrength: {
+          key: bestShared.key,
+          label: bestShared.label,
+          targetPct: bestShared.targetPct,
+          candidatePct: bestShared.candidatePct,
+          text: `Both strong in ${bestShared.label} (${bestShared.targetPct}th vs ${bestShared.candidatePct}th %ile)`
+        },
+        biggestDifference: {
+          key: maxDiff.key,
+          label: maxDiff.label,
+          deltaPct: maxDiff.deltaPct,
+          text: `${candidate.name.split(' ')[0]} is ${maxDiff.deltaPct >= 0 ? '+' : ''}${maxDiff.deltaPct} %ile in ${maxDiff.label}`
+        }
+      });
+    }
   }
 
   return scored
     .sort((a, b) => {
       if (b.similarityPct !== a.similarityPct) return b.similarityPct - a.similarityPct;
+      if (a.samePosition !== b.samePosition) return a.samePosition ? -1 : 1;
       return (b.player.minutes ?? 0) - (a.player.minutes ?? 0);
     })
     .slice(0, limit);
 }
 
 /**
- * Generates a deterministic, plain-language football scouting verdict and
+ * Generates a deterministic, mathematically truthful football scouting verdict and
  * copy-ready WhatsApp/email summary brief.
  */
-export function generateScoutingVerdict(player, rolePresetOrId = null) {
+export function generateScoutingVerdict(player, rolePresetOrId = null, pool = null) {
   const sampleConfidence = getSampleConfidence(player?.minutes);
-  const rolePreset = resolveRolePreset(rolePresetOrId) || inferDefaultRolePreset(player);
-  const roleFitScore = computeRoleFitScore(player, rolePreset) ?? 0;
-  const pcts = extractPercentiles(player);
-  const metrics = player?.metrics || {};
+  const rolePreset = resolveRolePreset(rolePresetOrId) || inferDefaultRolePreset(player, pool);
+  const eligible = isRoleEligible(player, rolePreset);
+  const roleFitScore = computeRoleFitScore(player, rolePreset, pool) ?? 0;
 
+  const pcts = extractPercentiles(player);
+  const roleCohortPcts =
+    Array.isArray(pool) && pool.length > 0 && player?.metrics
+      ? computeEmpiricalPercentilesAgainstPool(
+          player,
+          pool.filter((p) => rolePreset.positions.includes(p.position)),
+          Object.keys(rolePreset.weights)
+        )
+      : pcts;
+
+  const metrics = player?.metrics || {};
   const roleKeys = Object.keys(rolePreset.weights);
+
   const allEntries = Object.entries(pcts)
     .filter(([k, v]) => METRIC_LABELS[k] && typeof v === 'number' && Number.isFinite(v))
     .map(([key, pct]) => ({
       key,
       pct: Math.round(pct),
+      rolePct: Math.round(roleCohortPcts[key] ?? pct),
       meta: METRIC_LABELS[key],
       val: metrics[key],
       isRoleCore: roleKeys.includes(key)
@@ -354,22 +576,41 @@ export function generateScoutingVerdict(player, rolePresetOrId = null) {
 
   const roleScopedLow = allEntries
     .filter((e) => e.isRoleCore)
+    .sort((a, b) => a.rolePct - b.rolePct);
+  const secondaryLow = allEntries
+    .filter((e) => !e.isRoleCore)
     .sort((a, b) => a.pct - b.pct);
-  const fallbackLow = [...allEntries].sort((a, b) => a.pct - b.pct);
-  const weakest = roleScopedLow[0] || fallbackLow[0];
+  const weakestCore = roleScopedLow[0] || allEntries.sort((a, b) => a.pct - b.pct)[0];
+  const weakestSecondary = secondaryLow[0] || null;
+  const refLabel = eligible ? player.position : rolePreset.positions.join('/');
 
   let watchOut = 'Balanced profile with no acute single-metric deficit inside peer group.';
-  if (weakest) {
-    const weakVal = typeof weakest.val === 'number' ? weakest.meta.format(weakest.val) : '—';
-    watchOut = `${weakest.meta.label} trails peer median (${weakVal}, ${weakest.pct}th %ile vs ${player.position}).`;
+  if (weakestCore) {
+    const weakVal = typeof weakestCore.val === 'number' ? weakestCore.meta.format(weakestCore.val) : '—';
+    const cmpPct = eligible ? weakestCore.pct : weakestCore.rolePct;
+
+    if (cmpPct < 40) {
+      watchOut = `${weakestCore.meta.label} trails ${refLabel} peer median (${weakVal}, ${cmpPct}th %ile) — primary development focus.`;
+    } else if (cmpPct < 50) {
+      watchOut = `${weakestCore.meta.label} sits just below ${refLabel} median (${weakVal}, ${cmpPct}th %ile) — key marginal gain area.`;
+    } else if (weakestSecondary && weakestSecondary.pct < 45) {
+      const secVal = typeof weakestSecondary.val === 'number' ? weakestSecondary.meta.format(weakestSecondary.val) : '—';
+      watchOut = `All core role metrics exceed ${refLabel} median; secondary tactical trade-off is ${weakestSecondary.meta.label} (${secVal}, ${weakestSecondary.pct}th %ile vs ${player.position}).`;
+    } else {
+      watchOut = `No acute peer deficit — all core role metrics exceed ${refLabel} median (lowest core metric: ${weakestCore.meta.label} at ${cmpPct}th %ile, ${weakVal}).`;
+    }
   }
+
   if (sampleConfidence.level === 'Low') {
-    watchOut += ` Sample caution: only ${sampleConfidence.minutes} min (${sampleConfidence.nineties.toFixed(1)}×90) — verify against domestic club data.`;
+    watchOut += ` Sample caution: ${sampleConfidence.minutes} min (${sampleConfidence.nineties.toFixed(1)}×90) — cross-check against domestic club minutes.`;
   }
 
   const fitBand =
     roleFitScore >= 75 ? 'Strong fit' : roleFitScore >= 58 ? 'Viable fit' : 'Developmental / situational fit';
-  const tacticalFit = `${fitBand} as ${rolePreset.label} (${roleFitScore}/100 Role Fit) — best deployed for ${rolePreset.deployment}.`;
+  const posNote = eligible
+    ? ''
+    : ` (out-of-position evaluation benchmarked against Euro 2024 ${rolePreset.positions.join('/')} cohort)`;
+  const tacticalFit = `${fitBand} as ${rolePreset.label} (${roleFitScore}/100 Role Fit)${posNote} — best deployed for ${rolePreset.deployment}.`;
 
   const summaryText = [
     `SCOUTING BRIEF: ${player.name} (${player.team} · ${player.exactRole}, ${player.position})`,
@@ -383,6 +624,7 @@ export function generateScoutingVerdict(player, rolePresetOrId = null) {
   return {
     rolePreset,
     roleFitScore,
+    isRoleEligible: eligible,
     sampleConfidence,
     strengths,
     watchOut,

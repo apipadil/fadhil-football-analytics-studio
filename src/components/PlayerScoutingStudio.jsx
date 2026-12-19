@@ -10,21 +10,27 @@ import {
 } from 'recharts';
 import {
   GitCompare,
+  ArrowLeftRight,
   FileText,
   ArrowUpRight,
   ExternalLink,
   Copy,
   Check,
-  Printer
+  Printer,
+  AlertTriangle
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import statsbombData from '../data/statsbombEuro2024.json';
 import { POSITION_BENCHMARKS } from '../data/footballData.js';
 import { resolveComparisonPlayer } from '../services/screenerUtils.js';
 import {
+  ROLE_PRESETS,
+  computeEmpiricalPercentilesAgainstPool,
+  computePositionAveragesFromPool,
   findSimilarPlayers,
   generateScoutingVerdict,
-  getSampleConfidence
+  getSampleConfidence,
+  inferDefaultRolePreset
 } from '../utils/scoutingIntelligence.js';
 import { TournamentScreener } from './TournamentScreener';
 
@@ -303,6 +309,8 @@ export function PlayerScoutingStudio() {
   const [compareId, setCompareId] = useState(realPlayers[7]?.id || realPlayers[1].id);
   const [pitchLayer, setPitchLayer] = useState('progression');
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [verdictRoleId, setVerdictRoleId] = useState(null);
+  const [similarScope, setSimilarScope] = useState('adjacent'); // 'adjacent' | 'same'
 
   const primary = useMemo(
     () => realPlayers.find((p) => p.id === primaryId) || realPlayers[0],
@@ -318,11 +326,39 @@ export function PlayerScoutingStudio() {
     [compareId, realPlayers, screenerPlayers]
   );
 
-  const verdict = useMemo(() => generateScoutingVerdict(primaryEnriched), [primaryEnriched]);
-  const similarPlayers = useMemo(
-    () => findSimilarPlayers(primaryEnriched, screenerPlayers, 3),
+  const defaultRolePreset = useMemo(
+    () => inferDefaultRolePreset(primaryEnriched, screenerPlayers),
     [primaryEnriched, screenerPlayers]
   );
+  const activeVerdictRoleId = verdictRoleId || defaultRolePreset.id;
+
+  const verdict = useMemo(
+    () => generateScoutingVerdict(primaryEnriched, activeVerdictRoleId, screenerPlayers),
+    [primaryEnriched, activeVerdictRoleId, screenerPlayers]
+  );
+  const similarPlayers = useMemo(
+    () => findSimilarPlayers(primaryEnriched, screenerPlayers, 3, { scope: similarScope }),
+    [primaryEnriched, screenerPlayers, similarScope]
+  );
+
+  const canSwap = useMemo(
+    () => realPlayers.some((p) => p.id === compare.id) && compare.id !== primary.id,
+    [realPlayers, compare.id, primary.id]
+  );
+
+  const handleSelectPrimary = (nextId) => {
+    setPrimaryId(nextId);
+    setVerdictRoleId(null);
+  };
+
+  const handleSwapPlayers = () => {
+    if (!canSwap) return;
+    const prevPrimary = primary.id;
+    setPrimaryId(compare.id);
+    setCompareId(prevPrimary);
+    setVerdictRoleId(null);
+    showToast(`Swapped Target (A) and Comparison (B): ${compare.name} vs ${primary.name}.`, 'info');
+  };
 
   const handleCopySummary = async () => {
     const text = verdict.summaryText;
@@ -349,7 +385,22 @@ export function PlayerScoutingStudio() {
   };
 
   const posSpec = POSITION_BENCHMARKS[primary.position] || POSITION_BENCHMARKS.CM;
-  const posAvg = statsbombData.positionAverages[primary.position] || statsbombData.positionAverages.CM;
+  const primaryPosCohort = useMemo(
+    () => screenerPlayers.filter((p) => p.position === primary.position),
+    [screenerPlayers, primary.position]
+  );
+  const poolPosAvg = useMemo(
+    () => computePositionAveragesFromPool(screenerPlayers, primary.position),
+    [screenerPlayers, primary.position]
+  );
+  const posAvg = useMemo(
+    () => ({
+      ...(statsbombData.positionAverages[primary.position] || statsbombData.positionAverages.CM),
+      ...poolPosAvg
+    }),
+    [primary.position, poolPosAvg]
+  );
+  const isCrossPosition = compare.position !== primary.position;
 
   const handleSendToComparison = (playerId) => {
     setCompareId(playerId);
@@ -361,30 +412,28 @@ export function PlayerScoutingStudio() {
   };
 
   const handleInspectFeatured = (playerId) => {
-    setPrimaryId(playerId);
+    handleSelectPrimary(playerId);
     comparisonTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const radarData = useMemo(() => {
+    const axisKeys = primary.radar.map((a) => a.key);
+    // When comparing across positions (e.g. W vs CM), benchmark Player B empirically against
+    // Player A's positional cohort so the radar stays apples-to-apples instead of mixing scales.
+    const compareCohortPcts =
+      isCrossPosition && primaryPosCohort.length > 0 && compare.metrics
+        ? computeEmpiricalPercentilesAgainstPool(compare, primaryPosCohort, axisKeys)
+        : compare.percentiles || {};
+
     return primary.radar.map((axis) => {
-      const compPct = compare.percentiles?.[axis.key];
-      const compAxis = compare.radar?.find((r) => r.key === axis.key);
+      const compPct = compareCohortPcts?.[axis.key];
+      const compAxis = !isCrossPosition ? compare.radar?.find((r) => r.key === axis.key) : null;
       const compVal =
         typeof compPct === 'number'
           ? compPct
           : compAxis
             ? compAxis.percentile
-            : Math.max(
-                10,
-                Math.min(
-                  99,
-                  Math.round(
-                    ((compare.metrics?.[axis.key] ?? 0) /
-                      Math.max(0.01, posAvg[axis.key] || primary.metrics[axis.key] || 1)) *
-                      55
-                  )
-                )
-              );
+            : 50;
       return {
         metric: axis.metric,
         primary: axis.percentile,
@@ -392,7 +441,7 @@ export function PlayerScoutingStudio() {
         median: 50
       };
     });
-  }, [primary, compare, posAvg]);
+  }, [primary, compare, isCrossPosition, primaryPosCohort]);
 
   const corePhysicalTests = useMemo(() => {
     return Object.entries(posSpec.testPriorities || {})
@@ -422,6 +471,17 @@ export function PlayerScoutingStudio() {
       `- Pressures/90: ${primary.metrics.pressuresPer90} | Counter-Pressures/90: ${primary.metrics.counterpressPer90}`,
       `- Tackles + Interceptions + Recoveries / 90: ${primary.metrics.defActionsPer90}`,
       '',
+      `## Scouting Verdict (${verdict.rolePreset.label} · ${verdict.roleFitScore}/100 Role Fit)`,
+      `- Sample Confidence: ${verdict.sampleConfidence.level} (${verdict.sampleConfidence.minutes} min / ${verdict.sampleConfidence.nineties.toFixed(1)}×90)`,
+      ...verdict.strengths.map((s) => `- Strength: ${s}`),
+      `- Watch-Out & Risk: ${verdict.watchOut}`,
+      `- Tactical Fit: ${verdict.tacticalFit}`,
+      '',
+      `## Top 3 Similar Euro 2024 Peers (${similarScope === 'same' ? `Same Position: ${primary.position}` : 'Tactically Adjacent Roles'})`,
+      ...similarPlayers.map(
+        (s) => `- ${s.player.name} (${s.player.team}, ${s.player.position}) · ${s.similarityPct}% Match — ${s.sharedStrength.text}; ${s.biggestDifference.text}`
+      ),
+      '',
       `## Core Physical Components Required (${posSpec.label})`,
       ...corePhysicalTests.map((t) => `- ${t.name} (${t.unit}) · Pro Norm ${t.range?.join('–')} ${t.unit}: ${t.rationale}`),
       '',
@@ -448,10 +508,10 @@ export function PlayerScoutingStudio() {
     { label: 'Non-Penalty xG/90', a: primary.metrics.npXGPer90.toFixed(2), b: compare.metrics.npXGPer90.toFixed(2), avg: posAvg.npXGPer90.toFixed(2) },
     { label: 'Expected Assists (xA/90)', a: primary.metrics.xAPer90.toFixed(2), b: compare.metrics.xAPer90.toFixed(2), avg: posAvg.xAPer90.toFixed(2) },
     { label: 'Pass Completion %', a: `${primary.metrics.passPct.toFixed(1)}%`, b: `${compare.metrics.passPct.toFixed(1)}%`, avg: `${posAvg.passPct.toFixed(1)}%` },
-    { label: 'Under-Pressure Retention', a: `${primary.metrics.pressResistPct.toFixed(1)}%`, b: `${compare.metrics.pressResistPct.toFixed(1)}%`, avg: '—' },
+    { label: 'Under-Pressure Retention', a: `${primary.metrics.pressResistPct.toFixed(1)}%`, b: `${compare.metrics.pressResistPct.toFixed(1)}%`, avg: typeof posAvg.pressResistPct === 'number' ? `${posAvg.pressResistPct.toFixed(1)}%` : '—' },
     { label: 'Pressures/90 (Counter)', a: `${primary.metrics.pressuresPer90.toFixed(1)} (${primary.metrics.counterpressPer90.toFixed(1)})`, b: `${compare.metrics.pressuresPer90.toFixed(1)} (${compare.metrics.counterpressPer90.toFixed(1)})`, avg: posAvg.pressuresPer90.toFixed(1) },
     { label: 'Def. Actions/90 (T+I+R)', a: primary.metrics.defActionsPer90.toFixed(2), b: compare.metrics.defActionsPer90.toFixed(2), avg: posAvg.defActionsPer90.toFixed(2) },
-    { label: '1v1 Dribbles Won/90', a: primary.metrics.dribblesWonPer90.toFixed(2), b: compare.metrics.dribblesWonPer90.toFixed(2), avg: '—' }
+    { label: '1v1 Dribbles Won/90', a: primary.metrics.dribblesWonPer90.toFixed(2), b: compare.metrics.dribblesWonPer90.toFixed(2), avg: typeof posAvg.dribblesWonPer90 === 'number' ? posAvg.dribblesWonPer90.toFixed(2) : '—' }
   ];
 
   return (
@@ -512,7 +572,7 @@ export function PlayerScoutingStudio() {
           </label>
           <select
             value={primary.id}
-            onChange={(e) => setPrimaryId(e.target.value)}
+            onChange={(e) => handleSelectPrimary(e.target.value)}
             className={`w-full px-3 py-2 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
           >
             {realPlayers.map((p) => (
@@ -524,7 +584,20 @@ export function PlayerScoutingStudio() {
         </div>
 
         <div className="md:col-span-2 flex justify-center">
-          <GitCompare className={`w-4 h-4 ${theme.muted}`} />
+          <button
+            type="button"
+            onClick={handleSwapPlayers}
+            disabled={!canSwap}
+            title={canSwap ? 'Swap Player A and Player B' : 'Swap available when Player B has full pitch event data'}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+              canSwap
+                ? `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
+                : `${theme.surfaceSubtle} opacity-45 cursor-not-allowed ${theme.muted}`
+            }`}
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Swap</span>
+          </button>
         </div>
 
         <div className="md:col-span-5 space-y-1.5">
@@ -621,11 +694,27 @@ export function PlayerScoutingStudio() {
 
         {/* Right: Positional Percentile Radar + H2H Ledger */}
         <div className={`xl:col-span-5 rounded-xl border p-5 space-y-4 ${theme.surface}`}>
-          <div className={`pb-3 border-b ${theme.divider}`}>
-            <h3 className="font-serif text-lg">Head-to-Head Comparison</h3>
-            <p className={`text-xs font-mono tabular-nums mt-0.5 ${theme.muted}`}>
-              Empirical Euro 2024 percentiles · Peer pool n = {primary.peerPoolSize} {primary.position}s (≥270m)
-            </p>
+          <div className={`pb-3 border-b space-y-2 ${theme.divider}`}>
+            <div>
+              <h3 className="font-serif text-lg">Head-to-Head Comparison</h3>
+              <p className={`text-xs font-mono tabular-nums mt-0.5 ${theme.muted}`}>
+                Empirical Euro 2024 percentiles · Standardized to {primary.position} cohort (n = {primary.peerPoolSize}, ≥270m)
+              </p>
+            </div>
+            {isCrossPosition && (
+              <div
+                className={`px-3 py-2 rounded-lg border text-[11px] leading-snug flex items-start gap-2 ${
+                  darkMode
+                    ? 'bg-[#251E12] border-[#594420] text-[#E6C07B]'
+                    : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
+                }`}
+              >
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span>
+                  Cross-position view ({primary.position} vs {compare.position}): {compare.name.split(' ')[0]}&apos;s radar percentiles are re-ranked empirically against the Euro 2024 {primary.position} cohort so scales remain apples-to-apples.
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="h-[245px] w-full">
@@ -695,7 +784,7 @@ export function PlayerScoutingStudio() {
 
       {/* Decision Intelligence: Scouting Verdict & Top 3 Similar Players */}
       <section className={`rounded-xl border overflow-hidden print-keep ${theme.surface}`}>
-        <div className={`px-5 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${theme.divider}`}>
+        <div className={`px-5 py-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${theme.divider}`}>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-serif text-lg">Scouting Verdict · {primary.name}</h3>
@@ -707,19 +796,33 @@ export function PlayerScoutingStudio() {
               </span>
             </div>
             <p className={`text-xs mt-0.5 ${theme.muted}`}>
-              Deterministic synthesis from empirical Euro 2024 positional percentiles — ready to brief coaches or recruitment staff.
+              Deterministic synthesis benchmarked against Euro 2024 {verdict.rolePreset.positions.join('/')} cohort — ready to brief coaches or recruitment staff.
             </p>
           </div>
 
-          <button
-            onClick={handleCopySummary}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium shrink-0 transition-colors no-print ${
-              copiedSummary ? theme.goldBg : `${theme.surfaceSubtle} ${theme.hover}`
-            }`}
-          >
-            {copiedSummary ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copiedSummary ? 'Copied' : 'Copy Summary'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
+            <select
+              value={activeVerdictRoleId}
+              onChange={(e) => setVerdictRoleId(e.target.value)}
+              aria-label="Test Role Fit Preset"
+              className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
+            >
+              {ROLE_PRESETS.map((r) => (
+                <option key={r.id} value={r.id}>
+                  Role: {r.label}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={handleCopySummary}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium shrink-0 transition-colors ${
+                copiedSummary ? theme.goldBg : `${theme.surfaceSubtle} ${theme.hover}`
+              }`}
+            >
+              {copiedSummary ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedSummary ? 'Copied' : 'Copy Summary'}</span>
+            </button>
+          </div>
         </div>
 
         <div className={`grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>
@@ -750,12 +853,32 @@ export function PlayerScoutingStudio() {
         {/* Top 3 Similar Players Strip */}
         <div className={`border-t ${theme.divider}`}>
           <div className={`px-5 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${theme.divider} ${theme.surfaceSubtle}`}>
-            <span className="text-xs font-semibold">
-              Top 3 Similar Players in Euro 2024 Pool (n = {screenerPlayers.length})
-            </span>
-            <span className={`text-[11px] font-mono ${theme.muted}`}>
-              Weighted percentile distance · 1-click load to Player B
-            </span>
+            <div>
+              <span className="text-xs font-semibold">
+                Top 3 Similar Players in Euro 2024 Pool (n = {screenerPlayers.length})
+              </span>
+              <span className={`ml-2 text-[11px] font-mono ${theme.muted}`}>
+                Standardized per-90 z-distance · 1-click load to Player B
+              </span>
+            </div>
+            <div className={`inline-flex p-0.5 rounded-md border no-print ${theme.surface}`}>
+              <button
+                onClick={() => setSimilarScope('same')}
+                className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
+                  similarScope === 'same' ? theme.goldButton : `${theme.muted} ${theme.hover}`
+                }`}
+              >
+                Same Pos ({primary.position})
+              </button>
+              <button
+                onClick={() => setSimilarScope('adjacent')}
+                className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
+                  similarScope === 'adjacent' ? theme.goldButton : `${theme.muted} ${theme.hover}`
+                }`}
+              >
+                Adjacent Roles
+              </button>
+            </div>
           </div>
 
           <div className={`grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>

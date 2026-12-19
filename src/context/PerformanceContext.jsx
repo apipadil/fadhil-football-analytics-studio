@@ -292,6 +292,8 @@ export function PerformanceProvider({ children }) {
       roleFitScore: benchmarkCard.roleFitScore,
       codDeficit: benchmarkCard.codDeficit,
       acwr: workloadData.latest?.acwr ?? null,
+      peakAcwr: workloadData.last7Peak?.acwr ?? null,
+      peakDay: workloadData.last7Peak?.day ?? null,
       nordbordAsymPct: benchmarkCard.nordbordAsym.pct
     }),
     [effectiveAthleteId, activePlayer, activeTestName, activeTestUnit, seriesStats, benchmarkCard, workloadData]

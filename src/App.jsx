@@ -1,9 +1,17 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { Minimize2, CheckCircle2, AlertCircle, Info, MessageSquare } from 'lucide-react';
+import { Minimize2, CheckCircle2, AlertCircle, Info } from 'lucide-react';
 import { PerformanceProvider, usePerformance } from './context/PerformanceContext';
 import { Sidebar } from './components/Sidebar';
-import { CopilotDrawer } from './components/CopilotDrawer';
-import { AddTestModal, SettingsModal } from './components/Modals';
+
+const CopilotDrawer = lazy(() =>
+  import('./components/CopilotDrawer').then((m) => ({ default: m.CopilotDrawer }))
+);
+const AddTestModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.AddTestModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.SettingsModal }))
+);
 
 const OverviewView = lazy(() =>
   import('./components/OverviewView').then((m) => ({ default: m.OverviewView }))
@@ -85,7 +93,7 @@ function StudioShell() {
 
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
-      <main className="flex-1 min-w-0 px-4 py-6 sm:px-8 sm:py-7 lg:px-10 lg:pt-8 lg:pb-20 max-w-[1360px] mx-auto w-full space-y-6">
+      <main className="flex-1 min-w-0 px-4 py-6 sm:px-8 sm:py-7 lg:px-10 lg:pt-8 lg:pb-12 max-w-[1360px] mx-auto w-full space-y-6">
         {focusMode && (
           <div className={`flex items-center justify-between px-4 py-2 rounded-lg border text-xs no-print ${theme.surfaceElevated}`}>
             <span className={theme.mutedStrong}>
@@ -109,21 +117,11 @@ function StudioShell() {
         </Suspense>
       </main>
 
-      {!copilotOpen && !focusMode && (
-        <button
-          onClick={() => setCopilotOpen(true)}
-          className={`hidden lg:inline-flex fixed bottom-5 right-5 z-30 items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium transition-colors no-print ${theme.surfaceElevated} ${theme.hover}`}
-          title="Open Analyst Notes (Ctrl+K)"
-        >
-          <MessageSquare className={`w-3.5 h-3.5 ${theme.goldText}`} />
-          <span>Analyst Notes</span>
-          <kbd className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${theme.tag}`}>Ctrl+K</kbd>
-        </button>
-      )}
-
-      <CopilotDrawer />
-      <AddTestModal key={addModalOpen ? 'add-open' : 'add-closed'} />
-      <SettingsModal key={settingsOpen ? 'settings-open' : 'settings-closed'} />
+      <Suspense fallback={null}>
+        {copilotOpen && <CopilotDrawer />}
+        {addModalOpen && <AddTestModal key="add-open" />}
+        {settingsOpen && <SettingsModal key="settings-open" />}
+      </Suspense>
     </div>
   );
 }

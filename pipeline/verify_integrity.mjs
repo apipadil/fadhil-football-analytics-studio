@@ -5,7 +5,9 @@ import {
   parseTestingCSV,
   computeSeriesStats,
   computePlayerBenchmarkCard,
-  computeWorkloadMetrics
+  computeWorkloadMetrics,
+  simulateNextMicrocycle,
+  classifyAcwr
 } from '../src/services/footballAnalytics.js';
 import {
   FOOTBALL_SQUAD,
@@ -21,6 +23,7 @@ import {
   ROLE_PRESETS,
   getSampleConfidence,
   computeRoleFitScore,
+  isRoleEligible,
   findSimilarPlayers,
   generateScoutingVerdict
 } from '../src/utils/scoutingIntelligence.js';
@@ -97,7 +100,7 @@ try {
 }
 if (!rejectedDup) throw new Error('CSV parser failed to reject duplicate observation');
 
-// 4. Verify longitudinal stats & EWMA ACWR
+// 4. Verify longitudinal stats (no repeated-measures inflation), MDC95, gapless ACWR & simulator peak
 const fb1 = computeSeriesStats(
   INITIAL_FOOTBALL_TESTS.filter((r) => r.athlete_id === 'FB-01'),
   INITIAL_FOOTBALL_TESTS,
@@ -106,7 +109,35 @@ const fb1 = computeSeriesStats(
   'FB',
   'pro'
 );
+if (fb1.cohortN !== FOOTBALL_SQUAD.length) {
+  throw new Error(`Expected deduplicated cohortN=${FOOTBALL_SQUAD.length}, got ${fb1.cohortN}`);
+}
+if (typeof fb1.mdc95 !== 'number' || fb1.mdc95 <= 0) {
+  throw new Error(`Expected positive mdc95 for 10 m Sprint, got ${fb1.mdc95}`);
+}
+
 const wl = computeWorkloadMetrics(FOOTBALL_WORKLOAD['FB-01']);
+if (!wl.last7Peak || wl.last7Peak.acwr < wl.latest.acwr) {
+  throw new Error(`Expected last7Peak ACWR >= latest rest-day ACWR, got ${JSON.stringify(wl.last7Peak)}`);
+}
+const acwrChecks = [
+  [0.67, 'low'],
+  [0.80, 'optimal'],
+  [1.30, 'optimal'],
+  [1.35, 'elevated'],
+  [1.50, 'elevated'],
+  [1.55, 'spike']
+];
+for (const [val, expectedBand] of acwrChecks) {
+  const res = classifyAcwr(val);
+  if (res.band !== expectedBand) {
+    throw new Error(`classifyAcwr(${val}) expected ${expectedBand}, got ${res.band}`);
+  }
+}
+const simCongested = simulateNextMicrocycle(FOOTBALL_WORKLOAD['FB-01'], [780, 80, 420, 180, 820, 70, 0]);
+if (!Number.isFinite(simCongested.peakAcwr) || simCongested.peakAcwr < simCongested.acwr) {
+  throw new Error(`simulateNextMicrocycle peakAcwr invalid: ${JSON.stringify(simCongested)}`);
+}
 
 // 5. Verify TournamentScreener filtering, sorting, NaN safety & non-featured comparison resolver
 const wingers = filterAndSortScreener(sb.screenerPlayers, {
@@ -191,7 +222,7 @@ for (const label of expectedRoleLabels) {
 
 for (const preset of ROLE_PRESETS) {
   for (const sp of sb.screenerPlayers) {
-    const score = computeRoleFitScore(sp, preset);
+    const score = computeRoleFitScore(sp, preset, sb.screenerPlayers);
     if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100) {
       throw new Error(`Invalid Role Fit score ${score} for ${sp.name} in ${preset.label}`);
     }
@@ -202,10 +233,27 @@ if (typeof featuredFallbackScore !== 'number' || !Number.isFinite(featuredFallba
   throw new Error(`computeRoleFitScore failed on featured radar-only player: ${featuredFallbackScore}`);
 }
 
+const invertedWinger = ROLE_PRESETS.find((r) => r.label === 'Inverted Winger');
+const rankedIW = [...sb.screenerPlayers]
+  .map((p) => ({ player: p, score: computeRoleFitScore(p, invertedWinger, sb.screenerPlayers) }))
+  .sort((a, b) => b.score - a.score);
+if (!isRoleEligible(rankedIW[0].player, invertedWinger)) {
+  throw new Error(
+    `Expected an eligible Winger at #1 for Inverted Winger, got ${rankedIW[0].player.name} (${rankedIW[0].player.position}, ${rankedIW[0].score}/100)`
+  );
+}
+
 const yamal = sb.screenerPlayers.find((p) => p.name.includes('Lamine Yamal')) || sb.screenerPlayers[0];
 const similar = findSimilarPlayers(yamal, sb.screenerPlayers, 3);
 if (similar.length !== 3) {
   throw new Error(`Expected 3 similar players, got ${similar.length}`);
+}
+if (similar.some((s) => s.player.position === 'CB')) {
+  throw new Error(`Cross-position fallacy: CB found in Lamine Yamal's top 3 similar players: ${similar.map((s) => `${s.player.name} (${s.player.position})`).join(', ')}`);
+}
+const similarSamePos = findSimilarPlayers(yamal, sb.screenerPlayers, 3, { scope: 'same' });
+if (similarSamePos.length !== 3 || similarSamePos.some((s) => s.player.position !== yamal.position)) {
+  throw new Error('findSimilarPlayers with scope="same" returned a non-matching position.');
 }
 for (let i = 0; i < similar.length; i += 1) {
   const s = similar[i];
@@ -226,8 +274,7 @@ if (findSimilarPlayers(yamal, [], 3).length !== 0) {
   throw new Error('Expected empty similar players array for empty pool.');
 }
 
-const invertedWinger = ROLE_PRESETS.find((r) => r.label === 'Inverted Winger');
-const verdict = generateScoutingVerdict(yamal, invertedWinger);
+const verdict = generateScoutingVerdict(yamal, invertedWinger, sb.screenerPlayers);
 if (
   !Array.isArray(verdict.strengths) ||
   verdict.strengths.length < 1 ||
@@ -239,6 +286,16 @@ if (
 ) {
   throw new Error(`Invalid generateScoutingVerdict output: ${JSON.stringify(verdict)}`);
 }
+// Verify zero false "trails peer median" / "below median" claims for >= 50th percentile across all 166 players
+for (const sp of sb.screenerPlayers) {
+  const v = generateScoutingVerdict(sp, null, sb.screenerPlayers);
+  if (/trails .*median|below .*median/i.test(v.watchOut)) {
+    const pctMatch = v.watchOut.match(/(\d+)th %ile/);
+    if (pctMatch && Number(pctMatch[1]) >= 50) {
+      throw new Error(`False median claim on ${sp.name}: "${v.watchOut}"`);
+    }
+  }
+}
 
 console.log('INTEGRITY_CHECK_PASSED', {
   statsbombMatches: sb.metadata.matchesProcessed,
@@ -249,8 +306,12 @@ console.log('INTEGRITY_CHECK_PASSED', {
   spainWingersMatched: wingers.length,
   nonFeaturedResolved: resolvedComp.name,
   rolePresets: ROLE_PRESETS.length,
-  yamalTopSimilar: `${similar[0].player.name} (${similar[0].similarityPct}%)`,
+  topInvertedWinger: `${rankedIW[0].player.name} (${rankedIW[0].player.position}, ${rankedIW[0].score}/100)`,
+  yamalTopSimilar: similar.map((s) => `${s.player.name} (${s.player.position}, ${s.similarityPct}%)`),
   yamalRoleFit: verdict.roleFitScore,
-  fb1Sprint10Bench: fb1.benchmarkEval.status,
-  fb1Acwr: wl.latest.acwr
+  yamalWatchOut: verdict.watchOut,
+  fb1CohortN: fb1.cohortN,
+  fb1Mdc95: fb1.mdc95,
+  fb1PeakAcwr: `${wl.last7Peak.acwr} (${wl.last7Peak.mdTag})`,
+  fb1EndAcwr: `${wl.latest.acwr} (${wl.latest.mdTag})`
 });

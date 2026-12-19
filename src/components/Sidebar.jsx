@@ -205,6 +205,21 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
         {/* Bottom Controls */}
         <div className={`pt-4 mt-6 border-t space-y-2 ${theme.divider}`}>
           <button
+            onClick={() => {
+              setCopilotOpen(true);
+              setMobileOpen(false);
+            }}
+            className={`w-full py-2 px-3 rounded-lg border text-xs font-medium flex items-center justify-between transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+            title="Open Analyst Notes (Ctrl+K)"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <MessageSquare className={`w-3.5 h-3.5 ${theme.goldText}`} />
+              <span>Analyst Notes</span>
+            </span>
+            <kbd className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${theme.tag}`}>Ctrl+K</kbd>
+          </button>
+
+          <button
             onClick={() => setAddModalOpen(true)}
             className={`w-full py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${theme.goldButton}`}
           >

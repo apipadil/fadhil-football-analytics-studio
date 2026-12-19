@@ -39,8 +39,8 @@ export function DossierView() {
   );
 
   const briefVerdict = useMemo(
-    () => (briefPlayer ? generateScoutingVerdict(briefPlayer) : null),
-    [briefPlayer]
+    () => (briefPlayer ? generateScoutingVerdict(briefPlayer, null, screenerPlayers) : null),
+    [briefPlayer, screenerPlayers]
   );
 
   const briefSimilar = useMemo(

@@ -14,7 +14,9 @@ import {
 } from '../services/screenerUtils.js';
 import {
   ROLE_PRESETS,
+  METRIC_LABELS,
   computeRoleFitScore,
+  isRoleEligible,
   getSampleConfidence
 } from '../utils/scoutingIntelligence.js';
 
@@ -41,6 +43,7 @@ export function TournamentScreener({
   const { theme, darkMode } = usePerformance();
   const [filters, setFilters] = useState(DEFAULT_SCREENER_FILTERS);
   const [activeRoleId, setActiveRoleId] = useState('ALL');
+  const [roleScope, setRoleScope] = useState('eligible'); // 'eligible' | 'all'
   const [showAllRows, setShowAllRows] = useState(false);
 
   const activePreset = useMemo(
@@ -57,9 +60,15 @@ export function TournamentScreener({
     const base = filterAndSortScreener(players, filters);
     if (!activePreset) return base;
 
-    const withRoleFit = base.map((p) => ({
+    const scoped =
+      roleScope === 'eligible' && filters.position === 'ALL'
+        ? base.filter((p) => isRoleEligible(p, activePreset))
+        : base;
+
+    const withRoleFit = scoped.map((p) => ({
       ...p,
-      _roleFitScore: computeRoleFitScore(p, activePreset) ?? 0
+      _roleFitScore: computeRoleFitScore(p, activePreset, players) ?? 0,
+      _roleEligible: isRoleEligible(p, activePreset)
     }));
 
     if (filters.sortKey === 'roleFit') {
@@ -68,16 +77,17 @@ export function TournamentScreener({
         if (a._roleFitScore !== b._roleFitScore) {
           return (a._roleFitScore - b._roleFitScore) * dir;
         }
-        return (b.minutes - a.minutes);
+        return b.minutes - a.minutes;
       });
     }
     return withRoleFit;
-  }, [players, filters, activePreset]);
+  }, [players, filters, activePreset, roleScope]);
 
   const visibleRows = showAllRows ? matched : matched.slice(0, 20);
 
   const handleSelectRolePreset = (roleId) => {
     setActiveRoleId(roleId);
+    setShowAllRows(false);
     if (roleId === 'ALL') {
       setFilters((prev) => ({
         ...prev,
@@ -85,11 +95,20 @@ export function TournamentScreener({
         sortDir: 'desc'
       }));
     } else {
+      setRoleScope('eligible');
       setFilters((prev) => ({
         ...prev,
+        position: 'ALL',
         sortKey: 'roleFit',
         sortDir: 'desc'
       }));
+    }
+  };
+
+  const handlePositionClick = (pos) => {
+    setFilters((prev) => ({ ...prev, position: pos }));
+    if (activePreset && pos !== 'ALL' && !activePreset.positions.includes(pos)) {
+      setRoleScope('all');
     }
   };
 
@@ -104,6 +123,7 @@ export function TournamentScreener({
   const resetFilters = () => {
     setFilters(DEFAULT_SCREENER_FILTERS);
     setActiveRoleId('ALL');
+    setRoleScope('eligible');
     setShowAllRows(false);
   };
 
@@ -124,7 +144,7 @@ export function TournamentScreener({
         <div>
           <h3 className="font-serif text-lg">UEFA Euro 2024 Player Screener</h3>
           <p className={`text-xs mt-0.5 ${theme.muted}`}>
-            All {players.length} outfield players with ≥270 minutes (Hudl StatsBomb Open Data). Sort any column or send a player to Head-to-Head comparison.
+            All {players.length} outfield players with ≥270 minutes (Hudl StatsBomb Open Data). Sort any column or load a player into Head-to-Head comparison.
           </p>
         </div>
 
@@ -144,36 +164,75 @@ export function TournamentScreener({
         </div>
       </div>
 
-      {/* Controls Strip (Flat Hairline, No Nested Cards) */}
+      {/* Controls Strip */}
       <div className={`px-5 py-4 border-b space-y-4 ${theme.divider} ${theme.surfaceSubtle}`}>
         {/* 1-Click Role Fit Preset Strip */}
-        <div className={`pb-3 border-b space-y-2 ${theme.divider}`}>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className={`text-[11px] font-mono mr-1 ${theme.muted}`}>Role Fit Preset:</span>
-            <button
-              onClick={() => handleSelectRolePreset('ALL')}
-              className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors whitespace-nowrap ${
-                activeRoleId === 'ALL' ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
-              }`}
-            >
-              All Roles
-            </button>
-            {ROLE_PRESETS.map((preset) => (
+        <div className={`pb-3 border-b space-y-2.5 ${theme.divider}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className={`text-[11px] font-mono mr-1 ${theme.muted}`}>Role Fit Preset:</span>
               <button
-                key={preset.id}
-                onClick={() => handleSelectRolePreset(preset.id)}
+                onClick={() => handleSelectRolePreset('ALL')}
                 className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors whitespace-nowrap ${
-                  activeRoleId === preset.id ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
+                  activeRoleId === 'ALL' ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
                 }`}
               >
-                {preset.label}
+                All Roles
               </button>
-            ))}
+              {ROLE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  onClick={() => handleSelectRolePreset(preset.id)}
+                  className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors whitespace-nowrap ${
+                    activeRoleId === preset.id ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            {activePreset && filters.position === 'ALL' && (
+              <div className={`inline-flex p-0.5 rounded-md border ${theme.surface}`}>
+                <button
+                  onClick={() => setRoleScope('eligible')}
+                  className={`px-2 py-1 rounded text-[11px] font-mono transition-colors ${
+                    roleScope === 'eligible' ? theme.goldButton : `${theme.muted} ${theme.hover}`
+                  }`}
+                >
+                  Eligible ({activePreset.positions.join('/')})
+                </button>
+                <button
+                  onClick={() => setRoleScope('all')}
+                  className={`px-2 py-1 rounded text-[11px] font-mono transition-colors ${
+                    roleScope === 'all' ? theme.goldButton : `${theme.muted} ${theme.hover}`
+                  }`}
+                >
+                  All 166 vs {activePreset.positions.join('/')}
+                </button>
+              </div>
+            )}
           </div>
+
           {activePreset && (
-            <p className={`text-[11px] ${theme.muted}`}>
-              <span className={`font-medium ${theme.mutedStrong}`}>{activePreset.label}:</span> {activePreset.description} Ranked 0–100 across all {matched.length} players.
-            </p>
+            <div className="space-y-1.5">
+              <p className={`text-[11px] ${theme.muted}`}>
+                <span className={`font-medium ${theme.mutedStrong}`}>{activePreset.label}:</span> {activePreset.description}{' '}
+                Raw per-90 metrics benchmarked empirically against Euro 2024{' '}
+                <strong className={theme.mutedStrong}>{activePreset.positions.join('/')}</strong> cohort.
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`text-[10px] font-mono ${theme.muted}`}>Weights:</span>
+                {Object.entries(activePreset.weights).map(([k, w]) => (
+                  <span
+                    key={k}
+                    className={`px-1.5 py-0.5 rounded border text-[10px] font-mono tabular-nums ${theme.tag}`}
+                  >
+                    {METRIC_LABELS[k]?.short || k} {Math.round(w * 100)}%
+                  </span>
+                ))}
+              </div>
+            </div>
           )}
         </div>
 
@@ -182,7 +241,7 @@ export function TournamentScreener({
             {POSITIONS.map((pos) => (
               <button
                 key={pos}
-                onClick={() => setFilters((prev) => ({ ...prev, position: pos }))}
+                onClick={() => handlePositionClick(pos)}
                 className={`px-2.5 py-1.5 rounded-md border text-xs font-mono font-medium transition-colors ${
                   filters.position === pos ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
                 }`}
@@ -361,8 +420,18 @@ export function TournamentScreener({
                     >
                       <td className="py-2.5 pl-5 pr-3">
                         <div className="font-medium flex items-center gap-1.5">
-                          <span className="truncate max-w-[190px]">{p.name}</span>
-                          {p.featured && (
+                          <span className="truncate max-w-[185px]">{p.name}</span>
+                          {isPrimary && (
+                            <span className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold ${theme.goldBg}`}>
+                              A
+                            </span>
+                          )}
+                          {isComparing && (
+                            <span className="px-1.5 py-0.5 rounded border border-[#5E90D8]/60 text-[#5E90D8] bg-[#5E90D8]/10 text-[10px] font-mono font-semibold">
+                              B
+                            </span>
+                          )}
+                          {p.featured && !isPrimary && (
                             <span className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${theme.tag}`}>
                               Pitch
                             </span>
@@ -373,7 +442,19 @@ export function TournamentScreener({
                         </div>
                       </td>
                       <td className="py-2.5 px-2">
-                        <span className={`font-mono text-[11px] font-medium ${theme.mutedStrong}`}>{p.position}</span>
+                        <div className="flex items-center gap-1">
+                          <span className={`font-mono text-[11px] font-medium ${theme.mutedStrong}`}>{p.position}</span>
+                          {activePreset && !p._roleEligible && (
+                            <span
+                              className={`px-1 py-0.5 rounded text-[9px] font-mono ${
+                                darkMode ? 'bg-[#2C2418] text-[#D4A259]' : 'bg-[#F5EBD6] text-[#9A6B21]'
+                              }`}
+                              title={`Evaluated out-of-position against Euro 2024 ${activePreset.positions.join('/')} cohort`}
+                            >
+                              OOP
+                            </span>
+                          )}
+                        </div>
                       </td>
                       {activePreset && (
                         <td className={`py-2.5 px-2.5 text-right font-mono font-semibold tabular-nums ${theme.goldText}`}>
@@ -404,7 +485,7 @@ export function TournamentScreener({
                               className={`p-1.5 rounded-md border transition-colors ${
                                 isPrimary ? theme.goldBg : `${theme.surfaceSubtle} ${theme.hover}`
                               }`}
-                              title="Inspect player event pitch"
+                              title="Load as Player A (Event Pitch)"
                             >
                               <Crosshair className="w-3.5 h-3.5" />
                             </button>
@@ -418,7 +499,7 @@ export function TournamentScreener({
                             }`}
                           >
                             <GitCompare className="w-3 h-3" />
-                            <span>{isComparing ? 'Active' : 'Compare'}</span>
+                            <span>{isComparing ? 'Active B' : 'Compare'}</span>
                           </button>
                         </div>
                       </td>

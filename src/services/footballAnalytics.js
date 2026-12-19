@@ -139,17 +139,73 @@ export function evaluateAgainstPositionBenchmark(value, positionCode, test, unit
   return { status: 'Development Gap', tone: 'caution', range, scorePct: Math.max(20, Math.round(58 - deficit * 35)) };
 }
 
+export function classifyAcwr(acwr) {
+  const val = Number(acwr);
+  if (!Number.isFinite(val)) {
+    return {
+      band: 'unknown',
+      label: 'Unavailable',
+      shortLabel: 'N/A',
+      tone: 'neutral',
+      guidance: 'Insufficient daily workload logs to compute EWMA ACWR.'
+    };
+  }
+  if (val < 0.8) {
+    return {
+      band: 'low',
+      label: 'Taper / Low (<0.80)',
+      shortLabel: 'Taper / Low',
+      tone: 'caution',
+      guidance: 'Post-rest dip or taper — check active matchday load before adding extra volume.'
+    };
+  }
+  if (val <= 1.3) {
+    return {
+      band: 'optimal',
+      label: 'Optimal Corridor (0.80–1.30)',
+      shortLabel: 'Optimal',
+      tone: 'good',
+      guidance: 'Progressive load within target 0.80–1.30 monitoring corridor.'
+    };
+  }
+  if (val <= 1.5) {
+    return {
+      band: 'elevated',
+      label: 'Elevated Caution (1.31–1.50)',
+      shortLabel: 'Elevated',
+      tone: 'caution',
+      guidance: 'Approaching spike threshold — cap MD-3 HSR volume and monitor MD+2 CMJ.'
+    };
+  }
+  return {
+    band: 'spike',
+    label: 'Spike Risk (>1.50)',
+    shortLabel: 'Spike Risk',
+    tone: 'risk',
+    guidance: 'Acute load spike (>1.50) — review MD-3 HSR cap and recovery spacing.'
+  };
+}
+
 export function computeSeriesStats(athleteRows, allCohortRows, test, unit, positionCode = 'FB', tier = 'pro') {
   const sorted = [...athleteRows]
     .filter((r) => r.test === test && r.unit === unit)
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const meta = getTestMeta(test, unit);
-  const cohortSameMetric = allCohortRows.filter((r) => r.test === test && r.unit === unit);
-  const cohortValues = cohortSameMetric.map((r) => r.value);
+  // Deduplicate cohort to one latest observation per unique athlete so repeated longitudinal logs
+  // do not inflate cohort n or bias cohortMean, cohortSD, SWC, and cohortZ.
+  const latestByAthlete = new Map();
+  allCohortRows
+    .filter((r) => r.test === test && r.unit === unit)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .forEach((r) => latestByAthlete.set(r.athlete_id, r.value));
+
+  const cohortValues = Array.from(latestByAthlete.values());
+  const cohortN = cohortValues.length;
   const cohortMean = mean(cohortValues);
   const cohortSD = sampleStdDev(cohortValues);
   const swc = cohortSD > 0 ? 0.2 * cohortSD : 0;
+  const mdc95 = meta.typicalError ? Number((1.96 * Math.SQRT2 * meta.typicalError).toFixed(3)) : null;
   const benchmarkEval = evaluateAgainstPositionBenchmark(
     sorted.length ? sorted[sorted.length - 1].value : null,
     positionCode,
@@ -168,10 +224,13 @@ export function computeSeriesStats(athleteRows, allCohortRows, test, unit, posit
       delta: null,
       pctChange: null,
       cvPct: null,
+      cohortN,
       cohortMean,
       cohortZ: 0,
       swc,
       te: meta.typicalError,
+      mdc95,
+      exceedsMdc95: false,
       maxGapDays: 0,
       signalLabel: 'No Data',
       signalTone: 'neutral',
@@ -190,6 +249,7 @@ export function computeSeriesStats(athleteRows, allCohortRows, test, unit, posit
   const cohortZ = cohortSD > 0 ? (latest.value - cohortMean) / cohortSD : 0;
 
   const threshold = Math.max(swc || 0, meta.typicalError || 0);
+  const exceedsMdc95 = mdc95 !== null && delta !== null ? Math.abs(delta) >= mdc95 : false;
   let signalLabel = 'Single Observation';
   let signalTone = 'neutral';
 
@@ -199,10 +259,10 @@ export function computeSeriesStats(athleteRows, allCohortRows, test, unit, posit
       signalLabel = 'Within Noise (≤ SWC/TE)';
       signalTone = 'neutral';
     } else if (directionalDelta > 0) {
-      signalLabel = 'Meaningful Improvement';
+      signalLabel = exceedsMdc95 ? 'True Improvement (≥ MDC95)' : 'Meaningful Improvement (> TE/SWC)';
       signalTone = 'positive';
     } else if (directionalDelta < 0) {
-      signalLabel = 'Negative Shift · Review Load';
+      signalLabel = exceedsMdc95 ? 'True Regression (≥ MDC95) · Review' : 'Negative Shift · Review Load';
       signalTone = 'caution';
     } else {
       signalLabel = 'Unchanged';
@@ -233,10 +293,13 @@ export function computeSeriesStats(athleteRows, allCohortRows, test, unit, posit
     delta,
     pctChange,
     cvPct,
+    cohortN,
     cohortMean,
     cohortZ,
     swc,
     te: meta.typicalError,
+    mdc95,
+    exceedsMdc95,
     maxGapDays,
     signalLabel,
     signalTone,
@@ -309,7 +372,9 @@ export function computePlayerBenchmarkCard(player, allResults, tier = 'pro') {
 }
 
 export function computeWorkloadMetrics(dailyLogs) {
-  if (!dailyLogs || !dailyLogs.length) return { series: [], latest: null };
+  if (!dailyLogs || !dailyLogs.length) {
+    return { series: [], latest: null, latestActive: null, last7Peak: null };
+  }
   const lambdaAcute = 2 / (7 + 1);
   const lambdaChronic = 2 / (28 + 1);
   let acute = dailyLogs[0].duration * dailyLogs[0].rpe;
@@ -346,7 +411,16 @@ export function computeWorkloadMetrics(dailyLogs) {
   const wSD = sampleStdDev(wellnessVals);
   const wellnessZ = wSD > 0 ? Number(((latest.wellness - wMean) / wSD).toFixed(2)) : 0;
 
-  return { series, latest: { ...latest, wellnessZ } };
+  const latestActive = [...series].reverse().find((s) => s.load > 0) || latest;
+  const last7 = series.slice(-7);
+  const last7PeakRaw = last7.reduce((best, pt) => (pt.acwr > best.acwr ? pt : best), last7[0]);
+
+  return {
+    series,
+    latest: { ...latest, wellnessZ, status: classifyAcwr(latest.acwr) },
+    latestActive: { ...latestActive, status: classifyAcwr(latestActive.acwr) },
+    last7Peak: { ...last7PeakRaw, status: classifyAcwr(last7PeakRaw.acwr) }
+  };
 }
 
 export function simulateNextMicrocycle(dailyLogs, plannedLoads) {
@@ -363,7 +437,20 @@ export function simulateNextMicrocycle(dailyLogs, plannedLoads) {
       hsrM: Math.round(load * 0.9)
     }))
   ];
-  return computeWorkloadMetrics(sim).latest;
+  const full = computeWorkloadMetrics(sim);
+  const simSeries = full.series.slice(dailyLogs.length);
+  const peakPoint = simSeries.reduce((best, pt) => (pt.acwr > best.acwr ? pt : best), simSeries[0] || full.latest);
+
+  return {
+    ...full.latest,
+    endStatus: classifyAcwr(full.latest.acwr),
+    peakAcwr: peakPoint.acwr,
+    peakDay: peakPoint.day,
+    peakMdTag: peakPoint.mdTag,
+    peakLoad: peakPoint.load,
+    peakStatus: classifyAcwr(peakPoint.acwr),
+    simSeries
+  };
 }
 
 export function computeBilateralAsymmetry(leftVal, rightVal) {
@@ -452,11 +539,12 @@ export async function askFootballAnalyst(question, liveContext, apiKey = '') {
   }
 
   if (qLower.includes('load') || qLower.includes('acwr') || qLower.includes('matchday') || qLower.includes('nordbord')) {
+    const peakStr = liveContext.peakAcwr != null ? `${liveContext.peakAcwr} on ${liveContext.peakDay || 'MD'}` : '—';
     return {
       engine: 'Local Football Intelligence Engine',
       text: [
         `Matchday Microcycle & Robustness Brief (${playerId}):`,
-        `• Current EWMA ACWR: ${acwr ?? '—'} (monitoring corridor 0.80–1.30). Schedule high-speed/extensive tactical loads on MD-3 and NordBord eccentric checks on MD-4.`,
+        `• Peak 7d EWMA ACWR: ${peakStr} (latest day-end ${acwr ?? '—'}; monitoring corridor 0.80–1.30, spike review >1.50). Schedule extensive HSR on MD-3 and NordBord eccentric checks on MD-4.`,
         `• NordBord Asymmetry: ${nordbordAsymPct}%. Per Opar & Timmins, prioritize building bilateral eccentric force (> 350 N) rather than reacting to single-day asymmetry noise.`,
         '• Guardrail: ACWR and NordBord are load-management flags, not standalone diagnostic injury predictors.'
       ].join('\n')
