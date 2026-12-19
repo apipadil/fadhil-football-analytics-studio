@@ -3,11 +3,7 @@ import {
   Mail,
   Linkedin,
   Github,
-  GraduationCap,
-  Award,
-  ShieldCheck,
   Printer,
-  BookOpen,
   ExternalLink
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
@@ -23,26 +19,23 @@ export function DossierView() {
   const { theme } = usePerformance();
 
   return (
-    <div className="space-y-8 animate-fade-up">
+    <div className="space-y-6">
       {/* Candidate Header */}
-      <section className={`p-7 sm:p-9 rounded-3xl border space-y-6 ${theme.surface}`}>
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className={`text-[10px] uppercase tracking-[0.2em] font-semibold ${theme.goldText}`}>
-              Football Performance Analyst Portfolio
-            </div>
-            <h2 className="font-serif text-3xl sm:text-4xl leading-tight">{CANDIDATE_PROFILE.name}</h2>
-            <p className={`text-sm font-medium ${theme.mutedStrong}`}>{CANDIDATE_PROFILE.title}</p>
+      <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
+        <div className={`p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6 border-b ${theme.divider}`}>
+          <div className="space-y-2 max-w-2xl">
+            <p className={`text-xs font-mono ${theme.muted}`}>Football Performance Analyst &amp; Sports Scientist</p>
+            <h2 className="font-serif text-3xl leading-tight">{CANDIDATE_PROFILE.name}</h2>
             <p className={`text-xs font-mono ${theme.muted}`}>{CANDIDATE_PROFILE.subtitle}</p>
-            <p className={`font-editorial text-base leading-relaxed pt-1 ${theme.mutedStrong}`}>
+            <p className={`font-editorial text-[15px] leading-relaxed pt-1 ${theme.mutedStrong}`}>
               {CANDIDATE_PROFILE.summary}
             </p>
           </div>
 
-          <div className="flex flex-wrap lg:flex-col gap-2.5 shrink-0 no-print">
+          <div className="flex flex-wrap lg:flex-col gap-2 shrink-0 no-print">
             <a
               href={`mailto:${CANDIDATE_PROFILE.email}`}
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold ${theme.goldButton}`}
+              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold ${theme.goldButton}`}
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{CANDIDATE_PROFILE.email}</span>
@@ -51,7 +44,7 @@ export function DossierView() {
               href={CANDIDATE_PROFILE.linkedin}
               target="_blank"
               rel="noreferrer"
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border text-xs font-semibold ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
             >
               <Linkedin className="w-3.5 h-3.5" />
               <span>linkedin.com/in/fadhil-afif</span>
@@ -60,138 +53,132 @@ export function DossierView() {
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noreferrer"
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border text-xs font-semibold ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
             >
               <Github className="w-3.5 h-3.5" />
               <span>GitHub Repository</span>
             </a>
             <button
               onClick={() => window.print()}
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border text-xs font-semibold ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Export Portfolio PDF</span>
+              <span>Print / Save PDF</span>
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+        <div className={`grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x ${theme.divider}`}>
           {CANDIDATE_PROFILE.highlights.map((h) => (
-            <div key={h.label} className={`p-4 rounded-2xl border ${theme.surfaceElevated}`}>
-              <div className={`text-[10px] uppercase tracking-wider ${theme.muted}`}>{h.label}</div>
-              <div className={`font-serif text-xl mt-1 ${theme.goldText}`}>{h.value}</div>
-              <div className={`text-[11px] mt-0.5 ${theme.mutedStrong}`}>{h.sub}</div>
+            <div key={h.label} className="p-4">
+              <div className={`text-[11px] ${theme.muted}`}>{h.label}</div>
+              <div className={`font-serif text-lg mt-0.5 tabular-nums ${theme.goldText}`}>{h.value}</div>
+              <div className={`text-xs mt-0.5 ${theme.mutedStrong}`}>{h.sub}</div>
             </div>
           ))}
         </div>
       </section>
 
       {/* Master Football Positional Benchmark Reference Table */}
-      <div className={`p-6 rounded-3xl border space-y-4 ${theme.surface}`}>
-        <div>
-          <div className={`text-[10px] uppercase tracking-[0.18em] font-semibold ${theme.goldText}`}>
-            Official & Peer-Reviewed Football Benchmarks (Senior Pro Reference)
-          </div>
-          <h3 className="font-serif text-xl mt-0.5">Position-by-Position Normative Reference Matrix</h3>
+      <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
+        <div className={`px-5 py-4 border-b ${theme.divider}`}>
+          <h3 className="font-serif text-lg">Position-by-Position Normative Reference Matrix (Senior Pro)</h3>
+          <p className={`text-xs mt-0.5 ${theme.muted}`}>
+            Consolidated physical testing and FIFA Training Centre match-running reference bands.
+          </p>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs tabular-nums">
             <thead>
-              <tr className={`border-b text-[10px] uppercase tracking-wider ${theme.divider} ${theme.muted}`}>
-                <th className="py-2.5 pr-3">Position</th>
-                <th className="py-2.5 px-2.5">10m (s)</th>
-                <th className="py-2.5 px-2.5">30m (s)</th>
-                <th className="py-2.5 px-2.5">CMJ (cm)</th>
-                <th className="py-2.5 px-2.5">Yo-Yo IR1 (m)</th>
-                <th className="py-2.5 px-2.5">30-15 (km/h)</th>
-                <th className="py-2.5 px-2.5">Match Dist (km)</th>
-                <th className="py-2.5 pl-2.5">Match HSR (m)</th>
+              <tr className={`border-b text-[11px] font-medium ${theme.divider} ${theme.muted}`}>
+                <th className="py-2.5 pl-5 pr-3">Position</th>
+                <th className="py-2.5 px-2.5 text-right">10m (s)</th>
+                <th className="py-2.5 px-2.5 text-right">30m (s)</th>
+                <th className="py-2.5 px-2.5 text-right">CMJ (cm)</th>
+                <th className="py-2.5 px-2.5 text-right">Yo-Yo IR1 (m)</th>
+                <th className="py-2.5 px-2.5 text-right">30-15 (km/h)</th>
+                <th className="py-2.5 px-2.5 text-right">Match Dist (km)</th>
+                <th className="py-2.5 pl-2.5 pr-5 text-right">Match HSR (m)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.05] font-mono">
+            <tbody className={`divide-y font-mono ${theme.divider}`}>
               {Object.values(POSITION_BENCHMARKS).map((pos) => (
                 <tr key={pos.code}>
-                  <td className="py-2.5 pr-3 font-sans font-semibold">
-                    <span className={theme.goldText}>{pos.code}</span> · {pos.label}
+                  <td className="py-2.5 pl-5 pr-3 font-sans font-medium">
+                    <span className={`font-mono font-semibold ${theme.goldText}`}>{pos.code}</span> · {pos.label}
                   </td>
-                  <td className="py-2.5 px-2.5">{pos.tests['10 m Sprint|s'].pro.join('–')}</td>
-                  <td className="py-2.5 px-2.5">{pos.tests['30 m Sprint|s'].pro.join('–')}</td>
-                  <td className="py-2.5 px-2.5">{pos.tests['Countermovement Jump|cm'].pro.join('–')}</td>
-                  <td className="py-2.5 px-2.5">{pos.tests['Yo-Yo IR1|m'].pro.join('–')}</td>
-                  <td className="py-2.5 px-2.5">{pos.tests['30-15 IFT|km/h'].pro.join('–')}</td>
-                  <td className="py-2.5 px-2.5">{pos.matchGPS.totalDistanceKm.join('–')}</td>
-                  <td className="py-2.5 pl-2.5">{pos.matchGPS.hsrM.join('–')}</td>
+                  <td className="py-2.5 px-2.5 text-right">{pos.tests['10 m Sprint|s'].pro.join('–')}</td>
+                  <td className="py-2.5 px-2.5 text-right">{pos.tests['30 m Sprint|s'].pro.join('–')}</td>
+                  <td className="py-2.5 px-2.5 text-right">{pos.tests['Countermovement Jump|cm'].pro.join('–')}</td>
+                  <td className="py-2.5 px-2.5 text-right">{pos.tests['Yo-Yo IR1|m'].pro.join('–')}</td>
+                  <td className="py-2.5 px-2.5 text-right">{pos.tests['30-15 IFT|km/h'].pro.join('–')}</td>
+                  <td className="py-2.5 px-2.5 text-right">{pos.matchGPS.totalDistanceKm.join('–')}</td>
+                  <td className="py-2.5 pl-2.5 pr-5 text-right">{pos.matchGPS.hsrM.join('–')}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* Track Record + Official Reference Library */}
+      {/* Experience + Official Citations */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div className={`xl:col-span-6 p-6 rounded-3xl border space-y-4 ${theme.surface}`}>
-          <div className="flex items-center gap-2">
-            <Award className={`w-4 h-4 ${theme.goldText}`} />
-            <h3 className="font-serif text-xl">Applied Experience & Education</h3>
+        <section className={`xl:col-span-6 rounded-xl border overflow-hidden ${theme.surface}`}>
+          <div className={`px-5 py-4 border-b ${theme.divider}`}>
+            <h3 className="font-serif text-lg">Experience &amp; Education</h3>
           </div>
-          <div className="space-y-3">
+          <div className={`divide-y ${theme.divider}`}>
             {CANDIDATE_PROFILE.experience.map((exp) => (
-              <div key={exp.role} className={`p-4 rounded-2xl border space-y-1.5 ${theme.surfaceElevated}`}>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <div key={exp.role} className="p-5 space-y-1">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                   <div className="text-sm font-semibold">{exp.role}</div>
-                  <span className={`text-[11px] font-mono ${theme.goldText}`}>{exp.period}</span>
+                  <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>{exp.period}</span>
                 </div>
-                <div className={`text-xs ${theme.muted}`}>{exp.org}</div>
-                <p className={`text-xs leading-relaxed ${theme.mutedStrong}`}>{exp.points[0]}</p>
+                <div className={`text-xs ${theme.goldText}`}>{exp.org}</div>
+                <p className={`text-xs leading-relaxed pt-0.5 ${theme.mutedStrong}`}>{exp.points[0]}</p>
               </div>
             ))}
-            <div className={`p-4 rounded-2xl border space-y-1 ${theme.surfaceSubtle}`}>
-              <div className="flex items-center gap-2 text-sm font-semibold">
-                <GraduationCap className={`w-4 h-4 ${theme.goldText}`} />
-                <span>UPI (S.Pd Sport Physical Coaching, GPA 3.90) · IISMA University of Twente (NL)</span>
+            <div className="p-5 space-y-1">
+              <div className="text-sm font-semibold">
+                UPI (S.Pd Sport Physical Coaching, GPA 3.90) · IISMA University of Twente (NL)
               </div>
               <p className={`text-xs ${theme.muted}`}>
-                Python, IoT, GIS, Performance Analysis, Strength & Conditioning, Sports Medicine, Injury Prevention.
+                Python, IoT, GIS, Performance Analysis, Strength &amp; Conditioning, Sports Medicine, Injury Prevention.
               </p>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="xl:col-span-6 space-y-6">
-          <div className={`p-6 rounded-3xl border space-y-4 ${theme.surface}`}>
-            <div className="flex items-center gap-2">
-              <BookOpen className={`w-4 h-4 ${theme.goldText}`} />
-              <h3 className="font-serif text-xl">Official Sources & Literature Citations</h3>
+        <section className={`xl:col-span-6 rounded-xl border overflow-hidden flex flex-col justify-between ${theme.surface}`}>
+          <div>
+            <div className={`px-5 py-4 border-b ${theme.divider}`}>
+              <h3 className="font-serif text-lg">Official Sources &amp; Literature Citations</h3>
             </div>
-            <div className="space-y-2.5">
+            <div className={`divide-y ${theme.divider}`}>
               {OFFICIAL_REFERENCES.map((ref) => (
                 <a
                   key={ref.source}
                   href={ref.url}
                   target="_blank"
                   rel="noreferrer"
-                  className={`block p-3.5 rounded-2xl border transition-all ${theme.surfaceElevated} ${theme.hover}`}
+                  className={`block px-5 py-3.5 transition-colors ${theme.hover}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className={`text-xs font-semibold ${theme.goldText}`}>{ref.source}</span>
-                    <ExternalLink className={`w-3.5 h-3.5 ${theme.muted}`} />
+                    <ExternalLink className={`w-3.5 h-3.5 shrink-0 ${theme.muted}`} />
                   </div>
-                  <div className={`text-xs mt-1 leading-relaxed ${theme.mutedStrong}`}>{ref.topic}</div>
+                  <p className={`text-xs mt-0.5 leading-relaxed ${theme.muted}`}>{ref.topic}</p>
                 </a>
               ))}
             </div>
           </div>
 
-          <div className={`p-5 rounded-3xl border space-y-2 ${theme.surface}`}>
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <h4 className="font-serif text-base">Data Ethics & Provenance</h4>
-            </div>
-            <p className={`text-xs leading-relaxed ${theme.mutedStrong}`}>{DATA_PROVENANCE_NOTICE}</p>
+          <div className={`p-5 border-t ${theme.divider} ${theme.surfaceSubtle}`}>
+            <div className="text-xs font-semibold">Data Governance</div>
+            <p className={`text-xs mt-1 leading-relaxed ${theme.muted}`}>{DATA_PROVENANCE_NOTICE}</p>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

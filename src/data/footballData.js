@@ -2,49 +2,53 @@ export function getThemeTokens(darkMode) {
   if (darkMode) {
     return {
       isDark: true,
-      page: 'bg-[#090A0E] text-[#F4F1EA]',
-      rail: 'bg-[#0E1016] border-white/[0.07]',
-      surface: 'bg-[#12151E]/90 border-white/[0.08] backdrop-blur-xl',
-      surfaceElevated: 'bg-[#171B26] border-white/[0.09]',
-      surfaceSubtle: 'bg-white/[0.025] border-white/[0.06]',
-      muted: 'text-[#8E95A8]',
-      mutedStrong: 'text-[#B8BFCE]',
+      page: 'bg-[#0C0E12] text-[#ECEAE4]',
+      rail: 'bg-[#101318] border-[#222630]',
+      surface: 'bg-[#14181F] border-[#242934]',
+      surfaceElevated: 'bg-[#191E27] border-[#2B313E]',
+      surfaceSubtle: 'bg-[#11151C] border-[#202530]',
+      muted: 'text-[#868F9E]',
+      mutedStrong: 'text-[#C4CAD5]',
       input:
-        'bg-[#0C0E14] border-white/[0.1] text-[#F4F1EA] placeholder:text-[#5F667A] focus:border-[#D4AF6A]/60',
-      hover: 'hover:bg-white/[0.04]',
-      goldText: 'text-[#D8B46C]',
-      goldBg: 'bg-[#D4AF6A]/12 border-[#D4AF6A]/30 text-[#E5C98B]',
-      goldButton:
-        'bg-[#D4AF6A] hover:bg-[#DFBE7D] text-[#0B0C10] shadow-[0_8px_30px_rgba(212,175,106,0.2)]',
-      divider: 'border-white/[0.07]',
+        'bg-[#0F1218] border-[#2B313E] text-[#ECEAE4] placeholder:text-[#636C7B] focus:border-[#2DA46F]',
+      hover: 'hover:bg-[#1C212B]',
+      accentHex: '#2DA46F',
+      compareHex: '#5E90D8',
+      goldText: 'text-[#3AB57E]',
+      goldBg: 'bg-[#2DA46F]/10 border-[#2DA46F]/35 text-[#4AC68F]',
+      goldButton: 'bg-[#2DA46F] hover:bg-[#35B57C] text-[#090C0B]',
+      tag: 'bg-transparent border-[#2B313E] text-[#A8B0C0]',
+      divider: 'border-[#222731]',
       gridStroke: 'rgba(255,255,255,0.06)',
-      tickColor: '#8E95A8',
-      tooltipBg: '#141722',
-      tooltipBorder: 'rgba(255,255,255,0.12)'
+      tickColor: '#868F9E',
+      tooltipBg: '#14181F',
+      tooltipBorder: '#2B313E'
     };
   }
 
   return {
     isDark: false,
-    page: 'bg-[#FAF7F2] text-[#17181E]',
-    rail: 'bg-[#F5F0E6] border-[#E5DDD0]',
-    surface: 'bg-white/95 border-[#E7E0D4] shadow-[0_4px_24px_rgba(20,18,14,0.04)]',
-    surfaceElevated: 'bg-[#FAF7F1] border-[#E5DDD0]',
-    surfaceSubtle: 'bg-[#F4EFE5]/70 border-[#E8E0D2]',
-    muted: 'text-[#666B7A]',
-    mutedStrong: 'text-[#3F4452]',
+    page: 'bg-[#F7F7F4] text-[#14171C]',
+    rail: 'bg-[#F0EFEA] border-[#DCDAD2]',
+    surface: 'bg-white border-[#E0DED6]',
+    surfaceElevated: 'bg-[#F9F8F5] border-[#DCDAD2]',
+    surfaceSubtle: 'bg-[#F3F2ED] border-[#E3E1D9]',
+    muted: 'text-[#5E6673]',
+    mutedStrong: 'text-[#313742]',
     input:
-      'bg-white border-[#DDD5C7] text-[#17181E] placeholder:text-[#989CA8] focus:border-[#9A7025]',
-    hover: 'hover:bg-[#EFE9DC]/70',
-    goldText: 'text-[#9A7025]',
-    goldBg: 'bg-[#9A7025]/10 border-[#9A7025]/25 text-[#855E1A]',
-    goldButton:
-      'bg-[#1B1D24] hover:bg-[#2A2D38] text-[#FAF7F2] shadow-[0_8px_24px_rgba(20,18,14,0.14)]',
-    divider: 'border-[#E6DFD3]',
-    gridStroke: 'rgba(20,20,20,0.08)',
-    tickColor: '#666B7A',
+      'bg-white border-[#D4D2C9] text-[#14171C] placeholder:text-[#868E9B] focus:border-[#1A6B4A]',
+    hover: 'hover:bg-[#EAE8E1]',
+    accentHex: '#1A6B4A',
+    compareHex: '#2B62B0',
+    goldText: 'text-[#1A6B4A]',
+    goldBg: 'bg-[#1A6B4A]/8 border-[#1A6B4A]/30 text-[#15593D]',
+    goldButton: 'bg-[#14171C] hover:bg-[#252B36] text-[#F7F7F4]',
+    tag: 'bg-transparent border-[#D4D2C9] text-[#49505C]',
+    divider: 'border-[#E2E0D8]',
+    gridStroke: 'rgba(20,23,28,0.08)',
+    tickColor: '#5E6673',
     tooltipBg: '#FFFFFF',
-    tooltipBorder: '#E5DDD0'
+    tooltipBorder: '#D4D2C9'
   };
 }
 

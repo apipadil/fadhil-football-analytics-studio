@@ -5,8 +5,7 @@ import {
   ArrowUpDown,
   GitCompare,
   Crosshair,
-  RotateCcw,
-  Filter
+  RotateCcw
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import {
@@ -18,9 +17,9 @@ const POSITIONS = ['ALL', 'CB', 'FB', 'CM', 'W', 'ST'];
 
 const SORT_COLUMNS = [
   { key: 'minutes', label: 'Min' },
-  { key: 'xTPer90', label: 'xT / 90' },
-  { key: 'npXGPer90', label: 'npXG / 90' },
-  { key: 'xAPer90', label: 'xA / 90' },
+  { key: 'xTPer90', label: 'xT/90' },
+  { key: 'npXGPer90', label: 'npXG/90' },
+  { key: 'xAPer90', label: 'xA/90' },
   { key: 'progPassesPer90', label: 'Prog Pass' },
   { key: 'progCarriesPer90', label: 'Prog Carry' },
   { key: 'pressResistPct', label: 'Press Res %' },
@@ -69,30 +68,24 @@ export function TournamentScreener({
     Number(filters.minPressResist) > 0;
 
   return (
-    <section className={`p-6 sm:p-7 rounded-3xl border space-y-5 ${theme.surface}`}>
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
+      {/* Header Bar */}
+      <div className={`px-5 py-4 border-b flex flex-col md:flex-row md:items-center justify-between gap-3 ${theme.divider}`}>
         <div>
-          <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] font-semibold text-emerald-400">
-            <Filter className="w-3.5 h-3.5" />
-            <span>Full Tournament Recruitment Screener · {players.length} Qualified Outfield Players (≥270 min)</span>
-          </div>
-          <h3 className="font-serif text-xl sm:text-2xl mt-1">
-            UEFA Euro 2024 Multi-Metric Player Screener
-          </h3>
-          <p className={`text-xs mt-1 max-w-2xl ${theme.muted}`}>
-            Filter all {players.length} real StatsBomb Open Data outfield players by position, nation, minutes, Expected Threat, npXG, and under-pressure retention — then send any player directly to the Head-to-Head Comparison Radar.
+          <h3 className="font-serif text-lg">UEFA Euro 2024 Player Screener</h3>
+          <p className={`text-xs mt-0.5 ${theme.muted}`}>
+            All {players.length} outfield players with ≥270 minutes (Hudl StatsBomb Open Data). Sort any column or send a player to Head-to-Head comparison.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className={`px-3 py-1.5 rounded-full border text-xs font-mono ${theme.surfaceSubtle}`}>
-            Showing <strong className={theme.goldText}>{matched.length}</strong> / {players.length}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>
+            <strong className={theme.mutedStrong}>{matched.length}</strong> / {players.length} shown
           </span>
           {isFiltered && (
             <button
               onClick={resetFilters}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
             >
               <RotateCcw className="w-3 h-3" />
               <span>Reset</span>
@@ -101,157 +94,158 @@ export function TournamentScreener({
         </div>
       </div>
 
-      {/* Position Pills + Search + Nation */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-        <div className="lg:col-span-5 flex flex-wrap gap-1.5">
-          {POSITIONS.map((pos) => (
-            <button
-              key={pos}
-              onClick={() => setFilters((prev) => ({ ...prev, position: pos }))}
-              className={`px-3 py-1.5 rounded-full border text-xs font-mono font-semibold transition-all ${
-                filters.position === pos ? theme.goldButton : `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
-              }`}
-            >
-              {pos}
-            </button>
-          ))}
-        </div>
-
-        <div className="lg:col-span-4 relative">
-          <Search className={`w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 ${theme.muted}`} />
-          <input
-            type="text"
-            value={filters.query}
-            onChange={(e) => setFilters((prev) => ({ ...prev, query: e.target.value }))}
-            placeholder="Search player, team, or role..."
-            className={`w-full pl-9 pr-3 py-2 rounded-xl border text-xs outline-none ${theme.input}`}
-          />
-        </div>
-
-        <div className="lg:col-span-3">
-          <select
-            value={filters.team}
-            onChange={(e) => setFilters((prev) => ({ ...prev, team: e.target.value }))}
-            className={`w-full px-3 py-2 rounded-xl border text-xs font-semibold outline-none ${theme.input}`}
-            aria-label="Filter by Nation"
-          >
-            {teams.map((t) => (
-              <option key={t} value={t}>
-                {t === 'ALL' ? 'All Nations (24)' : t}
-              </option>
+      {/* Controls Strip (Flat Hairline, No Nested Cards) */}
+      <div className={`px-5 py-4 border-b space-y-4 ${theme.divider} ${theme.surfaceSubtle}`}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+          <div className="lg:col-span-5 flex flex-wrap gap-1">
+            {POSITIONS.map((pos) => (
+              <button
+                key={pos}
+                onClick={() => setFilters((prev) => ({ ...prev, position: pos }))}
+                className={`px-2.5 py-1.5 rounded-md border text-xs font-mono font-medium transition-colors ${
+                  filters.position === pos ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
+                }`}
+              >
+                {pos}
+              </button>
             ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Numeric Threshold Controls */}
-      <div className={`p-4 rounded-2xl border grid grid-cols-2 lg:grid-cols-4 gap-4 ${theme.surfaceSubtle}`}>
-        <div className="space-y-1">
-          <div className="flex justify-between text-[11px]">
-            <span className={theme.muted}>Min Minutes</span>
-            <span className={`font-mono font-semibold ${theme.goldText}`}>{filters.minMinutes}m</span>
           </div>
-          <input
-            type="range"
-            min="270"
-            max="600"
-            step="30"
-            value={filters.minMinutes}
-            onChange={(e) => setFilters((prev) => ({ ...prev, minMinutes: Number(e.target.value) }))}
-            className="w-full accent-[#D4AF6A]"
-          />
-        </div>
 
-        <div className="space-y-1">
-          <div className="flex justify-between text-[11px]">
-            <span className={theme.muted}>Min xT / 90</span>
-            <span className={`font-mono font-semibold ${theme.goldText}`}>{Number(filters.minXT || 0).toFixed(2)}</span>
+          <div className="lg:col-span-4 relative">
+            <Search className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 ${theme.muted}`} />
+            <input
+              type="text"
+              value={filters.query}
+              onChange={(e) => setFilters((prev) => ({ ...prev, query: e.target.value }))}
+              placeholder="Filter by player, nation, or role..."
+              className={`w-full pl-8 pr-3 py-1.5 rounded-lg border text-xs outline-none ${theme.input}`}
+            />
           </div>
-          <input
-            type="range"
-            min="0"
-            max="0.50"
-            step="0.05"
-            value={filters.minXT}
-            onChange={(e) => setFilters((prev) => ({ ...prev, minXT: Number(e.target.value) }))}
-            className="w-full accent-[#D4AF6A]"
-          />
+
+          <div className="lg:col-span-3">
+            <select
+              value={filters.team}
+              onChange={(e) => setFilters((prev) => ({ ...prev, team: e.target.value }))}
+              className={`w-full px-3 py-1.5 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
+              aria-label="Filter by Nation"
+            >
+              {teams.map((t) => (
+                <option key={t} value={t}>
+                  {t === 'ALL' ? 'All Nations (24)' : t}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div className="space-y-1">
-          <div className="flex justify-between text-[11px]">
-            <span className={theme.muted}>Min npXG / 90</span>
-            <span className={`font-mono font-semibold ${theme.goldText}`}>{Number(filters.minNpXG || 0).toFixed(2)}</span>
+        <div className={`pt-3 border-t grid grid-cols-2 lg:grid-cols-4 gap-4 ${theme.divider}`}>
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className={theme.muted}>Min Minutes</span>
+              <span className="font-mono tabular-nums font-medium">{filters.minMinutes}</span>
+            </div>
+            <input
+              type="range"
+              min="270"
+              max="600"
+              step="30"
+              value={filters.minMinutes}
+              onChange={(e) => setFilters((prev) => ({ ...prev, minMinutes: Number(e.target.value) }))}
+              className="w-full"
+            />
           </div>
-          <input
-            type="range"
-            min="0"
-            max="0.50"
-            step="0.05"
-            value={filters.minNpXG}
-            onChange={(e) => setFilters((prev) => ({ ...prev, minNpXG: Number(e.target.value) }))}
-            className="w-full accent-[#D4AF6A]"
-          />
-        </div>
 
-        <div className="space-y-1">
-          <div className="flex justify-between text-[11px]">
-            <span className={theme.muted}>Min Press Resist %</span>
-            <span className={`font-mono font-semibold ${theme.goldText}`}>{filters.minPressResist}%</span>
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className={theme.muted}>Min xT/90</span>
+              <span className="font-mono tabular-nums font-medium">{Number(filters.minXT || 0).toFixed(2)}</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="0.50"
+              step="0.05"
+              value={filters.minXT}
+              onChange={(e) => setFilters((prev) => ({ ...prev, minXT: Number(e.target.value) }))}
+              className="w-full"
+            />
           </div>
-          <input
-            type="range"
-            min="0"
-            max="95"
-            step="5"
-            value={filters.minPressResist}
-            onChange={(e) => setFilters((prev) => ({ ...prev, minPressResist: Number(e.target.value) }))}
-            className="w-full accent-[#D4AF6A]"
-          />
+
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className={theme.muted}>Min npXG/90</span>
+              <span className="font-mono tabular-nums font-medium">{Number(filters.minNpXG || 0).toFixed(2)}</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="0.50"
+              step="0.05"
+              value={filters.minNpXG}
+              onChange={(e) => setFilters((prev) => ({ ...prev, minNpXG: Number(e.target.value) }))}
+              className="w-full"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className={theme.muted}>Min Press Res %</span>
+              <span className="font-mono tabular-nums font-medium">{filters.minPressResist}%</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="95"
+              step="5"
+              value={filters.minPressResist}
+              onChange={(e) => setFilters((prev) => ({ ...prev, minPressResist: Number(e.target.value) }))}
+              className="w-full"
+            />
+          </div>
         </div>
       </div>
 
       {/* Results Table or Clean Empty State */}
       {matched.length === 0 ? (
-        <div className={`p-8 rounded-2xl border text-center space-y-3 ${theme.surfaceElevated}`}>
-          <SlidersHorizontal className={`w-6 h-6 mx-auto ${theme.muted}`} />
-          <div className="font-serif text-base">No Euro 2024 players match these combined thresholds.</div>
+        <div className="px-6 py-10 text-center space-y-3">
+          <SlidersHorizontal className={`w-5 h-5 mx-auto ${theme.muted}`} />
+          <div className="text-sm font-medium">No players match the current filter combination.</div>
           <p className={`text-xs ${theme.muted}`}>
-            Relax one of the numeric filters (xT/90, npXG/90, Press Resistance, or Nation) to inspect candidates.
+            Lower one of the minimum thresholds or reset filters to view all {players.length} players.
           </p>
           <button
             onClick={resetFilters}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold ${theme.goldButton}`}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold ${theme.goldButton}`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Screener Filters</span>
+            <span>Reset Filters</span>
           </button>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-xs tabular-nums">
               <thead>
-                <tr className={`border-b text-[10px] uppercase tracking-wider ${theme.divider} ${theme.muted}`}>
-                  <th className="py-2.5 pr-3">Player & Nation</th>
+                <tr className={`border-b text-[11px] font-medium ${theme.divider} ${theme.muted}`}>
+                  <th className="py-2.5 pl-5 pr-3">Player</th>
                   <th className="py-2.5 px-2">Pos</th>
                   {SORT_COLUMNS.map((col) => (
-                    <th key={col.key} className="py-2.5 px-2 text-right whitespace-nowrap">
+                    <th key={col.key} className="py-2.5 px-2.5 text-right whitespace-nowrap">
                       <button
                         onClick={() => handleSort(col.key)}
-                        className={`inline-flex items-center gap-1 hover:underline ${
-                          filters.sortKey === col.key ? theme.goldText : ''
+                        className={`inline-flex items-center gap-1 transition-colors ${
+                          filters.sortKey === col.key ? `${theme.goldText} font-semibold` : 'hover:underline'
                         }`}
                       >
                         <span>{col.label}</span>
-                        <ArrowUpDown className="w-2.5 h-2.5" />
+                        <ArrowUpDown className="w-3 h-3" />
                       </button>
                     </th>
                   ))}
-                  <th className="py-2.5 pl-3 text-right no-print">Action</th>
+                  <th className="py-2.5 pl-3 pr-5 text-right no-print">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className={`divide-y ${theme.divider}`}>
                 {visibleRows.map((p) => {
                   const isComparing = p.id === activeCompareId;
                   const isPrimary = p.id === activePrimaryId;
@@ -262,59 +256,55 @@ export function TournamentScreener({
                         isComparing || isPrimary ? theme.surfaceElevated : theme.hover
                       }`}
                     >
-                      <td className="py-2.5 pr-3">
-                        <div className="font-semibold flex items-center gap-1.5">
-                          <span className="truncate max-w-[180px]">{p.name}</span>
+                      <td className="py-2.5 pl-5 pr-3">
+                        <div className="font-medium flex items-center gap-1.5">
+                          <span className="truncate max-w-[190px]">{p.name}</span>
                           {p.featured && (
-                            <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-mono border ${theme.goldBg}`}>
-                              PITCH
+                            <span className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${theme.tag}`}>
+                              Pitch
                             </span>
                           )}
                         </div>
-                        <div className={`text-[10px] ${theme.muted}`}>
+                        <div className={`text-[11px] ${theme.muted}`}>
                           {p.team} · {p.exactRole}
                         </div>
                       </td>
                       <td className="py-2.5 px-2">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${theme.surfaceSubtle}`}>
-                          {p.position}
-                        </span>
+                        <span className={`font-mono text-[11px] font-medium ${theme.mutedStrong}`}>{p.position}</span>
                       </td>
-                      <td className={`py-2.5 px-2 text-right font-mono ${theme.mutedStrong}`}>{p.minutes}</td>
-                      <td className={`py-2.5 px-2 text-right font-mono font-semibold ${theme.goldText}`}>
+                      <td className={`py-2.5 px-2.5 text-right font-mono ${theme.mutedStrong}`}>{p.minutes}</td>
+                      <td className={`py-2.5 px-2.5 text-right font-mono font-semibold ${theme.goldText}`}>
                         {p.metrics.xTPer90.toFixed(3)}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-mono">{p.metrics.npXGPer90.toFixed(2)}</td>
-                      <td className="py-2.5 px-2 text-right font-mono">{p.metrics.xAPer90.toFixed(2)}</td>
-                      <td className="py-2.5 px-2 text-right font-mono">{p.metrics.progPassesPer90.toFixed(2)}</td>
-                      <td className="py-2.5 px-2 text-right font-mono">{p.metrics.progCarriesPer90.toFixed(2)}</td>
-                      <td className="py-2.5 px-2 text-right font-mono text-emerald-400">
-                        {p.metrics.pressResistPct.toFixed(1)}%
-                      </td>
-                      <td className="py-2.5 px-2 text-right font-mono">{p.metrics.defActionsPer90.toFixed(2)}</td>
-                      <td className="py-2.5 pl-3 text-right whitespace-nowrap no-print">
+                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.npXGPer90.toFixed(2)}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.xAPer90.toFixed(2)}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.progPassesPer90.toFixed(2)}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.progCarriesPer90.toFixed(2)}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.pressResistPct.toFixed(1)}%</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.defActionsPer90.toFixed(2)}</td>
+                      <td className="py-2.5 pl-3 pr-5 text-right whitespace-nowrap no-print">
                         <div className="inline-flex items-center gap-1.5">
                           {p.featured && onInspectFeatured && (
                             <button
                               onClick={() => onInspectFeatured(p.id)}
-                              className={`p-1.5 rounded-lg border text-[10px] ${
+                              className={`p-1.5 rounded-md border transition-colors ${
                                 isPrimary ? theme.goldBg : `${theme.surfaceSubtle} ${theme.hover}`
                               }`}
-                              title="Load player onto 4-layer event pitch"
+                              title="Inspect player event pitch"
                             >
                               <Crosshair className="w-3.5 h-3.5" />
                             </button>
                           )}
                           <button
                             onClick={() => onSendToComparison(p.id)}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] font-semibold transition-all ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-medium transition-colors ${
                               isComparing
-                                ? 'bg-sky-500/20 border-sky-400/50 text-sky-300'
+                                ? 'border-[#5E90D8]/60 text-[#5E90D8] bg-[#5E90D8]/10'
                                 : `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
                             }`}
                           >
                             <GitCompare className="w-3 h-3" />
-                            <span>{isComparing ? 'Comparing' : 'Compare'}</span>
+                            <span>{isComparing ? 'Active' : 'Compare'}</span>
                           </button>
                         </div>
                       </td>
@@ -326,14 +316,14 @@ export function TournamentScreener({
           </div>
 
           {matched.length > 20 && (
-            <div className="flex justify-center pt-1">
+            <div className={`px-5 py-3 border-t flex justify-center ${theme.divider}`}>
               <button
                 onClick={() => setShowAllRows((prev) => !prev)}
-                className={`px-4 py-2 rounded-full border text-xs font-semibold ${theme.surfaceSubtle} ${theme.hover}`}
+                className={`px-3.5 py-1.5 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
               >
                 {showAllRows
                   ? 'Show Top 20 Only'
-                  : `Show All ${matched.length} Matching Euro 2024 Players`}
+                  : `Show All ${matched.length} Matching Players`}
               </button>
             </div>
           )}

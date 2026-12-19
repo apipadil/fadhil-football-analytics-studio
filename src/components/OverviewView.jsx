@@ -1,60 +1,49 @@
 import React, { useRef } from 'react';
 import {
   ArrowUpRight,
-  Activity,
-  Crosshair,
-  HeartPulse,
-  ShieldCheck,
   Upload,
   Printer,
-  MessageSquareText,
-  Sparkles,
-  CheckCircle2,
-  AlertTriangle
+  MessageSquare
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
-import { CANDIDATE_PROFILE, DATA_PROVENANCE_NOTICE, GITHUB_REPO_URL } from '../data/footballData.js';
+import { DATA_PROVENANCE_NOTICE, GITHUB_REPO_URL } from '../data/footballData.js';
 import statsbombData from '../data/statsbombEuro2024.json';
 import { formatNum } from '../services/footballAnalytics.js';
 
-function FormationPitchSelector({ squad, selectedId, onSelect, darkMode }) {
-  const pitchFill = darkMode ? '#0C1514' : '#EAF3EC';
-  const lineStroke = darkMode ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.22)';
+function FormationPitchSelector({ squad, selectedId, onSelect, darkMode, accentHex }) {
+  const pitchFill = darkMode ? '#101514' : '#F1F5F2';
+  const lineStroke = darkMode ? 'rgba(255,255,255,0.16)' : 'rgba(20,23,28,0.22)';
 
   return (
-    <svg viewBox="0 0 420 270" className="w-full h-auto rounded-2xl border border-white/[0.08]">
+    <svg viewBox="0 0 420 270" className="w-full h-auto rounded-lg border border-black/10 dark:border-white/10">
       <rect x="0" y="0" width="420" height="270" fill={pitchFill} />
-      <rect x="14" y="14" width="392" height="242" fill="none" stroke={lineStroke} strokeWidth="1.4" />
-      <line x1="210" y1="14" x2="210" y2="256" stroke={lineStroke} strokeWidth="1.3" />
-      <circle cx="210" cy="135" r="32" fill="none" stroke={lineStroke} strokeWidth="1.3" />
-      <rect x="14" y="66" width="60" height="138" fill="none" stroke={lineStroke} strokeWidth="1.3" />
-      <rect x="346" y="66" width="60" height="138" fill="none" stroke={lineStroke} strokeWidth="1.3" />
-
-      <line x1="14" y1="68" x2="406" y2="68" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.5" />
-      <line x1="14" y1="202" x2="406" y2="202" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.5" />
+      <rect x="14" y="14" width="392" height="242" fill="none" stroke={lineStroke} strokeWidth="1.3" />
+      <line x1="210" y1="14" x2="210" y2="256" stroke={lineStroke} strokeWidth="1.2" />
+      <circle cx="210" cy="135" r="32" fill="none" stroke={lineStroke} strokeWidth="1.2" />
+      <rect x="14" y="66" width="60" height="138" fill="none" stroke={lineStroke} strokeWidth="1.2" />
+      <rect x="346" y="66" width="60" height="138" fill="none" stroke={lineStroke} strokeWidth="1.2" />
+      <line x1="14" y1="68" x2="406" y2="68" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.4" />
+      <line x1="14" y1="202" x2="406" y2="202" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.4" />
 
       {squad.map((p) => {
         const cx = 14 + (p.formationPos.x / 100) * 392;
         const cy = 14 + (p.formationPos.y / 68) * 242;
         const active = p.id === selectedId;
-        const ringColor =
-          p.readinessFlag === 'Optimal' ? '#34D399' : p.readinessFlag === 'Monitor' ? '#FBBF24' : '#38BDF8';
         return (
           <g key={p.id} onClick={() => onSelect(p.id)} className="cursor-pointer">
-            {active && <circle cx={cx} cy={cy} r="22" fill="#D4AF6A" fillOpacity="0.22" />}
             <circle
               cx={cx}
               cy={cy}
               r="15"
-              fill={active ? '#D4AF6A' : darkMode ? '#141925' : '#FFFFFF'}
-              stroke={active ? '#F4F1EA' : ringColor}
-              strokeWidth={active ? '2.4' : '1.8'}
+              fill={active ? accentHex : darkMode ? '#14181F' : '#FFFFFF'}
+              stroke={active ? (darkMode ? '#ECEAE4' : '#14171C') : darkMode ? '#3A4252' : '#B8B6AE'}
+              strokeWidth={active ? '2' : '1.4'}
             />
             <text
               x={cx}
               y={cy + 3.5}
               textAnchor="middle"
-              fill={active ? '#090A0E' : darkMode ? '#F4F1EA' : '#17181E'}
+              fill={active ? (darkMode ? '#090C0B' : '#FFFFFF') : darkMode ? '#ECEAE4' : '#14171C'}
               fontSize="9.5"
               fontFamily="JetBrains Mono, monospace"
               fontWeight="700"
@@ -65,7 +54,7 @@ function FormationPitchSelector({ squad, selectedId, onSelect, darkMode }) {
               x={cx}
               y={cy + 26}
               textAnchor="middle"
-              fill={active ? '#E5C98B' : darkMode ? '#9BA3B8' : '#475569'}
+              fill={active ? accentHex : darkMode ? '#868F9E' : '#5E6673'}
               fontSize="8.5"
               fontFamily="JetBrains Mono, monospace"
               fontWeight="600"
@@ -80,11 +69,11 @@ function FormationPitchSelector({ squad, selectedId, onSelect, darkMode }) {
         x="402"
         y="265"
         textAnchor="end"
-        fill={darkMode ? '#7F889D' : '#64748B'}
+        fill={darkMode ? '#7B8496' : '#646C7A'}
         fontSize="8.5"
         fontFamily="JetBrains Mono"
       >
-        CLICK ANY POSITION NODE · 4-3-3 ATTACK →
+        SELECT POSITION · 4-3-3 ATTACK →
       </text>
     </svg>
   );
@@ -127,27 +116,26 @@ export function OverviewView() {
   const acwr = workloadData.latest?.acwr ?? 1.0;
 
   return (
-    <div className="space-y-8 animate-fade-up">
+    <div className="space-y-6">
       <input ref={fileInputRef} type="file" accept=".csv,text/csv" onChange={handleFileChange} className="hidden" />
 
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      {/* Page Header */}
+      <div className={`pb-5 border-b flex flex-col md:flex-row md:items-end justify-between gap-4 ${theme.divider}`}>
         <div>
-          <div className={`text-[11px] uppercase tracking-[0.2em] font-semibold ${theme.goldText}`}>
-            Football Performance & Recruitment Intelligence · {CANDIDATE_PROFILE.name}
-          </div>
-          <h2 className="font-serif text-3xl sm:text-4xl mt-1.5 leading-[1.12]">
-            Football Squad Command Atelier.
-          </h2>
-          <p className={`text-sm mt-2 max-w-2xl leading-relaxed ${theme.muted}`}>
-            Position-specific physical testing benchmarks (FIFA Training Centre · PubMed · Buchheit · Opar & Timmins), Matchday microcycle monitoring, and Opta/StatsBomb-style player scouting in one unified studio.
+          <p className={`text-xs font-mono ${theme.muted}`}>
+            Football Performance &amp; Recruitment · Fadhil Afif
+          </p>
+          <h2 className="font-serif text-2xl sm:text-3xl mt-1">Squad Overview</h2>
+          <p className={`text-sm mt-1 max-w-2xl ${theme.muted}`}>
+            Position-specific physical testing benchmarks (FIFA Training Centre, PubMed, Buchheit, Opar &amp; Timmins), Matchday microcycle load, and Euro 2024 event scouting.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 no-print">
-          <div className={`inline-flex p-1 rounded-full border ${theme.surfaceSubtle}`}>
+          <div className={`inline-flex p-0.5 rounded-lg border ${theme.surfaceSubtle}`}>
             <button
               onClick={() => setBenchmarkTier('pro')}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all ${
+              className={`px-2.5 py-1.5 rounded-md text-xs font-medium ${
                 benchmarkTier === 'pro' ? theme.goldButton : theme.muted
               }`}
             >
@@ -155,7 +143,7 @@ export function OverviewView() {
             </button>
             <button
               onClick={() => setBenchmarkTier('academy')}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all ${
+              className={`px-2.5 py-1.5 rounded-md text-xs font-medium ${
                 benchmarkTier === 'academy' ? theme.goldButton : theme.muted
               }`}
             >
@@ -164,14 +152,14 @@ export function OverviewView() {
           </div>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className={`px-3.5 py-2 rounded-full border text-xs font-semibold flex items-center gap-1.5 ${theme.goldBg}`}
+            className={`px-3 py-2 rounded-lg border text-xs font-medium flex items-center gap-1.5 ${theme.surface} ${theme.hover}`}
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Upload CSV</span>
           </button>
           <button
             onClick={() => window.print()}
-            className={`px-3.5 py-2 rounded-full border text-xs font-semibold flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
+            className={`px-3 py-2 rounded-lg border text-xs font-medium flex items-center gap-1.5 ${theme.surface} ${theme.hover}`}
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print</span>
@@ -182,117 +170,93 @@ export function OverviewView() {
                 `Give an executive football scouting & physical benchmark brief for ${selectedAthleteId} (${activePlayer.exactRole}).`
               )
             }
-            className={`px-4 py-2 rounded-full border text-xs font-semibold flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
+            className={`px-3 py-2 rounded-lg border text-xs font-medium flex items-center gap-1.5 ${theme.surface} ${theme.hover}`}
           >
-            <MessageSquareText className={`w-3.5 h-3.5 ${theme.goldText}`} />
-            <span>Consult Analyst</span>
+            <MessageSquare className={`w-3.5 h-3.5 ${theme.goldText}`} />
+            <span>Analyst Notes</span>
           </button>
         </div>
       </div>
 
-      <section className={`relative overflow-hidden rounded-3xl border p-6 sm:p-8 ${theme.surface}`}>
-        <div
-          className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full blur-3xl opacity-20"
-          style={{
-            background: darkMode
-              ? 'radial-gradient(circle, #D4AF6A 0%, transparent 70%)'
-              : 'radial-gradient(circle, #C8A25A 0%, transparent 70%)'
-          }}
-        />
-
-        <div className="relative grid grid-cols-1 xl:grid-cols-12 gap-7 items-center">
-          <div className="xl:col-span-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className={`text-[10px] uppercase tracking-[0.18em] font-semibold ${theme.goldText}`}>
-                Interactive 4-3-3 Squad Positioning Map
-              </span>
-              <span className={`text-[10px] font-mono ${theme.muted}`}>
-                Synthetic Squad · Click to Switch Role
-              </span>
+      {/* Main Formation + Selected Role Brief (Flat Matte Panel) */}
+      <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
+        <div className={`grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x ${theme.divider}`}>
+          <div className="xl:col-span-6 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold">4-3-3 Club S&amp;C Cohort Map</span>
+              <span className={`font-mono text-[11px] ${theme.muted}`}>De-identified template</span>
             </div>
             <FormationPitchSelector
               squad={footballSquad}
               selectedId={selectedAthleteId}
               onSelect={setSelectedAthleteId}
               darkMode={darkMode}
+              accentHex={theme.accentHex}
             />
           </div>
 
-          <div className="xl:col-span-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-semibold uppercase border-[#D4AF6A]/35 text-[#D8B46C]">
-                <Sparkles className="w-3 h-3" />
-                <span>{activePlayer.id} · {activePlayer.exactRole}</span>
+          <div className="xl:col-span-6 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className={`font-mono text-xs font-semibold ${theme.goldText}`}>
+                  {activePlayer.id} · {activePlayer.exactRole}
+                </span>
+                <span className={`px-2 py-0.5 rounded border text-[11px] font-medium ${theme.tag}`}>
+                  {activePlayer.readinessFlag}
+                </span>
               </div>
-              <span
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                  activePlayer.readinessFlag === 'Optimal'
-                    ? 'bg-emerald-500/15 text-emerald-400'
-                    : 'bg-amber-500/15 text-amber-400'
-                }`}
-              >
-                {activePlayer.readinessFlag === 'Optimal' ? (
-                  <CheckCircle2 className="w-3 h-3" />
-                ) : (
-                  <AlertTriangle className="w-3 h-3" />
-                )}
-                {activePlayer.readinessFlag}
-              </span>
-            </div>
 
-            <div>
-              <h3 className="font-serif text-2xl sm:text-3xl leading-[1.16]">
-                Role-Fit Index: <span className={theme.goldText}>{benchmarkCard.roleFitScore}/100</span>
-              </h3>
-              <p className={`text-xs font-mono mt-1 ${theme.muted}`}>
-                {activePlayer.age} yrs · {activePlayer.heightCm} cm · {activePlayer.massKg} kg · {activePlayer.foot} Foot · {activePlayer.tier}
+              <div>
+                <h3 className="font-serif text-2xl tabular-nums">
+                  Role-Fit Index: <span className={theme.goldText}>{benchmarkCard.roleFitScore}/100</span>
+                </h3>
+                <p className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
+                  {activePlayer.age} yrs · {activePlayer.heightCm} cm · {activePlayer.massKg} kg · {activePlayer.foot} foot · {activePlayer.tier}
+                </p>
+              </div>
+
+              <p className={`font-editorial text-[15px] leading-relaxed ${theme.mutedStrong}`}>
+                {activePlayer.summary}
               </p>
+              <p className={`text-xs ${theme.muted}`}>{activePlayer.scoutVerdict}</p>
             </div>
 
-            <blockquote
-              className={`pl-4 border-l-2 border-[#D4AF6A]/50 font-editorial text-base leading-relaxed ${theme.mutedStrong}`}
-            >
-              “{activePlayer.summary}”
-              <footer className={`mt-2 text-xs font-sans font-medium ${theme.muted}`}>
-                — {activePlayer.scoutVerdict}
-              </footer>
-            </blockquote>
-
-            <div className={`p-4 rounded-2xl border grid grid-cols-3 gap-3 text-center ${theme.surfaceElevated}`}>
+            {/* Flat Divided FIFA GPS Row */}
+            <div className={`pt-4 border-t grid grid-cols-3 gap-4 tabular-nums ${theme.divider}`}>
               <div>
-                <div className={`text-[10px] uppercase ${theme.muted}`}>Match Dist</div>
-                <div className="font-mono text-base font-bold mt-0.5">{activePlayer.matchGPS.totalDistanceKm} km</div>
-                <div className={`text-[10px] font-mono ${theme.muted}`}>
-                  FIFA: {activePositionSpec.matchGPS.totalDistanceKm[0]}–{activePositionSpec.matchGPS.totalDistanceKm[1]}
+                <div className={`text-[11px] ${theme.muted}`}>Match Distance</div>
+                <div className="font-mono text-base font-semibold mt-0.5">{activePlayer.matchGPS.totalDistanceKm} km</div>
+                <div className={`text-[11px] font-mono ${theme.muted}`}>
+                  FIFA {activePositionSpec.matchGPS.totalDistanceKm[0]}–{activePositionSpec.matchGPS.totalDistanceKm[1]}
                 </div>
               </div>
               <div>
-                <div className={`text-[10px] uppercase ${theme.muted}`}>HSR (&gt;20 km/h)</div>
-                <div className={`font-mono text-base font-bold mt-0.5 ${theme.goldText}`}>{activePlayer.matchGPS.hsrM} m</div>
-                <div className={`text-[10px] font-mono ${theme.muted}`}>
-                  Norm: {activePositionSpec.matchGPS.hsrM[0]}–{activePositionSpec.matchGPS.hsrM[1]}
+                <div className={`text-[11px] ${theme.muted}`}>HSR (&gt;20 km/h)</div>
+                <div className={`font-mono text-base font-semibold mt-0.5 ${theme.goldText}`}>{activePlayer.matchGPS.hsrM} m</div>
+                <div className={`text-[11px] font-mono ${theme.muted}`}>
+                  Norm {activePositionSpec.matchGPS.hsrM[0]}–{activePositionSpec.matchGPS.hsrM[1]}
                 </div>
               </div>
               <div>
-                <div className={`text-[10px] uppercase ${theme.muted}`}>Sprint (&gt;25)</div>
-                <div className="font-mono text-base font-bold mt-0.5">{activePlayer.matchGPS.sprintM} m</div>
-                <div className={`text-[10px] font-mono ${theme.muted}`}>
-                  Norm: {activePositionSpec.matchGPS.sprintM[0]}–{activePositionSpec.matchGPS.sprintM[1]}
+                <div className={`text-[11px] ${theme.muted}`}>Sprint (&gt;25 km/h)</div>
+                <div className="font-mono text-base font-semibold mt-0.5">{activePlayer.matchGPS.sprintM} m</div>
+                <div className={`text-[11px] font-mono ${theme.muted}`}>
+                  Norm {activePositionSpec.matchGPS.sprintM[0]}–{activePositionSpec.matchGPS.sprintM[1]}
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 onClick={() => navigateTo('scouting')}
-                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold transition-all ${theme.goldButton}`}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold ${theme.goldButton}`}
               >
-                <span>Open Player Scouting Studio</span>
+                <span>Open Euro 2024 Scouting</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => navigateTo('testing')}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs font-semibold transition-all ${theme.surfaceSubtle} ${theme.hover}`}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
               >
                 <span>Audit {activePlayer.position} Benchmarks</span>
               </button>
@@ -301,134 +265,98 @@ export function OverviewView() {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {/* 4 Key Operational Metrics (Single Flat Divided Bar instead of 4 Bouncing Cards) */}
+      <section className={`rounded-xl border grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x ${theme.surface} ${theme.divider}`}>
         <button
           onClick={() => navigateTo('testing')}
-          className={`group text-left p-5 rounded-3xl border transition-all hover:-translate-y-0.5 ${theme.surface} ${theme.hover}`}
+          className={`text-left p-5 transition-colors ${theme.hover}`}
         >
-          <div className="flex items-center justify-between">
-            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center border ${theme.surfaceSubtle}`}>
-              <Activity className={`w-4 h-4 ${theme.goldText}`} />
-            </div>
-            <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border ${theme.goldBg}`}>
-              {sprint10?.status || 'Norm'}
-            </span>
+          <div className="flex items-center justify-between text-xs">
+            <span className={theme.muted}>10m Sprint · COD Deficit</span>
+            <ArrowUpRight className={`w-3.5 h-3.5 ${theme.muted}`} />
           </div>
-          <div className={`mt-4 text-[11px] uppercase tracking-[0.16em] font-semibold ${theme.muted}`}>
-            10m Accel · COD Deficit
+          <div className="font-mono text-2xl font-semibold tabular-nums mt-2">
+            {formatNum(sprint10?.latestValue)} s
           </div>
-          <div className="mt-1 font-serif text-2xl tabular-nums flex items-center justify-between">
-            <span>{formatNum(sprint10?.latestValue)} s</span>
-            <ArrowUpRight className={`w-4 h-4 opacity-40 group-hover:opacity-100 ${theme.goldText}`} />
+          <div className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
+            COD {benchmarkCard.codDeficit ?? '—'} s · CMJ {formatNum(cmj?.latestValue)} cm
           </div>
-          <p className={`mt-2 text-xs ${theme.muted}`}>
-            COD Deficit: <strong className={theme.mutedStrong}>{benchmarkCard.codDeficit ?? '—'} s</strong> · CMJ {formatNum(cmj?.latestValue)} cm
-          </p>
         </button>
 
         <button
           onClick={() => navigateTo('scouting')}
-          className={`group text-left p-5 rounded-3xl border transition-all hover:-translate-y-0.5 ${theme.surface} ${theme.hover}`}
+          className={`text-left p-5 transition-colors ${theme.hover}`}
         >
-          <div className="flex items-center justify-between">
-            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center border ${theme.surfaceSubtle}`}>
-              <Crosshair className={`w-4 h-4 ${theme.goldText}`} />
-            </div>
-            <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border ${theme.goldBg}`}>
-              4-Layer Pitch
-            </span>
+          <div className="flex items-center justify-between text-xs">
+            <span className={theme.muted}>Euro 2024 Scouting Pool</span>
+            <ArrowUpRight className={`w-3.5 h-3.5 ${theme.muted}`} />
           </div>
-          <div className={`mt-4 text-[11px] uppercase tracking-[0.16em] font-semibold ${theme.muted}`}>
-            Scouting Output (xT / OBV)
+          <div className={`font-mono text-2xl font-semibold tabular-nums mt-2 ${theme.goldText}`}>
+            {statsbombData.metadata.qualifiedOutfieldPlayers} players
           </div>
-          <div className="mt-1 font-serif text-2xl tabular-nums flex items-center justify-between">
-            <span>+{activePlayer.scoutingMetrics.xTPer90} xT</span>
-            <ArrowUpRight className={`w-4 h-4 opacity-40 group-hover:opacity-100 ${theme.goldText}`} />
+          <div className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
+            {statsbombData.metadata.matchesProcessed} matches · {statsbombData.metadata.totalEventsProcessed.toLocaleString()} events
           </div>
-          <p className={`mt-2 text-xs ${theme.muted}`}>
-            OBV +{activePlayer.scoutingMetrics.obvPer90}/90 · {activePlayer.scoutingMetrics.progCarriesPer90} prog. carries
-          </p>
         </button>
 
         <button
           onClick={() => navigateTo('load', 'workload')}
-          className={`group text-left p-5 rounded-3xl border transition-all hover:-translate-y-0.5 ${theme.surface} ${theme.hover}`}
+          className={`text-left p-5 transition-colors ${theme.hover}`}
         >
-          <div className="flex items-center justify-between">
-            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center border ${theme.surfaceSubtle}`}>
-              <HeartPulse className={`w-4 h-4 ${theme.goldText}`} />
-            </div>
-            <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border ${theme.goldBg}`}>
-              MD-4 → MD
-            </span>
+          <div className="flex items-center justify-between text-xs">
+            <span className={theme.muted}>Matchday EWMA ACWR</span>
+            <ArrowUpRight className={`w-3.5 h-3.5 ${theme.muted}`} />
           </div>
-          <div className={`mt-4 text-[11px] uppercase tracking-[0.16em] font-semibold ${theme.muted}`}>
-            Matchday EWMA ACWR
+          <div className="font-mono text-2xl font-semibold tabular-nums mt-2">
+            {acwr.toFixed(2)}
           </div>
-          <div className="mt-1 font-serif text-2xl tabular-nums flex items-center justify-between">
-            <span>{acwr.toFixed(2)}</span>
-            <ArrowUpRight className={`w-4 h-4 opacity-40 group-hover:opacity-100 ${theme.goldText}`} />
+          <div className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
+            7d Load {workloadData.latest?.weeklyTotal} AU · Band 0.80–1.30
           </div>
-          <p className={`mt-2 text-xs ${theme.muted}`}>
-            7d Load {workloadData.latest?.weeklyTotal} AU · Sweet spot 0.80–1.30
-          </p>
         </button>
 
         <button
           onClick={() => navigateTo('load', 'nordbord')}
-          className={`group text-left p-5 rounded-3xl border transition-all hover:-translate-y-0.5 ${theme.surface} ${theme.hover}`}
+          className={`text-left p-5 transition-colors ${theme.hover}`}
         >
-          <div className="flex items-center justify-between">
-            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center border ${theme.surfaceSubtle}`}>
-              <ShieldCheck className={`w-4 h-4 ${theme.goldText}`} />
-            </div>
-            <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border ${theme.goldBg}`}>
-              {benchmarkCard.nordbordAsym.pct < 10 ? 'Balanced' : 'Monitor'}
-            </span>
+          <div className="flex items-center justify-between text-xs">
+            <span className={theme.muted}>NordBord Asymmetry</span>
+            <ArrowUpRight className={`w-3.5 h-3.5 ${theme.muted}`} />
           </div>
-          <div className={`mt-4 text-[11px] uppercase tracking-[0.16em] font-semibold ${theme.muted}`}>
-            NordBord Hamstring
+          <div className="font-mono text-2xl font-semibold tabular-nums mt-2">
+            {benchmarkCard.nordbordAsym.pct}%
           </div>
-          <div className="mt-1 font-serif text-2xl tabular-nums flex items-center justify-between">
-            <span>{benchmarkCard.nordbordAsym.pct}%</span>
-            <ArrowUpRight className={`w-4 h-4 opacity-40 group-hover:opacity-100 ${theme.goldText}`} />
+          <div className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
+            L {activePlayer.nordbord.leftN} N · R {activePlayer.nordbord.rightN} N
           </div>
-          <p className={`mt-2 text-xs ${theme.muted}`}>
-            L {activePlayer.nordbord.leftN} N · R {activePlayer.nordbord.rightN} N (Opar & Timmins)
-          </p>
         </button>
-      </div>
+      </section>
 
-      {/* Real UEFA Euro 2024 StatsBomb Open Data Banner + GitHub Link */}
-      <div className={`p-5 sm:p-6 rounded-3xl border flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${theme.surface}`}>
-        <div className="space-y-1.5 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-semibold text-emerald-400">
-            <span>Verified Public Event Data · Hudl StatsBomb Open Data ({statsbombData.metadata.competition})</span>
-            <span className={`font-mono ${theme.muted}`}>
-              · {statsbombData.metadata.matchesProcessed} matches · {statsbombData.metadata.totalEventsProcessed.toLocaleString()} events · {statsbombData.metadata.qualifiedOutfieldPlayers} players ≥270m
-            </span>
-          </div>
-          <p className={`text-xs leading-relaxed ${theme.mutedStrong}`}>{DATA_PROVENANCE_NOTICE}</p>
+      {/* Provenance & Repo Bar */}
+      <section className={`p-5 rounded-xl border flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${theme.surface}`}>
+        <div className="space-y-1 max-w-3xl">
+          <div className="text-xs font-semibold">Data Provenance &amp; Methodology Notice</div>
+          <p className={`text-xs leading-relaxed ${theme.muted}`}>{DATA_PROVENANCE_NOTICE}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
           <button
-            onClick={() => navigateTo('scouting')}
-            className={`px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 ${theme.goldButton}`}
+            onClick={() => navigateTo('dossier')}
+            className={`px-3.5 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
           >
-            <span>Explore Real Euro 2024 Scouting</span>
+            <span>Reference Library</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
           <a
             href={GITHUB_REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className={`px-4 py-2 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
+            className={`px-3.5 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
           >
             <span>GitHub Repo</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

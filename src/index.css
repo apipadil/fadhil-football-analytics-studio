@@ -21,25 +21,34 @@
   body {
     margin: 0;
   }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-/* Clean, tight architectural display headings (matching Fadhil Studio design language) */
+/* Crisp editorial display headings */
 .font-serif {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.024em;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
 }
 
-/* Restrained editorial serif reserved for analytical briefs, methodology quotes & executive narratives */
+/* Restrained editorial serif reserved for analytical briefs & scouting notes */
 .font-editorial {
   font-family: var(--font-editorial);
   font-optical-sizing: auto;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.008em;
 }
 
-/* Subtle luxury scrollbar */
+.tabular-nums,
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Restrained scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -50,42 +59,17 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
-  border-radius: 9999px;
+  background: rgba(134, 143, 158, 0.25);
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(200, 162, 90, 0.48);
+  background: rgba(134, 143, 158, 0.45);
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-up {
-  animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes softPulse {
-  0%, 100% {
-    opacity: 0.45;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.9;
-    transform: scale(1.06);
-  }
-}
-
-.animate-soft-pulse {
-  animation: softPulse 2.4s ease-in-out infinite;
+/* Accent range sliders */
+input[type="range"] {
+  accent-color: #2DA46F;
 }
 
 @media print {
