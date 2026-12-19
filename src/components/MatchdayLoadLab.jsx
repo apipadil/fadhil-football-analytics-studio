@@ -68,10 +68,15 @@ export function MatchdayLoadLab() {
       {/* Header */}
       <div className={`pb-5 border-b flex flex-col md:flex-row md:items-end justify-between gap-4 ${theme.divider}`}>
         <div>
-          <p className={`text-xs font-mono ${theme.muted}`}>
-            Tactical Periodization &amp; Injury-Prevention Monitoring
-          </p>
-          <h2 className="font-serif text-2xl sm:text-3xl mt-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
+              Template / Illustrative Benchmark
+            </span>
+            <span className={`text-xs font-mono ${theme.muted}`}>
+              Tactical Periodization &amp; Injury-Prevention Monitoring
+            </span>
+          </div>
+          <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">
             {loadTab === 'workload' ? 'Matchday Microcycle & GPS Load' : 'NordBord Hamstring & ROM Screening'}
           </h2>
           <p className={`text-sm mt-1 max-w-2xl ${theme.muted}`}>

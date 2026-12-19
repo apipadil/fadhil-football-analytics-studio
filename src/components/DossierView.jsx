@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Mail,
   Linkedin,
   Github,
   Printer,
-  ExternalLink
+  ExternalLink,
+  Copy,
+  Check
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
+import statsbombData from '../data/statsbombEuro2024.json';
 import {
   CANDIDATE_PROFILE,
   DATA_PROVENANCE_NOTICE,
@@ -14,9 +17,60 @@ import {
   OFFICIAL_REFERENCES,
   POSITION_BENCHMARKS
 } from '../data/footballData.js';
+import {
+  findSimilarPlayers,
+  generateScoutingVerdict
+} from '../utils/scoutingIntelligence.js';
 
 export function DossierView() {
-  const { theme } = usePerformance();
+  const { theme, darkMode, showToast } = usePerformance();
+  const screenerPlayers = statsbombData.screenerPlayers || [];
+  const defaultBriefId = useMemo(() => {
+    const yamal = screenerPlayers.find((p) => p.name.includes('Lamine Yamal'));
+    return yamal?.id || screenerPlayers[0]?.id || '';
+  }, [screenerPlayers]);
+
+  const [briefPlayerId, setBriefPlayerId] = useState(defaultBriefId);
+  const [copiedBrief, setCopiedBrief] = useState(false);
+
+  const briefPlayer = useMemo(
+    () => screenerPlayers.find((p) => p.id === briefPlayerId) || screenerPlayers[0],
+    [screenerPlayers, briefPlayerId]
+  );
+
+  const briefVerdict = useMemo(
+    () => (briefPlayer ? generateScoutingVerdict(briefPlayer) : null),
+    [briefPlayer]
+  );
+
+  const briefSimilar = useMemo(
+    () => (briefPlayer ? findSimilarPlayers(briefPlayer, screenerPlayers, 3) : []),
+    [briefPlayer, screenerPlayers]
+  );
+
+  const handleCopyBrief = async () => {
+    if (!briefVerdict) return;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(briefVerdict.summaryText);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = briefVerdict.summaryText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setCopiedBrief(true);
+      showToast(`Copied scouting brief for ${briefPlayer.name}.`, 'success');
+      window.setTimeout(() => setCopiedBrief(false), 2200);
+    } catch {
+      showToast('Clipboard unavailable in this browser context.', 'info');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -63,7 +117,7 @@ export function DossierView() {
               className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print / Save PDF</span>
+              <span>Print / Export PDF</span>
             </button>
           </div>
         </div>
@@ -79,8 +133,113 @@ export function DossierView() {
         </div>
       </section>
 
+      {/* Print-Ready 1-Page A4 Euro 2024 Scouting Brief */}
+      {briefPlayer && briefVerdict && (
+        <section className={`rounded-xl border overflow-hidden print-keep ${theme.surface}`}>
+          <div className={`px-5 py-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${theme.divider}`}>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
+                  UEFA Euro 2024 · Hudl StatsBomb Open Data
+                </span>
+                <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>
+                  1-Page A4 Scouting Brief
+                </span>
+              </div>
+              <h3 className="font-serif text-lg mt-1">
+                {briefPlayer.name} <span className={`font-normal text-sm ${theme.muted}`}>· {briefPlayer.team} ({briefPlayer.exactRole}, {briefPlayer.position})</span>
+              </h3>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 no-print">
+              <select
+                value={briefPlayer.id}
+                onChange={(e) => setBriefPlayerId(e.target.value)}
+                aria-label="Select Euro 2024 player for A4 brief"
+                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium outline-none max-w-[240px] ${theme.input}`}
+              >
+                {screenerPlayers.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    [{p.position}] {p.name} — {p.team} ({p.minutes}m)
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={handleCopyBrief}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                  copiedBrief ? theme.goldBg : `${theme.surfaceSubtle} ${theme.hover}`
+                }`}
+              >
+                {copiedBrief ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedBrief ? 'Copied' : 'Copy Summary'}</span>
+              </button>
+              <button
+                onClick={() => window.print()}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${theme.goldButton}`}
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print / Export PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div className={`grid grid-cols-2 sm:grid-cols-5 border-b divide-y sm:divide-y-0 sm:divide-x tabular-nums ${theme.divider}`}>
+            <div className="px-4 py-3">
+              <div className={`text-[11px] ${theme.muted}`}>Role Fit ({briefVerdict.rolePreset.shortLabel})</div>
+              <div className={`font-mono text-base font-semibold mt-0.5 ${theme.goldText}`}>
+                {briefVerdict.roleFitScore}/100
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <div className={`text-[11px] ${theme.muted}`}>Sample Confidence</div>
+              <div className="font-mono text-base font-semibold mt-0.5">
+                {briefVerdict.sampleConfidence.shortLabel} · {briefVerdict.sampleConfidence.nineties.toFixed(1)}×90
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <div className={`text-[11px] ${theme.muted}`}>xT / 90</div>
+              <div className="font-mono text-base font-semibold mt-0.5">{briefPlayer.metrics.xTPer90.toFixed(3)}</div>
+            </div>
+            <div className="px-4 py-3">
+              <div className={`text-[11px] ${theme.muted}`}>npXG + xA / 90</div>
+              <div className="font-mono text-base font-semibold mt-0.5">
+                {(briefPlayer.metrics.npXGPer90 + briefPlayer.metrics.xAPer90).toFixed(2)}
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <div className={`text-[11px] ${theme.muted}`}>Press Retention</div>
+              <div className="font-mono text-base font-semibold mt-0.5">{briefPlayer.metrics.pressResistPct.toFixed(1)}%</div>
+            </div>
+          </div>
+
+          <div className={`grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>
+            <div className="p-4 space-y-1.5">
+              <div className={`text-xs font-mono font-semibold ${theme.goldText}`}>Strengths</div>
+              <ul className="space-y-1 text-xs leading-snug">
+                {briefVerdict.strengths.map((s) => (
+                  <li key={s} className={theme.mutedStrong}>· {s}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="p-4 space-y-1.5">
+              <div className={`text-xs font-mono font-semibold ${darkMode ? 'text-[#D4A259]' : 'text-[#9A6B21]'}`}>
+                Watch-Out
+              </div>
+              <p className={`text-xs leading-snug ${theme.mutedStrong}`}>{briefVerdict.watchOut}</p>
+            </div>
+            <div className="p-4 space-y-1.5">
+              <div className={`text-xs font-mono font-semibold ${theme.mutedStrong}`}>Tactical Fit &amp; Closest Peers</div>
+              <p className={`text-xs leading-snug ${theme.mutedStrong}`}>{briefVerdict.tacticalFit}</p>
+              <div className={`pt-1 text-[11px] font-mono tabular-nums ${theme.muted}`}>
+                Peers: {briefSimilar.map((s) => `${s.player.name} (${s.similarityPct}%)`).join(' · ')}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Master Football Positional Benchmark Reference Table */}
-      <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
+      <section className={`rounded-xl border overflow-hidden print-keep ${theme.surface}`}>
         <div className={`px-5 py-4 border-b ${theme.divider}`}>
           <h3 className="font-serif text-lg">Position-by-Position Normative Reference Matrix (Senior Pro)</h3>
           <p className={`text-xs mt-0.5 ${theme.muted}`}>
@@ -123,7 +282,7 @@ export function DossierView() {
       </section>
 
       {/* Experience + Official Citations */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 no-print">
         <section className={`xl:col-span-6 rounded-xl border overflow-hidden ${theme.surface}`}>
           <div className={`px-5 py-4 border-b ${theme.divider}`}>
             <h3 className="font-serif text-lg">Experience &amp; Education</h3>

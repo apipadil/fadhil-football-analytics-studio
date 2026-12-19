@@ -12,6 +12,11 @@ import {
   DEFAULT_SCREENER_FILTERS,
   filterAndSortScreener
 } from '../services/screenerUtils.js';
+import {
+  ROLE_PRESETS,
+  computeRoleFitScore,
+  getSampleConfidence
+} from '../utils/scoutingIntelligence.js';
 
 const POSITIONS = ['ALL', 'CB', 'FB', 'CM', 'W', 'ST'];
 
@@ -33,17 +38,60 @@ export function TournamentScreener({
   onSendToComparison,
   onInspectFeatured
 }) {
-  const { theme } = usePerformance();
+  const { theme, darkMode } = usePerformance();
   const [filters, setFilters] = useState(DEFAULT_SCREENER_FILTERS);
+  const [activeRoleId, setActiveRoleId] = useState('ALL');
   const [showAllRows, setShowAllRows] = useState(false);
+
+  const activePreset = useMemo(
+    () => ROLE_PRESETS.find((r) => r.id === activeRoleId) || null,
+    [activeRoleId]
+  );
 
   const teams = useMemo(() => {
     const set = new Set(players.map((p) => p.team));
     return ['ALL', ...Array.from(set).sort()];
   }, [players]);
 
-  const matched = useMemo(() => filterAndSortScreener(players, filters), [players, filters]);
+  const matched = useMemo(() => {
+    const base = filterAndSortScreener(players, filters);
+    if (!activePreset) return base;
+
+    const withRoleFit = base.map((p) => ({
+      ...p,
+      _roleFitScore: computeRoleFitScore(p, activePreset) ?? 0
+    }));
+
+    if (filters.sortKey === 'roleFit') {
+      const dir = filters.sortDir === 'asc' ? 1 : -1;
+      return [...withRoleFit].sort((a, b) => {
+        if (a._roleFitScore !== b._roleFitScore) {
+          return (a._roleFitScore - b._roleFitScore) * dir;
+        }
+        return (b.minutes - a.minutes);
+      });
+    }
+    return withRoleFit;
+  }, [players, filters, activePreset]);
+
   const visibleRows = showAllRows ? matched : matched.slice(0, 20);
+
+  const handleSelectRolePreset = (roleId) => {
+    setActiveRoleId(roleId);
+    if (roleId === 'ALL') {
+      setFilters((prev) => ({
+        ...prev,
+        sortKey: prev.sortKey === 'roleFit' ? 'xTPer90' : prev.sortKey,
+        sortDir: 'desc'
+      }));
+    } else {
+      setFilters((prev) => ({
+        ...prev,
+        sortKey: 'roleFit',
+        sortDir: 'desc'
+      }));
+    }
+  };
 
   const handleSort = (key) => {
     setFilters((prev) => ({
@@ -55,10 +103,12 @@ export function TournamentScreener({
 
   const resetFilters = () => {
     setFilters(DEFAULT_SCREENER_FILTERS);
+    setActiveRoleId('ALL');
     setShowAllRows(false);
   };
 
   const isFiltered =
+    activeRoleId !== 'ALL' ||
     filters.position !== 'ALL' ||
     filters.team !== 'ALL' ||
     filters.query.trim() !== '' ||
@@ -96,6 +146,37 @@ export function TournamentScreener({
 
       {/* Controls Strip (Flat Hairline, No Nested Cards) */}
       <div className={`px-5 py-4 border-b space-y-4 ${theme.divider} ${theme.surfaceSubtle}`}>
+        {/* 1-Click Role Fit Preset Strip */}
+        <div className={`pb-3 border-b space-y-2 ${theme.divider}`}>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className={`text-[11px] font-mono mr-1 ${theme.muted}`}>Role Fit Preset:</span>
+            <button
+              onClick={() => handleSelectRolePreset('ALL')}
+              className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors whitespace-nowrap ${
+                activeRoleId === 'ALL' ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
+              }`}
+            >
+              All Roles
+            </button>
+            {ROLE_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                onClick={() => handleSelectRolePreset(preset.id)}
+                className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors whitespace-nowrap ${
+                  activeRoleId === preset.id ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+          {activePreset && (
+            <p className={`text-[11px] ${theme.muted}`}>
+              <span className={`font-medium ${theme.mutedStrong}`}>{activePreset.label}:</span> {activePreset.description} Ranked 0–100 across all {matched.length} players.
+            </p>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
           <div className="lg:col-span-5 flex flex-wrap gap-1">
             {POSITIONS.map((pos) => (
@@ -229,6 +310,19 @@ export function TournamentScreener({
                 <tr className={`border-b text-[11px] font-medium ${theme.divider} ${theme.muted}`}>
                   <th className="py-2.5 pl-5 pr-3">Player</th>
                   <th className="py-2.5 px-2">Pos</th>
+                  {activePreset && (
+                    <th className="py-2.5 px-2.5 text-right whitespace-nowrap">
+                      <button
+                        onClick={() => handleSort('roleFit')}
+                        className={`inline-flex items-center gap-1 transition-colors ${
+                          filters.sortKey === 'roleFit' ? `${theme.goldText} font-semibold` : 'hover:underline'
+                        }`}
+                      >
+                        <span>Role Fit</span>
+                        <ArrowUpDown className="w-3 h-3" />
+                      </button>
+                    </th>
+                  )}
                   {SORT_COLUMNS.map((col) => (
                     <th key={col.key} className="py-2.5 px-2.5 text-right whitespace-nowrap">
                       <button
@@ -249,6 +343,15 @@ export function TournamentScreener({
                 {visibleRows.map((p) => {
                   const isComparing = p.id === activeCompareId;
                   const isPrimary = p.id === activePrimaryId;
+                  const confidence = getSampleConfidence(p.minutes);
+                  const confClass =
+                    confidence.level === 'High'
+                      ? theme.goldText
+                      : confidence.level === 'Medium'
+                        ? theme.muted
+                        : darkMode
+                          ? 'text-[#D4A259]'
+                          : 'text-[#9A6B21]';
                   return (
                     <tr
                       key={p.id}
@@ -272,7 +375,18 @@ export function TournamentScreener({
                       <td className="py-2.5 px-2">
                         <span className={`font-mono text-[11px] font-medium ${theme.mutedStrong}`}>{p.position}</span>
                       </td>
-                      <td className={`py-2.5 px-2.5 text-right font-mono ${theme.mutedStrong}`}>{p.minutes}</td>
+                      {activePreset && (
+                        <td className={`py-2.5 px-2.5 text-right font-mono font-semibold tabular-nums ${theme.goldText}`}>
+                          {p._roleFitScore}
+                          <span className={`text-[10px] font-normal ${theme.muted}`}>/100</span>
+                        </td>
+                      )}
+                      <td className="py-2.5 px-2.5 text-right font-mono whitespace-nowrap" title={confidence.note}>
+                        <div className={theme.mutedStrong}>{p.minutes}</div>
+                        <div className={`text-[10px] ${confClass}`}>
+                          {confidence.shortLabel} · {confidence.nineties.toFixed(1)}×90
+                        </div>
+                      </td>
                       <td className={`py-2.5 px-2.5 text-right font-mono font-semibold ${theme.goldText}`}>
                         {p.metrics.xTPer90.toFixed(3)}
                       </td>

@@ -125,10 +125,15 @@ export function TestingLab() {
       {/* Page Header */}
       <div className={`pb-5 border-b flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${theme.divider}`}>
         <div>
-          <p className={`text-xs font-mono ${theme.muted}`}>
-            Longitudinal S&amp;C Battery · Zero Unit Pooling · {datasetSource}
-          </p>
-          <h2 className="font-serif text-2xl sm:text-3xl mt-1">Physical Testing &amp; Positional Benchmarks</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
+              Template / Illustrative Benchmark
+            </span>
+            <span className={`text-xs font-mono ${theme.muted}`}>
+              Zero Unit Pooling · {datasetSource}
+            </span>
+          </div>
+          <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">Physical Testing &amp; Positional Benchmarks</h2>
           <p className={`text-sm mt-1 max-w-2xl ${theme.muted}`}>
             Position-weighted 8-test battery for {activePositionSpec.label} with Senior Pro vs U19/U21 Academy corridors, COD Deficit, and ±TE/SWC noise bands.
           </p>

@@ -17,6 +17,13 @@ import {
   filterAndSortScreener,
   resolveComparisonPlayer
 } from '../src/services/screenerUtils.js';
+import {
+  ROLE_PRESETS,
+  getSampleConfidence,
+  computeRoleFitScore,
+  findSimilarPlayers,
+  generateScoutingVerdict
+} from '../src/utils/scoutingIntelligence.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const sbPath = path.resolve(__dirname, '../src/data/statsbombEuro2024.json');
@@ -146,6 +153,93 @@ if (!resolvedComp || resolvedComp.id !== nonFeatured.id || !resolvedComp.percent
   throw new Error('resolveComparisonPlayer failed for non-featured Euro 2024 player.');
 }
 
+// 6. Verify deterministic Scouting Intelligence engine (Task 1 TDD)
+const c270 = getSampleConfidence(270);
+const c359 = getSampleConfidence(359);
+const c360 = getSampleConfidence(360);
+const c494 = getSampleConfidence(494);
+const c495 = getSampleConfidence(495);
+const cNaN = getSampleConfidence(Number.NaN);
+if (c270.level !== 'Low' || c270.nineties !== 3.0) {
+  throw new Error(`Expected Low/3.0 for 270m, got ${JSON.stringify(c270)}`);
+}
+if (c359.level !== 'Low' || c360.level !== 'Medium' || c494.level !== 'Medium' || c495.level !== 'High') {
+  throw new Error(`Sample confidence boundary mismatch: ${JSON.stringify({ c359, c360, c494, c495 })}`);
+}
+if (c495.nineties !== 5.5 || cNaN.level !== 'Low' || cNaN.nineties !== 0) {
+  throw new Error(`Sample confidence nineties/NaN guard failed: ${JSON.stringify({ c495, cNaN })}`);
+}
+
+const expectedRoleLabels = [
+  'Ball-Playing CB',
+  'Press-Resistant #6',
+  'Box-to-Box Progressor',
+  'Inverted Winger',
+  'Transition Striker'
+];
+if (!Array.isArray(ROLE_PRESETS) || ROLE_PRESETS.length !== 5) {
+  throw new Error(`Expected 5 ROLE_PRESETS, got ${ROLE_PRESETS?.length}`);
+}
+for (const label of expectedRoleLabels) {
+  const preset = ROLE_PRESETS.find((r) => r.label === label);
+  if (!preset) throw new Error(`Missing required ROLE_PRESET: ${label}`);
+  const weightSum = Object.values(preset.weights).reduce((a, b) => a + b, 0);
+  if (Math.abs(weightSum - 1) > 0.001) {
+    throw new Error(`ROLE_PRESET ${label} weights must sum to 1.0, got ${weightSum}`);
+  }
+}
+
+for (const preset of ROLE_PRESETS) {
+  for (const sp of sb.screenerPlayers) {
+    const score = computeRoleFitScore(sp, preset);
+    if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100) {
+      throw new Error(`Invalid Role Fit score ${score} for ${sp.name} in ${preset.label}`);
+    }
+  }
+}
+const featuredFallbackScore = computeRoleFitScore(sb.players[0], ROLE_PRESETS[0]);
+if (typeof featuredFallbackScore !== 'number' || !Number.isFinite(featuredFallbackScore)) {
+  throw new Error(`computeRoleFitScore failed on featured radar-only player: ${featuredFallbackScore}`);
+}
+
+const yamal = sb.screenerPlayers.find((p) => p.name.includes('Lamine Yamal')) || sb.screenerPlayers[0];
+const similar = findSimilarPlayers(yamal, sb.screenerPlayers, 3);
+if (similar.length !== 3) {
+  throw new Error(`Expected 3 similar players, got ${similar.length}`);
+}
+for (let i = 0; i < similar.length; i += 1) {
+  const s = similar[i];
+  if (!s.player || s.player.id === yamal.id) {
+    throw new Error('findSimilarPlayers returned target player or invalid candidate.');
+  }
+  if (s.similarityPct < 0 || s.similarityPct > 100 || !Number.isFinite(s.similarityPct)) {
+    throw new Error(`Invalid similarityPct: ${s.similarityPct}`);
+  }
+  if (i > 0 && s.similarityPct > similar[i - 1].similarityPct) {
+    throw new Error('findSimilarPlayers results are not sorted descending.');
+  }
+  if (!s.sharedStrength?.text || !s.biggestDifference?.text) {
+    throw new Error(`Missing sharedStrength/biggestDifference text on ${s.player.name}`);
+  }
+}
+if (findSimilarPlayers(yamal, [], 3).length !== 0) {
+  throw new Error('Expected empty similar players array for empty pool.');
+}
+
+const invertedWinger = ROLE_PRESETS.find((r) => r.label === 'Inverted Winger');
+const verdict = generateScoutingVerdict(yamal, invertedWinger);
+if (
+  !Array.isArray(verdict.strengths) ||
+  verdict.strengths.length < 1 ||
+  !verdict.watchOut ||
+  !verdict.tacticalFit ||
+  !verdict.summaryText ||
+  !verdict.summaryText.includes(yamal.name) ||
+  !verdict.summaryText.includes('StatsBomb')
+) {
+  throw new Error(`Invalid generateScoutingVerdict output: ${JSON.stringify(verdict)}`);
+}
+
 console.log('INTEGRITY_CHECK_PASSED', {
   statsbombMatches: sb.metadata.matchesProcessed,
   statsbombEvents: sb.metadata.totalEventsProcessed,
@@ -154,6 +248,9 @@ console.log('INTEGRITY_CHECK_PASSED', {
   screenerPlayers: sb.screenerPlayers.length,
   spainWingersMatched: wingers.length,
   nonFeaturedResolved: resolvedComp.name,
+  rolePresets: ROLE_PRESETS.length,
+  yamalTopSimilar: `${similar[0].player.name} (${similar[0].similarityPct}%)`,
+  yamalRoleFit: verdict.roleFitScore,
   fb1Sprint10Bench: fb1.benchmarkEval.status,
   fb1Acwr: wl.latest.acwr
 });

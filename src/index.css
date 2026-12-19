@@ -72,14 +72,45 @@ input[type="range"] {
   accent-color: #2DA46F;
 }
 
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
 @media print {
   aside,
+  nav,
   header,
   .no-print {
     display: none !important;
   }
+
+  html,
   body {
     background: #ffffff !important;
     color: #111827 !important;
+    font-size: 11px !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  main {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  section,
+  .print-keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-color: #d1d5db !important;
+  }
+
+  table {
+    font-size: 10px !important;
   }
 }
