@@ -552,6 +552,48 @@ async function main() {
     };
   }
 
+  // Compact screener index for all qualified outfield players (>= 270 min)
+  const METRIC_KEYS = [
+    'xTPer90',
+    'progPassesPer90',
+    'progCarriesPer90',
+    'boxEntriesPer90',
+    'npXGPer90',
+    'xAPer90',
+    'keyPassesPer90',
+    'pressuresPer90',
+    'counterpressPer90',
+    'defActionsPer90',
+    'dribblesWonPer90',
+    'passPct',
+    'pressResistPct',
+    'dribblePct'
+  ];
+
+  const screenerPlayers = [...qualified]
+    .sort((a, b) => b.minutes - a.minutes || b.metrics.xTPer90 - a.metrics.xTPer90)
+    .map((p) => {
+      const percentiles = {};
+      for (const mk of METRIC_KEYS) {
+        percentiles[mk] = percentile(p.position, mk, p.metrics[mk]);
+      }
+      return {
+        id: `SB-${p.id}`,
+        statsbombPlayerId: p.id,
+        name: p.name,
+        team: p.team,
+        position: p.position,
+        exactRole: p.primaryPosName,
+        matches: p.matches,
+        minutes: p.minutes,
+        metrics: p.metrics,
+        totals: p.totals,
+        percentiles,
+        peerPoolSize: (byPos[p.position] || []).length,
+        featured: usedIds.has(p.id)
+      };
+    });
+
   const output = {
     metadata: {
       source: 'Hudl StatsBomb Open Data',
@@ -567,7 +609,8 @@ async function main() {
       generatedAt: new Date().toISOString()
     },
     positionAverages,
-    players: formattedFeatured
+    players: formattedFeatured,
+    screenerPlayers
   };
 
   fs.writeFileSync(OUT_FILE, JSON.stringify(output, null, 2), 'utf-8');

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   ResponsiveContainer,
   RadarChart,
@@ -23,6 +23,8 @@ import {
 import { usePerformance } from '../context/PerformanceContext';
 import statsbombData from '../data/statsbombEuro2024.json';
 import { POSITION_BENCHMARKS } from '../data/footballData.js';
+import { resolveComparisonPlayer } from '../services/screenerUtils.js';
+import { TournamentScreener } from './TournamentScreener';
 
 function RealStatsBombPitch({ player, layer, darkMode }) {
   const sx = (x) => 20 + (x / 100) * 560;
@@ -274,10 +276,12 @@ function RealStatsBombPitch({ player, layer, darkMode }) {
 export function PlayerScoutingStudio() {
   const { theme, darkMode, navigateTo, showToast } = usePerformance();
   const realPlayers = statsbombData.players;
+  const screenerPlayers = statsbombData.screenerPlayers || [];
   const meta = statsbombData.metadata;
+  const comparisonTopRef = useRef(null);
 
-  const [primaryId, setPrimaryId] = useState(realPlayers[6]?.id || realPlayers[0].id); // Default: Lamine Yamal (or first)
-  const [compareId, setCompareId] = useState(realPlayers[7]?.id || realPlayers[1].id); // Default: Bukayo Saka (or second)
+  const [primaryId, setPrimaryId] = useState(realPlayers[6]?.id || realPlayers[0].id);
+  const [compareId, setCompareId] = useState(realPlayers[7]?.id || realPlayers[1].id);
   const [pitchLayer, setPitchLayer] = useState('progression');
 
   const primary = useMemo(
@@ -285,27 +289,48 @@ export function PlayerScoutingStudio() {
     [realPlayers, primaryId]
   );
   const compare = useMemo(
-    () => realPlayers.find((p) => p.id === compareId) || realPlayers[1],
-    [realPlayers, compareId]
+    () => resolveComparisonPlayer(compareId, realPlayers, screenerPlayers) || realPlayers[1],
+    [compareId, realPlayers, screenerPlayers]
   );
 
   const posSpec = POSITION_BENCHMARKS[primary.position] || POSITION_BENCHMARKS.CM;
   const posAvg = statsbombData.positionAverages[primary.position] || statsbombData.positionAverages.CM;
 
-  // Build H2H radar using Primary player's position-specific axes (comparing raw values normalized to Euro 2024 positional percentiles)
+  const handleSendToComparison = (playerId) => {
+    setCompareId(playerId);
+    const chosen = resolveComparisonPlayer(playerId, realPlayers, screenerPlayers);
+    if (chosen) {
+      showToast(`Comparing ${primary.name} vs ${chosen.name} (${chosen.team}, ${chosen.position}).`, 'info');
+    }
+    comparisonTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleInspectFeatured = (playerId) => {
+    setPrimaryId(playerId);
+    comparisonTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // Build H2H radar using Primary player's position-specific axes & real empirical Euro 2024 percentiles
   const radarData = useMemo(() => {
     return primary.radar.map((axis) => {
-      const compAxis = compare.radar.find((r) => r.key === axis.key);
-      // If comparing across positions, compute simple relative percentile proxy vs position avg when axis differs
-      const compVal = compAxis
-        ? compAxis.percentile
-        : Math.max(
-            10,
-            Math.min(
-              99,
-              Math.round((compare.metrics[axis.key] / Math.max(0.01, posAvg[axis.key] || primary.metrics[axis.key] || 1)) * 55)
-            )
-          );
+      const compPct = compare.percentiles?.[axis.key];
+      const compAxis = compare.radar?.find((r) => r.key === axis.key);
+      const compVal =
+        typeof compPct === 'number'
+          ? compPct
+          : compAxis
+            ? compAxis.percentile
+            : Math.max(
+                10,
+                Math.min(
+                  99,
+                  Math.round(
+                    ((compare.metrics?.[axis.key] ?? 0) /
+                      Math.max(0.01, posAvg[axis.key] || primary.metrics[axis.key] || 1)) *
+                      55
+                  )
+                )
+              );
       return {
         metric: axis.metric,
         primary: axis.percentile,
@@ -411,10 +436,13 @@ export function PlayerScoutingStudio() {
       </div>
 
       {/* Real Euro 2024 Player A vs Player B Selector */}
-      <div className={`p-4 sm:p-5 rounded-3xl border grid grid-cols-1 md:grid-cols-12 gap-4 items-center ${theme.surface}`}>
+      <div
+        ref={comparisonTopRef}
+        className={`p-4 sm:p-5 rounded-3xl border grid grid-cols-1 md:grid-cols-12 gap-4 items-center scroll-mt-6 ${theme.surface}`}
+      >
         <div className="md:col-span-5 space-y-1.5">
           <label className={`block text-[10px] uppercase tracking-[0.16em] font-semibold ${theme.goldText}`}>
-            Primary Scout Target (Gold · Real Euro 2024)
+            Primary Scout Target (Gold · Full 4-Layer Pitch)
           </label>
           <select
             value={primary.id}
@@ -437,14 +465,14 @@ export function PlayerScoutingStudio() {
 
         <div className="md:col-span-5 space-y-1.5">
           <label className="block text-[10px] uppercase tracking-[0.16em] font-semibold text-sky-400">
-            Comparison Player (Sky · Real Euro 2024)
+            Comparison Player (Sky · All {screenerPlayers.length || realPlayers.length} Euro 2024 Players)
           </label>
           <select
             value={compare.id}
             onChange={(e) => setCompareId(e.target.value)}
             className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold outline-none ${theme.input}`}
           >
-            {realPlayers.map((p) => (
+            {(screenerPlayers.length ? screenerPlayers : realPlayers).map((p) => (
               <option key={p.id} value={p.id}>
                 [{p.position}] {p.name} — {p.team} ({p.minutes} min)
               </option>
@@ -558,6 +586,15 @@ export function PlayerScoutingStudio() {
           </div>
         </div>
       </div>
+
+      {/* Full 166-Player UEFA Euro 2024 Tournament Screener */}
+      <TournamentScreener
+        players={screenerPlayers}
+        activeCompareId={compare.id}
+        activePrimaryId={primary.id}
+        onSendToComparison={handleSendToComparison}
+        onInspectFeatured={handleInspectFeatured}
+      />
 
       {/* Physical-to-Tactical Bridge: Position-Specific Core & Supporting Components Required */}
       <div className={`p-6 sm:p-7 rounded-3xl border space-y-5 ${theme.surface}`}>

@@ -1,14 +1,39 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Minimize2, CheckCircle2, AlertCircle, Info, Sparkles } from 'lucide-react';
 import { PerformanceProvider, usePerformance } from './context/PerformanceContext';
 import { Sidebar } from './components/Sidebar';
-import { OverviewView } from './components/OverviewView';
-import { TestingLab } from './components/TestingLab';
-import { PlayerScoutingStudio } from './components/PlayerScoutingStudio';
-import { MatchdayLoadLab } from './components/MatchdayLoadLab';
-import { DossierView } from './components/DossierView';
 import { CopilotDrawer } from './components/CopilotDrawer';
 import { AddTestModal, SettingsModal } from './components/Modals';
+
+const OverviewView = lazy(() =>
+  import('./components/OverviewView').then((m) => ({ default: m.OverviewView }))
+);
+const TestingLab = lazy(() =>
+  import('./components/TestingLab').then((m) => ({ default: m.TestingLab }))
+);
+const PlayerScoutingStudio = lazy(() =>
+  import('./components/PlayerScoutingStudio').then((m) => ({ default: m.PlayerScoutingStudio }))
+);
+const MatchdayLoadLab = lazy(() =>
+  import('./components/MatchdayLoadLab').then((m) => ({ default: m.MatchdayLoadLab }))
+);
+const DossierView = lazy(() =>
+  import('./components/DossierView').then((m) => ({ default: m.DossierView }))
+);
+
+function ModuleLoadingFallback({ theme }) {
+  return (
+    <div className={`p-8 rounded-3xl border animate-pulse space-y-4 ${theme.surface}`}>
+      <div className="h-3 w-44 rounded-full bg-white/10" />
+      <div className="h-8 w-80 rounded-xl bg-white/10" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        <div className="h-28 rounded-2xl bg-white/[0.06]" />
+        <div className="h-28 rounded-2xl bg-white/[0.06]" />
+        <div className="h-28 rounded-2xl bg-white/[0.06]" />
+      </div>
+    </div>
+  );
+}
 
 function StudioShell() {
   const {
@@ -76,11 +101,13 @@ function StudioShell() {
           </div>
         )}
 
-        {activeSection === 'overview' && <OverviewView />}
-        {activeSection === 'testing' && <TestingLab />}
-        {activeSection === 'scouting' && <PlayerScoutingStudio />}
-        {activeSection === 'load' && <MatchdayLoadLab />}
-        {activeSection === 'dossier' && <DossierView />}
+        <Suspense fallback={<ModuleLoadingFallback theme={theme} />}>
+          {activeSection === 'overview' && <OverviewView />}
+          {activeSection === 'testing' && <TestingLab />}
+          {activeSection === 'scouting' && <PlayerScoutingStudio />}
+          {activeSection === 'load' && <MatchdayLoadLab />}
+          {activeSection === 'dossier' && <DossierView />}
+        </Suspense>
       </main>
 
       {!copilotOpen && !focusMode && (

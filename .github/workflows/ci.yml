@@ -27,3 +27,6 @@ jobs:
 
       - name: Production Vite build
         run: npm run build
+
+      - name: Enforce JS chunk size budget (< 500 KiB)
+        run: npm run verify:chunks

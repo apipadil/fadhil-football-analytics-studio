@@ -2,13 +2,13 @@
   "name": "Fadhil Performance Studio",
   "short_name": "Perf Studio",
   "description": "Applied Sports Science & Performance Analytics Portfolio",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#090A0E",
   "theme_color": "#090A0E",
   "icons": [
     {
-      "src": "/app-icon.svg",
+      "src": "./app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

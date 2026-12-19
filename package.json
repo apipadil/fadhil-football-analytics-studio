@@ -10,7 +10,8 @@
     "start": "node scripts/studio-server.mjs",
     "preview": "vite preview --port 5174",
     "etl:statsbomb": "node pipeline/build_statsbomb_dataset.mjs",
-    "verify": "node pipeline/verify_integrity.mjs"
+    "verify": "node pipeline/verify_integrity.mjs",
+    "verify:chunks": "node pipeline/verify_chunks.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",
