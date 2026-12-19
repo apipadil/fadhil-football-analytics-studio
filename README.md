@@ -1,6 +1,6 @@
 # Fadhil Football Lab — Performance & Scouting Intelligence
 
-[![CI Build & Integrity](https://github.com/clayonzev/fadhil-football-analytics-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/clayonzev/fadhil-football-analytics-studio/actions/workflows/ci.yml)
+[![CI Build & Integrity](https://github.com/apipadil/fadhil-football-analytics-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/apipadil/fadhil-football-analytics-studio/actions/workflows/ci.yml)
 ![Data Source: Hudl StatsBomb Open Data](https://img.shields.io/badge/Event%20Data-Hudl%20StatsBomb%20Euro%202024-10B981)
 ![Stack: React 19 + Vite + Recharts](https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20Vite%20%C2%B7%20Recharts-D4AF6A)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue)
@@ -48,7 +48,7 @@ This repository enforces a **strict two-layer data provenance boundary** (no fab
 ## Local Setup & Reproducibility
 
 ```bash
-git clone https://github.com/clayonzev/fadhil-football-analytics-studio.git
+git clone https://github.com/apipadil/fadhil-football-analytics-studio.git
 cd fadhil-football-analytics-studio
 npm install
 

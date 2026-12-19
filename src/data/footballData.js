@@ -52,7 +52,7 @@ export function getThemeTokens(darkMode) {
   };
 }
 
-export const GITHUB_REPO_URL = 'https://github.com/clayonzev/fadhil-football-analytics-studio';
+export const GITHUB_REPO_URL = 'https://github.com/apipadil/fadhil-football-analytics-studio';
 
 export const DATA_PROVENANCE_NOTICE =
   'Two-layer scientific architecture: (1) Scouting & Tactical Event Analytics use 100% REAL public match event data from Hudl StatsBomb Open Data (UEFA Euro 2024 · 51 matches · 187,924 events · 166 qualified players ≥270 min), reproducible via pipeline/build_statsbomb_dataset.mjs. (2) Positional physical testing benchmarks cite peer-reviewed sport-science literature (FIFA Training Centre, Di Salvo 2007, Bradley 2009, Bangsbo 2008, Buchheit 2010, Haugen 2014, Opar 2015, Timmins 2016, Nimphius 2016, Comfort 2019, Turner 2019), paired with a clearly labeled de-identified Club S&C template cohort + local UTF-8 CSV upload (zero fictional medical data attributed to real players).';
