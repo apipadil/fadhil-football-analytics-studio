@@ -27,9 +27,9 @@ export function CopilotDrawer() {
   if (!copilotOpen) return null;
 
   const quickPrompts = [
-    `Audit ${selectedAthleteId} (${activePlayer.position}) vs Pro ${activeTestName} norm`,
-    `Evaluate ${selectedAthleteId} Role-Fit, COD Deficit & NordBord`,
-    'Review MD-4 to MD workload & EWMA ACWR guardrails'
+    `Summarize real Euro 2024 metrics for ${activePlayer?.name || selectedAthleteId}`,
+    `Check local Physical Testing & NordBord records for ${activePlayer?.shortName || selectedAthleteId}`,
+    'Explain how to import real athlete CSV/JSON lab files'
   ];
 
   const handleSubmit = (e) => {
@@ -49,7 +49,7 @@ export function CopilotDrawer() {
             <div>
               <div className="font-serif text-sm leading-tight">Analyst Notes &amp; Q&amp;A</div>
               <div className={`text-[11px] font-mono ${theme.muted}`}>
-                {hasApiKey ? 'Gemini Live' : 'Local Rule Engine'} · {selectedAthleteId} ({activePlayer.position})
+                {hasApiKey ? 'Gemini Live' : 'Local Real-Data Engine'} · {activePlayer?.shortName || selectedAthleteId} ({activePlayer?.position || '—'})
               </div>
             </div>
           </div>

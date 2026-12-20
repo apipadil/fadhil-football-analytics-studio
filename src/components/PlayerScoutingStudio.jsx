@@ -23,7 +23,6 @@ import {
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import statsbombData from '../data/statsbombEuro2024.json';
-import { POSITION_BENCHMARKS } from '../data/footballData.js';
 import { resolveComparisonPlayer } from '../services/screenerUtils.js';
 import {
   ROLE_PRESETS,
@@ -473,7 +472,6 @@ export function PlayerScoutingStudio() {
     }
   };
 
-  const posSpec = POSITION_BENCHMARKS[primary.position] || POSITION_BENCHMARKS.CM;
   const primaryPosCohort = useMemo(
     () => screenerPlayers.filter((p) => p.position === primary.position),
     [screenerPlayers, primary.position]
@@ -536,16 +534,6 @@ export function PlayerScoutingStudio() {
     });
   }, [primary, compare, isCrossPosition, primaryPosCohort]);
 
-  const corePhysicalTests = useMemo(() => {
-    return Object.entries(posSpec.testPriorities || {})
-      .filter(([, cfg]) => cfg.priority === 'Core')
-      .map(([testKey, cfg]) => {
-        const [name, unit] = testKey.split('|');
-        const range = posSpec.tests?.[testKey]?.pro;
-        return { name, unit, range, rationale: cfg.rationale };
-      });
-  }, [posSpec]);
-
   const handleExportDossier = () => {
     const md = [
       `# Football Scouting Report — ${primary.name} (${primary.team})`,
@@ -573,13 +561,7 @@ export function PlayerScoutingStudio() {
       `## Top 3 Similar Euro 2024 Peers (${similarScope === 'same' ? `Same Position: ${primary.position}` : 'Tactically Adjacent Roles'})`,
       ...similarPlayers.map(
         (s) => `- ${s.player.name} (${s.player.team}, ${s.player.position}) · ${s.similarityPct}% Match — ${s.sharedStrength.text}; ${s.biggestDifference.text}`
-      ),
-      '',
-      `## Core Physical Components Required (${posSpec.label})`,
-      ...corePhysicalTests.map((t) => `- ${t.name} (${t.unit}) · Pro Norm ${t.range?.join('–')} ${t.unit}: ${t.rationale}`),
-      '',
-      `## Supporting Physiological Determinants`,
-      ...(posSpec.supportingComponents || []).map((s) => `- ${s}`)
+      )
     ].join('\n');
 
     const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
@@ -1209,59 +1191,29 @@ export function PlayerScoutingStudio() {
         />
       </div>
 
-      {/* Physical Role Requirements (Clean Divided Grid, Zero Nested Card Spam) */}
-      <section className={`rounded-xs border overflow-hidden ${theme.surface}`}>
-        <div className={`px-5 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${theme.divider}`}>
-          <div>
-            <h3 className="font-serif text-lg">Physical Demands for {posSpec.label} ({primary.position})</h3>
-            <p className={`text-xs mt-0.5 ${theme.muted}`}>
-              Literature benchmarks required to sustain this tactical profile. Club force-plate data is non-public and not imputed onto Euro 2024 players.
-            </p>
-          </div>
+      {/* Cross-Dataset Navigation Strip (100% Real Data Policy) */}
+      <section className={`p-5 rounded-xs border flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print ${theme.surface}`}>
+        <div className="space-y-1">
+          <div className="text-xs font-semibold">Need Real Matchday Optical Tracking or Local Lab Testing?</div>
+          <p className={`text-xs ${theme.muted}`}>
+            Private club force-plate/GPS values are never imputed onto Euro 2024 players. Explore real broadcast tracking in <strong>Physical &amp; Off-Ball (SkillCorner)</strong> or import your own real CSV/JSON lab tests.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
-            onClick={() => navigateTo('testing')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium shrink-0 ${theme.surfaceSubtle} ${theme.hover}`}
+            onClick={() => navigateTo('physical')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${theme.goldButton}`}
           >
-            <span>Open Physical Testing</span>
+            <span>Open SkillCorner Tracking</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
-        </div>
-
-        <div className={`grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x ${theme.divider}`}>
-          <div className={`lg:col-span-7 divide-y ${theme.divider}`}>
-            {corePhysicalTests.map((t) => (
-              <div key={t.name} className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-                <div className="space-y-0.5">
-                  <div className="text-xs font-semibold">{t.name}</div>
-                  <p className={`text-xs ${theme.muted}`}>{t.rationale}</p>
-                </div>
-                <span className={`font-mono text-xs font-semibold tabular-nums shrink-0 ${theme.goldText}`}>
-                  Pro {t.range?.join('–')} {t.unit}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div className="lg:col-span-5 p-5 flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <div className="text-xs font-semibold">Supporting Physiological Components</div>
-              <ul className={`space-y-1.5 text-xs leading-relaxed ${theme.mutedStrong}`}>
-                {(posSpec.supportingComponents || []).map((c) => (
-                  <li key={c}>— {c}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className={`pt-3 border-t text-xs font-mono tabular-nums space-y-1 ${theme.divider} ${theme.muted}`}>
-              <div>
-                FIFA {primary.position} Match GPS:{' '}
-                <strong className={theme.mutedStrong}>{posSpec.matchGPS.totalDistanceKm.join('–')} km</strong> · HSR{' '}
-                <strong className={theme.goldText}>{posSpec.matchGPS.hsrM.join('–')} m</strong> · Sprint{' '}
-                <strong className={theme.mutedStrong}>{posSpec.matchGPS.sprintM.join('–')} m</strong>
-              </div>
-              <div className="text-[11px] font-sans">Source: {posSpec.matchGPS.source}</div>
-            </div>
-          </div>
+          <button
+            onClick={() => navigateTo('testing')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+          >
+            <span>Import Local Lab CSV/JSON</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </section>
     </div>

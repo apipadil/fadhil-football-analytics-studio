@@ -36,15 +36,15 @@ Football performance analytics and recruitment scouting application built by **F
 
 ---
 
-## Data Transparency & Provenance Boundary
+## Data Transparency & 100% Real-Data Policy
 
-This application enforces an explicit separation between **real public tournament event data** and **illustrative physical benchmark templates** — no fictional medical or testing figures are ever attributed to real players.
+This application enforces a strict **100% Real-Data Policy (Zero Dummy / Zero Simulated / Zero Fallback Benchmark Values)** — every figure rendered in the UI comes strictly from verified public open datasets or local athlete files imported by the user.
 
 | Application Tabs | Data Classification | Source & Scope |
 | :--- | :--- | :--- |
-| **Player Scouting & Screener** (`PlayerScoutingStudio`, `TournamentScreener`, `A4 Scouting Brief`) | **Real Public Match Data** | **Hudl StatsBomb Open Data** — UEFA Euro 2024 (`51 matches`, `187,924 events`, `166 outfield players >= 270 min`), on-demand per-player Event Pitch JSONs (`public/data/events/<id>.json`), reproducible via `npm run etl:statsbomb`. |
-| **Physical & Off-Ball Intelligence** (`SkillCornerLab`) | **Real Public Tracking Data** | **SkillCorner Open Data** — Australia A-League Men 2024/25 (`406 player-role profiles`, `385 with Off-Ball Runs`, `13 clubs`), lazy-loaded from `public/data/skillcorner/aleague_2024_2025.json` (`PSV99`, `HSR`, `Sprint Distance`, `Total Distance`, `Off-Ball Runs/30m TIP`), reproducible via `npm run etl:skillcorner`. |
-| **Squad Overview, Physical Testing & Matchday/NordBord Labs** (`OverviewView`, `TestingLab`, `MatchdayLoadLab`) | **Benchmark / Demo + Local Client Input** | All 166 Euro 2024 players + 6 club templates unlocked with dynamic 5-formation switcher (`4-3-3`, `4-2-3-1`, `3-5-2`, `3-4-3`, `4-4-2`), reusable Search + Filter player picker, explicit `Benchmark / Demo` badges for non-public club lab values, and local client-side test/NordBord/CSV logging. |
+| **Player Scouting, Squad Overview & A4 Brief** (`PlayerScoutingStudio`, `TournamentScreener`, `OverviewView`, `DossierView`) | **Real Public Event Data** | **Hudl StatsBomb Open Data** — UEFA Euro 2024 (`51 matches`, `187,924 events`, `166 qualified outfield players >= 270 min`), on-demand per-player Event Pitch JSONs (`public/data/events/<id>.json`), and dynamic 5-formation switcher (`4-3-3`, `4-2-3-1`, `3-5-2`, `3-4-3`, `4-4-2`), reproducible via `npm run etl:statsbomb`. |
+| **Physical & Off-Ball (SkillCorner) & Matchday Physical** (`SkillCornerLab`, `MatchdayLoadLab`) | **Real Public Tracking Data** | **SkillCorner Open Data** — Australia A-League Men 2024/25 (`406 player-role profiles`, `385 with Off-Ball Runs`, `13 clubs`), lazy-loaded from `public/data/skillcorner/aleague_2024_2025.json` (`PSV99`, `HSR`, `Sprint Distance`, `Total Distance`, `Off-Ball Runs/30m TIP`), reproducible via `npm run etl:skillcorner`. |
+| **Physical Testing Lab & NordBord Screening** (`TestingLab`, `MatchdayLoadLab`) | **100% User-Imported Real Lab Data** | Starts with a clean empty state (*"No recorded lab/NordBord data for this player"*). Supports client-side **CSV & JSON import** (`date,athlete_id,test,value,unit` and `date,athlete_id,left_n,right_n,mass_kg,notes`) plus local manual logging—zero dummy or fallback benchmark numbers. |
 
 ---
 

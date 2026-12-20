@@ -1,31 +1,42 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   ResponsiveContainer,
-  ComposedChart,
+  BarChart,
   Bar,
+  Cell,
+  LineChart,
   Line,
-  AreaChart,
-  Area,
   XAxis,
   YAxis,
   Tooltip,
-  CartesianGrid,
-  ReferenceArea,
-  ReferenceLine
+  CartesianGrid
 } from 'recharts';
-import { HeartPulse, ShieldAlert, ShieldCheck, Save } from 'lucide-react';
+import {
+  Activity,
+  Gauge,
+  ShieldCheck,
+  ShieldAlert,
+  Upload,
+  Download,
+  Plus,
+  Trash2,
+  Loader2,
+  AlertTriangle
+} from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
+import { STOP_REFERRAL_CRITERIA } from '../data/footballData.js';
 import {
-  FOOTBALL_WORKLOAD,
-  POSITION_BENCHMARKS,
-  STOP_REFERRAL_CRITERIA
-} from '../data/footballData.js';
-import {
-  computeWorkloadMetrics,
-  simulateNextMicrocycle,
-  computeBilateralAsymmetry
+  computeBilateralAsymmetry,
+  exportNordbordToCSV
 } from '../services/footballAnalytics.js';
-import { synthesizeBenchmarkWorkloadForPlayer } from '../services/playerLabSynthesis.js';
+import {
+  computeMetricRankInPool,
+  computePositionAveragesFromPool
+} from '../utils/scoutingIntelligence.js';
+import {
+  fetchSkillCornerData,
+  getCachedSkillCornerData
+} from '../services/skillcornerClient.js';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
 
 export function MatchdayLoadLab() {
@@ -34,493 +45,701 @@ export function MatchdayLoadLab() {
     darkMode,
     loadTab,
     setLoadTab,
-    allStudioPlayers,
+    euroPlayers,
+    allRealPlayers,
     selectedAthleteId,
     setSelectedAthleteId,
     activePlayer,
-    mobilityScreen,
-    saveCustomLabProfile,
+    nordbordRecords,
+    nordbordSourceLabel,
+    playerNordbordRecords,
+    importNordbordFile,
+    addNordbordRecord,
+    deleteNordbordRecord,
+    clearNordbordRecords,
     showToast
   } = usePerformance();
 
-  const [simLoads, setSimLoads] = useState([520, 680, 260, 170, 780, 70, 0]);
-  const [leftN, setLeftN] = useState(() => activePlayer.nordbord.leftN);
-  const [rightN, setRightN] = useState(() => activePlayer.nordbord.rightN);
-  const [time505, setTime505] = useState(2.17);
-  const [time10m, setTime10m] = useState(1.68);
+  const fileInputRef = useRef(null);
+
+  // SkillCorner lazy state (ONLY fetched if user opens Matchday Physical sub-tab!)
+  const [scData, setScData] = useState(() => getCachedSkillCornerData());
+  const [scLoading, setScLoading] = useState(false);
+  const [scError, setScError] = useState(null);
+  const [scPlayerId, setScPlayerId] = useState(null);
+
+  // Blank client NordBord entry form (zero prefilled fake numbers!)
+  const [nordForm, setNordForm] = useState({
+    date: new Date().toISOString().slice(0, 10),
+    left_n: '',
+    right_n: '',
+    mass_kg: '',
+    notes: ''
+  });
 
   useEffect(() => {
-    setLeftN(activePlayer.nordbord.leftN);
-    setRightN(activePlayer.nordbord.rightN);
-  }, [activePlayer.id, activePlayer.nordbord.leftN, activePlayer.nordbord.rightN]);
-
-  const rawWorkload = useMemo(
-    () =>
-      FOOTBALL_WORKLOAD[selectedAthleteId] ||
-      synthesizeBenchmarkWorkloadForPlayer(activePlayer),
-    [selectedAthleteId, activePlayer]
-  );
-  const workload = useMemo(() => computeWorkloadMetrics(rawWorkload), [rawWorkload]);
-  const projected = useMemo(() => simulateNextMicrocycle(rawWorkload, simLoads), [rawWorkload, simLoads]);
-
-  const wlPlayer = activePlayer;
-  const wlPosNorm = POSITION_BENCHMARKS[wlPlayer.position] || POSITION_BENCHMARKS.CM;
-
-  const screenPlayer = activePlayer;
-  const screenMobility = mobilityScreen;
-  const playerNordAsym = computeBilateralAsymmetry(screenPlayer.nordbord.leftN, screenPlayer.nordbord.rightN);
-  const playerNordRel = Number(
-    (((screenPlayer.nordbord.leftN + screenPlayer.nordbord.rightN) / 2) / (screenPlayer.massKg || 75)).toFixed(2)
-  );
-
-  const calcAsym = computeBilateralAsymmetry(leftN, rightN);
-  const calcCodDeficit = Number((time505 - time10m).toFixed(2));
-
-  const acwrToneClass = (tone) =>
-    tone === 'risk' ? 'text-[#D46A6A]' : tone === 'caution' ? 'text-[#D49B42]' : theme.goldText;
-
-  const handleLoadPlayerIntoCalc = () => {
-    setLeftN(screenPlayer.nordbord.leftN);
-    setRightN(screenPlayer.nordbord.rightN);
-    showToast(`Loaded ${screenPlayer.name} NordBord values (${screenPlayer.nordbord.leftN} / ${screenPlayer.nordbord.rightN} N) into calculator.`, 'info');
-  };
-
-  const handleSaveNordbordToPlayer = () => {
-    if (!Number.isFinite(leftN) || !Number.isFinite(rightN) || leftN <= 0 || rightN <= 0) {
-      showToast('Enter valid positive Newton values for Left and Right limbs.', 'error');
-      return;
+    if (loadTab !== 'matchday_physical') return undefined;
+    const cached = getCachedSkillCornerData();
+    if (cached) {
+      setScData(cached);
+      setScLoading(false);
+      return undefined;
     }
-    saveCustomLabProfile(screenPlayer.id, {
-      nordbord: {
-        ...screenPlayer.nordbord,
-        leftN: Math.round(leftN),
-        rightN: Math.round(rightN)
-      }
-    });
+    const controller = new AbortController();
+    let cancelled = false;
+    setScLoading(true);
+    setScError(null);
+    fetchSkillCornerData(controller.signal)
+      .then((payload) => {
+        if (cancelled) return;
+        setScData(payload);
+        setScLoading(false);
+      })
+      .catch((err) => {
+        if (cancelled || err?.name === 'AbortError') return;
+        setScError('Unable to load SkillCorner Open Data (A-League 2024/25).');
+        setScLoading(false);
+      });
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [loadTab]);
+
+  const euroRoster = useMemo(
+    () => allRealPlayers.filter((p) => p.sourceType === 'euro2024'),
+    [allRealPlayers]
+  );
+
+  const activeEuroPlayer = useMemo(
+    () => euroRoster.find((p) => p.id === selectedAthleteId) || euroRoster[0] || null,
+    [euroRoster, selectedAthleteId]
+  );
+
+  const euroPosCohort = useMemo(
+    () => (activeEuroPlayer ? euroPlayers.filter((p) => p.position === activeEuroPlayer.position) : []),
+    [euroPlayers, activeEuroPlayer]
+  );
+
+  const euroPosAvg = useMemo(
+    () => (activeEuroPlayer ? computePositionAveragesFromPool(euroPlayers, activeEuroPlayer.position) : null),
+    [euroPlayers, activeEuroPlayer]
+  );
+
+  const euroPressRank = useMemo(
+    () => (activeEuroPlayer ? computeMetricRankInPool(activeEuroPlayer, euroPosCohort, 'pressuresPer90') : null),
+    [activeEuroPlayer, euroPosCohort]
+  );
+
+  const euroPressPeersChart = useMemo(() => {
+    if (!activeEuroPlayer || !euroPosCohort.length) return [];
+    const sorted = [...euroPosCohort].sort((a, b) => b.metrics.pressuresPer90 - a.metrics.pressuresPer90);
+    const top7 = sorted.slice(0, 7);
+    if (!top7.some((p) => p.id === activeEuroPlayer.id)) {
+      top7.push(activeEuroPlayer);
+    }
+    return top7.map((p) => ({
+      id: p.id,
+      name: p.name.split(' ').slice(0, 2).join(' '),
+      pressures: p.metrics.pressuresPer90,
+      counterpress: p.metrics.counterpressPer90
+    }));
+  }, [activeEuroPlayer, euroPosCohort]);
+
+  // SkillCorner Matchday Physical helpers
+  const scPlayers = useMemo(
+    () =>
+      (scData?.players || []).map((p) => ({
+        ...p,
+        metaText: `${p.matches}m · ${Math.round(p.physical.totalDistM)}m/match`
+      })),
+    [scData]
+  );
+
+  const activeScPlayer = useMemo(() => {
+    if (!scPlayers.length) return null;
+    return scPlayers.find((p) => p.id === scPlayerId) || scPlayers[0];
+  }, [scPlayers, scPlayerId]);
+
+  const scPosCohort = useMemo(
+    () => (activeScPlayer ? scPlayers.filter((p) => p.position === activeScPlayer.position) : []),
+    [scPlayers, activeScPlayer]
+  );
+
+  const scHsrPeersChart = useMemo(() => {
+    if (!activeScPlayer || !scPosCohort.length) return [];
+    const sorted = [...scPosCohort]
+      .filter((p) => p.matches >= 5)
+      .sort((a, b) => (b.physical.hsrDistM || 0) - (a.physical.hsrDistM || 0));
+    const top7 = sorted.slice(0, 7);
+    if (!top7.some((p) => p.id === activeScPlayer.id)) {
+      top7.push(activeScPlayer);
+    }
+    return top7.map((p) => ({
+      id: p.id,
+      name: p.shortName,
+      hsr: Math.round(p.physical.hsrDistM || 0),
+      sprint: Math.round(p.physical.sprintDistM || 0)
+    }));
+  }, [activeScPlayer, scPosCohort]);
+
+  // NordBord handlers (100% client-imported or client-logged real data)
+  const latestNord = playerNordbordRecords[playerNordbordRecords.length - 1] || null;
+  const latestNordAsym = latestNord
+    ? computeBilateralAsymmetry(latestNord.left_n, latestNord.right_n)
+    : null;
+  const latestNordRel =
+    latestNord && latestNord.mass_kg
+      ? Number((((latestNord.left_n + latestNord.right_n) / 2) / latestNord.mass_kg).toFixed(2))
+      : null;
+
+  const handleNordFileImport = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => importNordbordFile(String(reader.result || ''), file.name, true);
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
   };
 
-  const applyMicrocyclePreset = (preset) => {
-    if (preset === 'one_match') setSimLoads([520, 680, 260, 170, 780, 70, 0]);
-    if (preset === 'congested') setSimLoads([780, 80, 420, 180, 820, 70, 320]);
-    if (preset === 'taper') setSimLoads([360, 420, 210, 140, 720, 60, 0]);
+  const handleDownloadNordSchema = () => {
+    const schema = 'date,athlete_id,left_n,right_n,mass_kg,notes\n';
+    const blob = new Blob([schema], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nordbord_schema_template.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Downloaded blank NordBord CSV schema (zero dummy rows).', 'info');
+  };
+
+  const handleExportNordCSV = () => {
+    if (!nordbordRecords.length) return;
+    const csv = exportNordbordToCSV(nordbordRecords);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nordbord_real_records.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported local NordBord CSV records.', 'success');
+  };
+
+  const handleNordSubmit = (e) => {
+    e.preventDefault();
+    const ok = addNordbordRecord({
+      ...nordForm,
+      athlete_id: selectedAthleteId
+    });
+    if (ok) {
+      setNordForm((prev) => ({ ...prev, left_n: '', right_n: '', notes: '' }));
+    }
   };
 
   return (
     <div className="space-y-6">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".csv,.json,text/csv,application/json"
+        onChange={handleNordFileImport}
+        className="hidden"
+      />
+
       {/* Header */}
-      <div className={`pb-5 border-b-2 flex flex-col md:flex-row md:items-end justify-between gap-4 ${theme.isDark ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
+      <div className={`pb-5 border-b-2 flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`px-2 py-0.5 rounded border text-[11px] font-mono ${
-                activePlayer.isSimulatedBenchmark
-                  ? darkMode
-                    ? 'bg-[#2C2418] border-[#594420] text-[#E6C07B]'
-                    : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
-                  : theme.tag
-              }`}
-            >
-              {activePlayer.dataOrigin}
-            </span>
-            <span className={`text-xs font-mono ${theme.muted}`}>
-              {allStudioPlayers.length} Players Unlocked · Tactical Periodization &amp; Injury Prevention
+            <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
+              <span className="w-2 h-2 bg-[#E11D48] inline-block" />
+              100% Real Data · StatsBomb + SkillCorner + Client NordBord
             </span>
           </div>
           <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">
-            {loadTab === 'workload' ? 'Matchday Microcycle & GPS Load' : 'NordBord Hamstring & ROM Screening'}
+            {loadTab === 'matchday_events'
+              ? 'Matchday Event Demand (UEFA Euro 2024)'
+              : loadTab === 'matchday_physical'
+                ? 'Matchday Physical Output (SkillCorner A-League)'
+                : 'NordBord Eccentric Hamstring Lab'}
           </h2>
           <p className={`text-sm mt-1 max-w-2xl ${theme.muted}`}>
-            {loadTab === 'workload'
-              ? 'MD-4 to MD+2 workload periodization, EWMA ACWR (7d vs 28d), Monotony, Strain, and FIFA positional GPS context.'
-              : 'Opar & Timmins eccentric hamstring peak force monitoring, bilateral asymmetry tracking, and non-diagnostic stop/referral guardrails.'}
+            {loadTab === 'matchday_events'
+              ? 'Real matchday pressing, counter-pressing, carrying, and defensive volume from Hudl StatsBomb Open Data (166 Euro 2024 players).'
+              : loadTab === 'matchday_physical'
+                ? 'Real optical tracking matchday distances (Total, HSR >20 km/h, Sprint >25 km/h, TIP vs OTIP) from SkillCorner Open Data.'
+                : 'Client-side NordBord screening log (import CSV/JSON or log your own real athlete Newton readings — zero fabricated data).'}
           </p>
         </div>
 
-        <div className={`inline-flex p-0.5 rounded-lg border ${theme.surfaceSubtle}`}>
+        <div className={`inline-flex flex-wrap p-0.5 rounded-lg border ${theme.surfaceSubtle}`}>
           <button
-            onClick={() => setLoadTab('workload')}
+            type="button"
+            onClick={() => setLoadTab('matchday_events')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              loadTab === 'workload' ? theme.goldButton : `${theme.muted} ${theme.hover}`
+              loadTab === 'matchday_events' ? theme.goldButton : `${theme.muted} ${theme.hover}`
             }`}
           >
-            <HeartPulse className="w-3.5 h-3.5" />
-            <span>Matchday Load</span>
+            <Activity className="w-3.5 h-3.5" />
+            <span>Matchday Events</span>
           </button>
           <button
+            type="button"
+            onClick={() => setLoadTab('matchday_physical')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              loadTab === 'matchday_physical' ? theme.goldButton : `${theme.muted} ${theme.hover}`
+            }`}
+          >
+            <Gauge className="w-3.5 h-3.5" />
+            <span>Matchday Physical</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setLoadTab('nordbord')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
               loadTab === 'nordbord' ? theme.goldButton : `${theme.muted} ${theme.hover}`
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>NordBord &amp; Screen</span>
+            <span>NordBord Lab</span>
           </button>
         </div>
       </div>
 
-      {/* Unified Search + Filter Player Selector for Matchday & NordBord */}
-      <div className={`p-4 rounded-xl border grid grid-cols-1 lg:grid-cols-12 gap-4 items-end ${theme.surface}`}>
-        <div className="lg:col-span-6">
-          <PlayerSearchPicker
-            players={allStudioPlayers}
-            value={selectedAthleteId}
-            onChange={setSelectedAthleteId}
-            label={`Active Player (${allStudioPlayers.length} Euro 2024 + S&C Pool)`}
-            accentHex={theme.accentHex}
-            placeholder="Search any Euro 2024 or club athlete..."
-            ariaLabel="Select player for Matchday Load and NordBord"
-          />
-        </div>
-        <div className="lg:col-span-6 flex flex-wrap items-center lg:justify-end gap-2 text-xs">
-          <span className={`font-mono tabular-nums ${theme.muted}`}>
-            FIFA {wlPlayer.position} Match HSR Norm: <strong className={theme.mutedStrong}>{wlPosNorm.matchGPS.hsrM[0]}–{wlPosNorm.matchGPS.hsrM[1]} m</strong>
-          </span>
-          {activePlayer.isSimulatedBenchmark && (
-            <span
-              className={`px-2 py-0.5 rounded border text-[10px] font-mono ${
-                darkMode
-                  ? 'bg-[#2C2418] border-[#594420] text-[#E6C07B]'
-                  : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
-              }`}
-            >
-              Benchmark / Demo
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* TAB 1: MATCHDAY LOAD */}
-      {loadTab === 'workload' && (
+      {/* SUB-TAB 1: REAL STATSBOMB MATCHDAY EVENT DEMAND */}
+      {loadTab === 'matchday_events' && activeEuroPlayer && (
         <div className="space-y-6">
+          <div className={`p-4 rounded-xl border grid grid-cols-1 lg:grid-cols-12 gap-4 items-end ${theme.surface}`}>
+            <div className="lg:col-span-6">
+              <PlayerSearchPicker
+                players={euroRoster}
+                value={activeEuroPlayer.id}
+                onChange={setSelectedAthleteId}
+                label={`UEFA Euro 2024 Player (${euroRoster.length} Real Outfield Pool)`}
+                accentHex={theme.accentHex}
+                placeholder="Search Euro 2024 player, nation, or position..."
+                ariaLabel="Select Euro 2024 player for Matchday Event Demand"
+              />
+            </div>
+            <div className={`lg:col-span-6 text-xs font-mono lg:text-right ${theme.muted}`}>
+              Source: Hudl StatsBomb Open Data · {activeEuroPlayer.position} Cohort (n = {euroPosCohort.length})
+            </div>
+          </div>
 
-          {/* Flat 4-Column Divided KPI Strip */}
           <div className={`rounded-xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
             <div className="p-4">
-              <div className={`text-xs ${theme.muted}`}>Peak 7d EWMA ACWR</div>
-              <div className={`font-mono text-2xl font-semibold mt-1 ${acwrToneClass(workload.last7Peak?.status?.tone)}`}>
-                {workload.last7Peak?.acwr.toFixed(2)}
-              </div>
+              <div className={`text-xs ${theme.muted}`}>Tournament Exposure</div>
+              <div className="font-mono text-2xl font-semibold mt-1">{activeEuroPlayer.minutes} min</div>
               <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>
-                {workload.last7Peak?.mdTag} ({workload.last7Peak?.status?.shortLabel}) · End {workload.latest?.mdTag}: {workload.latest?.acwr.toFixed(2)}
+                {activeEuroPlayer.matches} matches · {(activeEuroPlayer.minutes / 90).toFixed(1)}×90
               </div>
             </div>
             <div className="p-4">
-              <div className={`text-xs ${theme.muted}`}>7-Day Total Load</div>
-              <div className="font-mono text-2xl font-semibold mt-1">{workload.latest?.weeklyTotal} AU</div>
+              <div className={`text-xs ${theme.muted}`}>Pressures / 90</div>
+              <div className={`font-mono text-2xl font-semibold mt-1 ${theme.goldText}`}>
+                {activeEuroPlayer.metrics.pressuresPer90.toFixed(2)}
+              </div>
               <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>
-                Acute {workload.latest?.acute} · Chronic {workload.latest?.chronic}
+                {euroPressRank ? `Rank #${euroPressRank.rank} of ${euroPressRank.total} ${activeEuroPlayer.position}` : '—'} · Total {activeEuroPlayer.totals.pressures}
               </div>
             </div>
             <div className="p-4">
-              <div className={`text-xs ${theme.muted}`}>Match GPS HSR</div>
-              <div className="font-mono text-2xl font-semibold mt-1">{wlPlayer.matchGPS.hsrM} m</div>
-              <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>Sprint &gt;25: {wlPlayer.matchGPS.sprintM} m</div>
+              <div className={`text-xs ${theme.muted}`}>Counter-Pressures / 90</div>
+              <div className="font-mono text-2xl font-semibold mt-1">
+                {activeEuroPlayer.metrics.counterpressPer90.toFixed(2)}
+              </div>
+              <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>
+                {activeEuroPlayer.position} Avg: {euroPosAvg?.counterpressPer90?.toFixed(2) ?? '—'}
+              </div>
             </div>
             <div className="p-4">
-              <div className={`text-xs ${theme.muted}`}>Monotony · Wellness Z</div>
-              <div className="font-mono text-2xl font-semibold mt-1">{workload.latest?.monotony.toFixed(2)}</div>
+              <div className={`text-xs ${theme.muted}`}>Def. Actions · Prog. Carries / 90</div>
+              <div className="font-mono text-2xl font-semibold mt-1">
+                {activeEuroPlayer.metrics.defActionsPer90.toFixed(2)}
+              </div>
               <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>
-                Wellness Z: {workload.latest?.wellnessZ >= 0 ? '+' : ''}{workload.latest?.wellnessZ}
+                Prog Carries: {activeEuroPlayer.metrics.progCarriesPer90.toFixed(2)}/90
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <div className="xl:col-span-8 space-y-6">
-              <div className={`p-5 rounded-xl border space-y-3 ${theme.surface}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="font-serif text-base">21-Day Session-RPE Load &amp; EWMA Curves</h3>
-                    <p className={`text-xs ${theme.muted}`}>Daily AU bars with 7-day Acute and 28-day Chronic EWMA</p>
-                  </div>
-                </div>
-                <div className="h-[235px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={workload.series} margin={{ top: 8, right: 12, left: -14, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={theme.gridStroke} />
-                      <XAxis dataKey="day" tick={{ fontSize: 9.5, fill: theme.tickColor }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fontSize: 10, fill: theme.tickColor }} axisLine={false} tickLine={false} />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: theme.tooltipBg,
-                          borderColor: theme.tooltipBorder,
-                          borderRadius: '8px',
-                          fontSize: '12px'
-                        }}
-                      />
-                      <Bar dataKey="load" name="Session Load (AU)" fill={theme.tickColor} fillOpacity={0.35} radius={[3, 3, 0, 0]} />
-                      <Line type="monotone" dataKey="acute" name="Acute EWMA (7d)" stroke={theme.accentHex} strokeWidth={2.2} dot={false} />
-                      <Line type="monotone" dataKey="chronic" name="Chronic EWMA (28d)" stroke={theme.compareHex} strokeWidth={1.8} dot={false} />
-                    </ComposedChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              <div className={`p-5 rounded-xl border space-y-3 ${theme.surface}`}>
-                <div>
-                  <h3 className="font-serif text-base">EWMA ACWR Progression Corridor (0.80 – 1.30)</h3>
-                  <p className={`text-xs ${theme.muted}`}>Dashed line marks 1.50 spike review threshold</p>
-                </div>
-                <div className="h-[185px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={workload.series} margin={{ top: 8, right: 12, left: -14, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={theme.gridStroke} />
-                      <XAxis dataKey="day" tick={{ fontSize: 9.5, fill: theme.tickColor }} axisLine={false} tickLine={false} />
-                      <YAxis domain={[0.4, 1.8]} tick={{ fontSize: 10, fill: theme.tickColor }} axisLine={false} tickLine={false} />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: theme.tooltipBg,
-                          borderColor: theme.tooltipBorder,
-                          borderRadius: '8px',
-                          fontSize: '12px'
-                        }}
-                      />
-                      <ReferenceArea y1={0.8} y2={1.3} fill={theme.accentHex} fillOpacity={0.1} />
-                      <ReferenceLine y={1.5} stroke="#D46A6A" strokeDasharray="4 4" />
-                      <Area type="monotone" dataKey="acwr" name="EWMA ACWR" stroke={theme.accentHex} strokeWidth={2.2} fill={theme.accentHex} fillOpacity={0.12} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
-
-            {/* Simulator */}
-            <div className={`xl:col-span-4 p-5 rounded-xl border flex flex-col justify-between space-y-5 ${theme.surface}`}>
-              <div className="space-y-4">
-                <div>
-                  <h3 className="font-serif text-base">MD-4 → MD+2 Load Simulator</h3>
-                  <p className={`text-xs ${theme.muted}`}>Project next microcycle EWMA ACWR</p>
-                </div>
-
-                <div className={`py-4 border-y space-y-2 tabular-nums ${theme.divider}`}>
-                  <div className="grid grid-cols-2 divide-x text-center">
-                    <div className="pr-2">
-                      <div className={`text-[11px] ${theme.muted}`}>Peak Microcycle ACWR</div>
-                      <div className={`font-mono text-2xl font-semibold mt-0.5 ${acwrToneClass(projected?.peakStatus?.tone)}`}>
-                        {projected?.peakAcwr?.toFixed(2)}
-                      </div>
-                      <div className={`text-[10px] font-mono ${theme.muted}`}>
-                        Peak on {projected?.peakMdTag} ({projected?.peakLoad} AU)
-                      </div>
-                    </div>
-                    <div className="pl-2">
-                      <div className={`text-[11px] ${theme.muted}`}>End-of-Week (MD+2)</div>
-                      <div className={`font-mono text-2xl font-semibold mt-0.5 ${acwrToneClass(projected?.endStatus?.tone)}`}>
-                        {projected?.acwr?.toFixed(2)}
-                      </div>
-                      <div className={`text-[10px] font-mono ${theme.muted}`}>
-                        {projected?.endStatus?.shortLabel}
-                      </div>
-                    </div>
-                  </div>
-                  <div className={`text-xs text-center font-medium ${acwrToneClass(projected?.peakStatus?.tone)}`}>
-                    Peak Risk: {projected?.peakStatus?.label}
-                  </div>
-                  <div className={`text-[11px] text-center font-mono ${theme.muted}`}>
-                    7d Planned: {projected?.weeklyTotal} AU · Monotony {projected?.monotony.toFixed(2)}
-                  </div>
-                  {/* Live 7-Day Projected ACWR Micro-Bar Strip */}
-                  {Array.isArray(projected?.simSeries) && projected.simSeries.length > 0 && (
-                    <div className="pt-2">
-                      <div className="grid grid-cols-7 gap-1 items-end h-14 px-1">
-                        {projected.simSeries.map((pt) => {
-                          const hPct = Math.max(12, Math.min(100, Math.round((pt.acwr / 1.7) * 100)));
-                          const barColor =
-                            pt.acwr > 1.5
-                              ? '#E11D48'
-                              : pt.acwr > 1.3 || pt.acwr < 0.8
-                                ? '#D97706'
-                                : theme.positiveHex || '#059669';
-                          return (
-                            <div key={pt.mdTag} className="flex flex-col items-center gap-0.5 h-full justify-end" title={`${pt.mdTag}: ACWR ${pt.acwr.toFixed(2)} (${pt.load} AU)`}>
-                              <span className="text-[9px] font-mono tabular-nums opacity-80">{pt.acwr.toFixed(2)}</span>
-                              <div className="w-full rounded-xs transition-all" style={{ height: `${hPct}%`, backgroundColor: barColor }} />
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <div className={`grid grid-cols-7 gap-1 text-center text-[9px] font-mono mt-1 ${theme.muted}`}>
-                        {projected.simSeries.map((pt) => (
-                          <span key={`lbl-${pt.mdTag}`}>{pt.mdTag}</span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-3 gap-1.5">
-                  <button onClick={() => applyMicrocyclePreset('taper')} className={`py-1.5 rounded-md border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}>
-                    Taper
-                  </button>
-                  <button onClick={() => applyMicrocyclePreset('one_match')} className={`py-1.5 rounded-md border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}>
-                    1-Match
-                  </button>
-                  <button onClick={() => applyMicrocyclePreset('congested')} className={`py-1.5 rounded-md border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}>
-                    2-Match
-                  </button>
-                </div>
-
-                <div className="space-y-2.5">
-                  {['MD-4 (Strength/SSG)', 'MD-3 (Extensive HSR)', 'MD-2 (Speed Primer)', 'MD-1 (Activation)', 'MD (Match 90m)', 'MD+1 (Recovery)', 'MD+2 (Off/Flush)'].map((label, idx) => (
-                    <div key={label} className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className={theme.mutedStrong}>{label}</span>
-                        <span className="font-mono tabular-nums font-medium">{simLoads[idx]} AU</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max="950"
-                        step="20"
-                        value={simLoads[idx]}
-                        onChange={(e) => {
-                          const next = [...simLoads];
-                          next[idx] = Number(e.target.value);
-                          setSimLoads(next);
-                        }}
-                        className="w-full"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <p className={`pt-3 border-t text-xs leading-relaxed ${theme.divider} ${theme.muted}`}>
-                <strong className={theme.mutedStrong}>Methodological limit:</strong> ACWR is a workload-progression flag, not a causal injury predictor. Cross-check with MD+2 CMJ and MD-4 NordBord.
+          <div className={`p-5 rounded-xl border space-y-3 ${theme.surface}`}>
+            <div>
+              <h3 className="font-serif text-lg">
+                Euro 2024 {activeEuroPlayer.position} Pressing Spectrum (Real Matchday Output)
+              </h3>
+              <p className={`text-xs ${theme.muted}`}>
+                Top {activeEuroPlayer.position} pressers vs {activeEuroPlayer.name} (Pressures per 90 · Hudl StatsBomb Open Data)
               </p>
+            </div>
+            <div className="h-[260px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={euroPressPeersChart} layout="vertical" margin={{ top: 4, right: 20, left: 16, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={theme.gridStroke} />
+                  <XAxis type="number" tick={{ fontSize: 10.5, fill: theme.tickColor }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 11, fill: theme.tickColor }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: theme.tooltipBg,
+                      borderColor: theme.tooltipBorder,
+                      borderRadius: '8px',
+                      fontSize: '12px'
+                    }}
+                  />
+                  <Bar dataKey="pressures" name="Pressures / 90" radius={[0, 4, 4, 0]}>
+                    {euroPressPeersChart.map((entry) => (
+                      <Cell key={entry.id} fill={entry.id === activeEuroPlayer.id ? theme.accentHex : darkMode ? '#2B313E' : '#C8C4BA'} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 2: NORDBORD & ROM SCREEN */}
+      {/* SUB-TAB 2: REAL SKILLCORNER MATCHDAY PHYSICAL OUTPUT */}
+      {loadTab === 'matchday_physical' && (
+        <div className="space-y-6">
+          {scLoading ? (
+            <div className={`p-10 rounded-xl border flex flex-col items-center justify-center gap-3 ${theme.surface}`}>
+              <Loader2 className="w-5 h-5 animate-spin text-[#E11D48]" />
+              <span className={`text-xs font-mono ${theme.muted}`}>Loading SkillCorner A-League 2024/25 matchday tracking…</span>
+            </div>
+          ) : scError || !activeScPlayer ? (
+            <div className={`p-8 rounded-xl border text-center space-y-2 ${theme.surface}`}>
+              <AlertTriangle className="w-5 h-5 mx-auto text-[#E11D48]" />
+              <p className={`text-xs ${theme.muted}`}>{scError || 'SkillCorner data unavailable.'}</p>
+            </div>
+          ) : (
+            <>
+              <div className={`p-4 rounded-xl border grid grid-cols-1 lg:grid-cols-12 gap-4 items-end ${theme.surface}`}>
+                <div className="lg:col-span-6">
+                  <PlayerSearchPicker
+                    players={scPlayers}
+                    value={activeScPlayer.id}
+                    onChange={setScPlayerId}
+                    label={`SkillCorner A-League 2024/25 Player (${scPlayers.length} Real Profiles)`}
+                    accentHex={theme.accentHex}
+                    placeholder="Search A-League player, club, or position..."
+                    ariaLabel="Select SkillCorner player for Matchday Physical Output"
+                  />
+                </div>
+                <div className={`lg:col-span-6 text-xs font-mono lg:text-right ${theme.muted}`}>
+                  Source: SkillCorner Open Data · {activeScPlayer.matches} full matches ({activeScPlayer.avgMinutes}m avg)
+                </div>
+              </div>
+
+              <div className={`rounded-xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
+                <div className="p-4">
+                  <div className={`text-xs ${theme.muted}`}>Total Distance / Match</div>
+                  <div className="font-mono text-2xl font-semibold mt-1">
+                    {(activeScPlayer.physical.totalDistM / 1000).toFixed(2)} km
+                  </div>
+                  <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>
+                    {activeScPlayer.physical.metersPerMin} m/min
+                  </div>
+                </div>
+                <div className="p-4">
+                  <div className={`text-xs ${theme.muted}`}>HSR (&gt;20 km/h) / Match</div>
+                  <div className={`font-mono text-2xl font-semibold mt-1 ${theme.goldText}`}>
+                    {Math.round(activeScPlayer.physical.hsrDistM)} m
+                  </div>
+                  <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>
+                    TIP {Math.round(activeScPlayer.physical.hsrTipM ?? 0)}m · OTIP {Math.round(activeScPlayer.physical.hsrOtipM ?? 0)}m
+                  </div>
+                </div>
+                <div className="p-4">
+                  <div className={`text-xs ${theme.muted}`}>Sprint (&gt;25 km/h) / Match</div>
+                  <div className="font-mono text-2xl font-semibold mt-1">
+                    {Math.round(activeScPlayer.physical.sprintDistM)} m
+                  </div>
+                  <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>
+                    TIP {Math.round(activeScPlayer.physical.sprintTipM ?? 0)}m · OTIP {Math.round(activeScPlayer.physical.sprintOtipM ?? 0)}m
+                  </div>
+                </div>
+                <div className="p-4">
+                  <div className={`text-xs ${theme.muted}`}>PSV99 · High Accel / Decel</div>
+                  <div className="font-mono text-2xl font-semibold mt-1">
+                    {activeScPlayer.physical.psv99.toFixed(2)} km/h
+                  </div>
+                  <div className={`text-[11px] font-mono mt-0.5 ${theme.muted}`}>
+                    Accel {activeScPlayer.physical.highAccel} · Decel {activeScPlayer.physical.highDecel}
+                  </div>
+                </div>
+              </div>
+
+              <div className={`p-5 rounded-xl border space-y-3 ${theme.surface}`}>
+                <div>
+                  <h3 className="font-serif text-lg">
+                    A-League 2024/25 {activeScPlayer.position} Matchday HSR Leaders (Real Tracking)
+                  </h3>
+                  <p className={`text-xs ${theme.muted}`}>
+                    Per-full-match High-Speed Running (&gt;20 km/h, meters) · SkillCorner Open Data (≥5 matches)
+                  </p>
+                </div>
+                <div className="h-[260px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={scHsrPeersChart} layout="vertical" margin={{ top: 4, right: 20, left: 16, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={theme.gridStroke} />
+                      <XAxis type="number" tick={{ fontSize: 10.5, fill: theme.tickColor }} axisLine={false} tickLine={false} />
+                      <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11, fill: theme.tickColor }} axisLine={false} tickLine={false} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: theme.tooltipBg,
+                          borderColor: theme.tooltipBorder,
+                          borderRadius: '8px',
+                          fontSize: '12px'
+                        }}
+                      />
+                      <Bar dataKey="hsr" name="HSR Distance (m/match)" radius={[0, 4, 4, 0]}>
+                        {scHsrPeersChart.map((entry) => (
+                          <Cell key={entry.id} fill={entry.id === activeScPlayer.id ? theme.accentHex : darkMode ? '#2B313E' : '#C8C4BA'} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* SUB-TAB 3: NORDBORD LAB (100% REAL CLIENT IMPORT — CLEAN EMPTY STATE) */}
       {loadTab === 'nordbord' && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className={`p-4 rounded-xl border flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${theme.surface}`}>
+            <div className="flex-1 max-w-lg">
+              <PlayerSearchPicker
+                players={allRealPlayers}
+                value={selectedAthleteId}
+                onChange={setSelectedAthleteId}
+                label={`Select Player for NordBord Lab (${allRealPlayers.length} Real Pool)`}
+                accentHex={theme.accentHex}
+                placeholder="Search any player or imported athlete..."
+                ariaLabel="Select player for NordBord Lab"
+              />
+            </div>
+
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={handleLoadPlayerIntoCalc}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+                onClick={() => fileInputRef.current?.click()}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold ${theme.goldButton}`}
               >
-                Load {screenPlayer.shortLabel || screenPlayer.name} to Calculator
+                <Upload className="w-3.5 h-3.5" />
+                <span>Import NordBord CSV / JSON</span>
               </button>
               <button
                 type="button"
-                onClick={handleSaveNordbordToPlayer}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${theme.goldButton}`}
+                onClick={handleDownloadNordSchema}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
               >
-                <Save className="w-3.5 h-3.5" />
-                <span>Save Calculator L/R to {screenPlayer.shortLabel || screenPlayer.id}</span>
+                <Download className="w-3.5 h-3.5" />
+                <span>Blank Schema</span>
               </button>
+              {nordbordRecords.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleExportNordCSV}
+                    className={`px-3 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+                  >
+                    Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearNordbordRecords}
+                    className={`px-3 py-2 rounded-lg border text-xs font-medium text-[#D46A6A] ${theme.surfaceSubtle} ${theme.hover}`}
+                  >
+                    Clear All
+                  </button>
+                </>
+              )}
             </div>
-            <span className={`text-xs font-mono ${theme.muted}`}>
-              Opar &amp; Timmins: 350–450+ N bilateral · MD-4
-            </span>
           </div>
 
-          <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
-            <div className={`p-5 border-b grid grid-cols-1 lg:grid-cols-12 gap-5 items-center ${theme.divider}`}>
-              <div className="lg:col-span-6 space-y-1.5">
-                <h3 className="font-serif text-lg">NordBord Eccentric Hamstring ({screenPlayer.name})</h3>
-                <p className={`text-xs leading-relaxed ${theme.mutedStrong}`}>
-                  Relative bilateral force: <strong className={`font-mono tabular-nums ${theme.goldText}`}>{playerNordRel} N/kg</strong>. Per Opar &amp; Timmins, bilateral eccentric peak force is primary; single-day asymmetry fluctuates and should be judged longitudinally.
-                </p>
+          {/* Clean Empty State vs Real Imported NordBord Data */}
+          {playerNordbordRecords.length === 0 ? (
+            <section className={`p-9 rounded-xs border text-center space-y-3 ${theme.surface}`}>
+              <div className={`w-11 h-11 mx-auto rounded-full border flex items-center justify-center ${theme.surfaceSubtle}`}>
+                <ShieldCheck className={`w-5 h-5 ${theme.muted}`} />
               </div>
-              <div className={`lg:col-span-6 grid grid-cols-3 divide-x text-center tabular-nums ${theme.divider}`}>
-                <div className="px-3">
-                  <div className={`text-[11px] ${theme.muted}`}>Left Limb</div>
-                  <div className="font-mono text-xl font-semibold mt-0.5">{screenPlayer.nordbord.leftN} N</div>
-                  <div className={`text-[11px] font-mono ${theme.goldText}`}>
-                    +{screenPlayer.nordbord.leftN - screenPlayer.nordbord.baselineLeftN} N
-                  </div>
-                </div>
-                <div className="px-3">
-                  <div className={`text-[11px] ${theme.muted}`}>Right Limb</div>
-                  <div className="font-mono text-xl font-semibold mt-0.5">{screenPlayer.nordbord.rightN} N</div>
-                  <div className={`text-[11px] font-mono ${screenPlayer.nordbord.rightN >= screenPlayer.nordbord.baselineRightN ? theme.goldText : 'text-[#D49B42]'}`}>
-                    {screenPlayer.nordbord.rightN - screenPlayer.nordbord.baselineRightN >= 0 ? '+' : ''}
-                    {screenPlayer.nordbord.rightN - screenPlayer.nordbord.baselineRightN} N
-                  </div>
-                </div>
-                <div className="px-3">
-                  <div className={`text-[11px] ${theme.muted}`}>Asymmetry</div>
-                  <div className={`font-mono text-xl font-semibold mt-0.5 ${playerNordAsym.pct >= 15 ? 'text-[#D46A6A]' : playerNordAsym.pct >= 10 ? 'text-[#D49B42]' : theme.goldText}`}>
-                    {playerNordAsym.pct}%
-                  </div>
-                  <div className={`text-[11px] ${theme.muted}`}>{playerNordAsym.dominant}</div>
-                </div>
+              <h3 className="font-serif text-xl">
+                No recorded lab/NordBord data for {activePlayer?.name || selectedAthleteId}
+              </h3>
+              <p className={`text-xs leading-relaxed max-w-xl mx-auto ${theme.muted}`}>
+                NordBord eccentric hamstring peak-force records are private club medical/S&amp;C measurements and are not published in Euro 2024 or SkillCorner open datasets. Zero simulated numbers are displayed here—import your real athlete NordBord CSV/JSON file or log a verified test below.
+              </p>
+              <div className={`text-[11px] font-mono ${theme.muted}`}>
+                {nordbordSourceLabel} · Schema: <code>date,athlete_id,left_n,right_n,mass_kg,notes</code>
               </div>
-            </div>
-
-            <div className={`grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>
-              {screenMobility.map((m) => {
-                const asym = m.bilateral ? computeBilateralAsymmetry(m.curL, m.curR) : null;
-                return (
-                  <div key={m.id} className={`p-5 border-b last:border-b-0 space-y-2 ${theme.divider}`}>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h4 className="font-medium text-sm">{m.name}</h4>
-                      {asym ? (
-                        <span className={`font-mono text-xs tabular-nums font-medium ${asym.pct < 10 ? theme.goldText : 'text-[#D49B42]'}`}>
-                          Asym {asym.pct}%
-                        </span>
-                      ) : (
-                        <span className={`font-mono text-xs tabular-nums font-semibold ${theme.goldText}`}>
-                          {m.cur} {m.unit}
-                        </span>
-                      )}
+            </section>
+          ) : (
+            <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
+              <div className={`p-5 border-b grid grid-cols-1 lg:grid-cols-12 gap-5 items-center ${theme.divider}`}>
+                <div className="lg:col-span-5 space-y-1">
+                  <div className="opta-kicker text-[#E11D48]">Client Real NordBord Record · {latestNord.date}</div>
+                  <h3 className="font-serif text-lg">{activePlayer?.name || selectedAthleteId}</h3>
+                  <p className={`text-xs ${theme.muted}`}>
+                    {latestNordRel !== null
+                      ? `Relative bilateral force: ${latestNordRel} N/kg (${latestNord.mass_kg} kg)`
+                      : 'Add optional body mass (kg) to compute relative N/kg.'}
+                  </p>
+                </div>
+                <div className={`lg:col-span-7 grid grid-cols-3 divide-x text-center tabular-nums ${theme.divider}`}>
+                  <div className="px-3">
+                    <div className={`text-[11px] ${theme.muted}`}>Left Limb</div>
+                    <div className="font-mono text-xl font-semibold mt-0.5">{latestNord.left_n} N</div>
+                  </div>
+                  <div className="px-3">
+                    <div className={`text-[11px] ${theme.muted}`}>Right Limb</div>
+                    <div className="font-mono text-xl font-semibold mt-0.5">{latestNord.right_n} N</div>
+                  </div>
+                  <div className="px-3">
+                    <div className={`text-[11px] ${theme.muted}`}>Asymmetry</div>
+                    <div className={`font-mono text-xl font-semibold mt-0.5 ${latestNordAsym.pct >= 15 ? 'text-[#D46A6A]' : latestNordAsym.pct >= 10 ? 'text-[#D49B42]' : theme.goldText}`}>
+                      {latestNordAsym.pct}%
                     </div>
-                    {m.bilateral && (
-                      <div className={`flex gap-4 text-xs font-mono tabular-nums ${theme.mutedStrong}`}>
-                        <span>L: <strong>{m.curL} {m.unit}</strong> <span className={theme.muted}>(base {m.baseL})</span></span>
-                        <span>R: <strong>{m.curR} {m.unit}</strong> <span className={theme.muted}>(base {m.baseR})</span></span>
-                      </div>
-                    )}
-                    <p className={`text-xs ${theme.muted}`}>{m.protocol}</p>
+                    <div className={`text-[11px] ${theme.muted}`}>{latestNordAsym.dominant}</div>
                   </div>
-                );
-              })}
-            </div>
-          </section>
+                </div>
+              </div>
 
+              {playerNordbordRecords.length > 1 && (
+                <div className={`p-5 border-b ${theme.divider}`}>
+                  <div className="h-[200px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={playerNordbordRecords} margin={{ top: 8, right: 16, left: -10, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={theme.gridStroke} />
+                        <XAxis dataKey="date" tick={{ fontSize: 10.5, fill: theme.tickColor }} />
+                        <YAxis domain={['auto', 'auto']} tick={{ fontSize: 10.5, fill: theme.tickColor }} />
+                        <Tooltip contentStyle={{ backgroundColor: theme.tooltipBg, borderColor: theme.tooltipBorder, borderRadius: '8px', fontSize: '12px' }} />
+                        <Line type="monotone" dataKey="left_n" name="Left (N)" stroke={theme.accentHex} strokeWidth={2.2} />
+                        <Line type="monotone" dataKey="right_n" name="Right (N)" stroke={theme.compareHex} strokeWidth={2.2} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              )}
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs tabular-nums">
+                  <thead>
+                    <tr className={`border-b text-[11px] ${theme.divider} ${theme.muted}`}>
+                      <th className="py-2 pl-5 pr-3">Date</th>
+                      <th className="py-2 px-3 text-right">Left (N)</th>
+                      <th className="py-2 px-3 text-right">Right (N)</th>
+                      <th className="py-2 px-3 text-right">Asymmetry</th>
+                      <th className="py-2 px-3">Notes</th>
+                      <th className="py-2 pl-3 pr-5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className={`divide-y ${theme.divider}`}>
+                    {playerNordbordRecords.map((rec) => {
+                      const a = computeBilateralAsymmetry(rec.left_n, rec.right_n);
+                      return (
+                        <tr key={`${rec.athlete_id}-${rec.date}`}>
+                          <td className="py-2 pl-5 pr-3 font-mono">{rec.date}</td>
+                          <td className="py-2 px-3 text-right font-mono font-semibold">{rec.left_n}</td>
+                          <td className="py-2 px-3 text-right font-mono font-semibold">{rec.right_n}</td>
+                          <td className="py-2 px-3 text-right font-mono">{a.pct}% ({a.dominant})</td>
+                          <td className={`py-2 px-3 ${theme.muted}`}>{rec.notes || '—'}</td>
+                          <td className="py-2 pl-3 pr-5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => deleteNordbordRecord(rec)}
+                              className="text-[#D46A6A] hover:opacity-80"
+                              title="Delete entry"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* Client Real NordBord Entry Form + Stop/Referral Guardrails */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <div className={`xl:col-span-6 p-5 rounded-xl border space-y-4 ${theme.surface}`}>
+            <form onSubmit={handleNordSubmit} className={`xl:col-span-6 p-5 rounded-xl border space-y-4 ${theme.surface}`}>
               <div>
-                <h3 className="font-serif text-base">Asymmetry &amp; COD Deficit Calculator</h3>
-                <p className={`text-xs ${theme.muted}`}>Live formula check for bilateral screening and Nimphius COD Deficit</p>
+                <h3 className="font-serif text-base">Log Real NordBord Observation</h3>
+                <p className={`text-xs ${theme.muted}`}>
+                  Saved strictly in your browser for <strong>{activePlayer?.name || selectedAthleteId}</strong>.
+                </p>
               </div>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className={`block text-[11px] mb-1 ${theme.muted}`}>NordBord Left (N)</label>
-                  <input type="number" value={leftN} onChange={(e) => setLeftN(Number(e.target.value))} className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums outline-none ${theme.input}`} />
+                  <label className={`block text-[11px] mb-1 ${theme.muted}`}>Date (YYYY-MM-DD)</label>
+                  <input
+                    type="date"
+                    required
+                    value={nordForm.date}
+                    onChange={(e) => setNordForm((prev) => ({ ...prev, date: e.target.value }))}
+                    className={`w-full px-3 py-2 rounded-lg border font-mono outline-none ${theme.input}`}
+                  />
                 </div>
                 <div>
-                  <label className={`block text-[11px] mb-1 ${theme.muted}`}>NordBord Right (N)</label>
-                  <input type="number" value={rightN} onChange={(e) => setRightN(Number(e.target.value))} className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums outline-none ${theme.input}`} />
+                  <label className={`block text-[11px] mb-1 ${theme.muted}`}>Body Mass (kg, optional)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="e.g. 74.5"
+                    value={nordForm.mass_kg}
+                    onChange={(e) => setNordForm((prev) => ({ ...prev, mass_kg: e.target.value }))}
+                    className={`w-full px-3 py-2 rounded-lg border font-mono outline-none ${theme.input}`}
+                  />
                 </div>
                 <div>
-                  <label className={`block text-[11px] mb-1 ${theme.muted}`}>505 COD Time (s)</label>
-                  <input type="number" step="0.01" value={time505} onChange={(e) => setTime505(Number(e.target.value))} className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums outline-none ${theme.input}`} />
+                  <label className={`block text-[11px] mb-1 ${theme.muted}`}>Left Limb Peak Force (N)</label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    placeholder="Enter real Newtons"
+                    value={nordForm.left_n}
+                    onChange={(e) => setNordForm((prev) => ({ ...prev, left_n: e.target.value }))}
+                    className={`w-full px-3 py-2 rounded-lg border font-mono outline-none ${theme.input}`}
+                  />
                 </div>
                 <div>
-                  <label className={`block text-[11px] mb-1 ${theme.muted}`}>10 m Sprint Time (s)</label>
-                  <input type="number" step="0.01" value={time10m} onChange={(e) => setTime10m(Number(e.target.value))} className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums outline-none ${theme.input}`} />
+                  <label className={`block text-[11px] mb-1 ${theme.muted}`}>Right Limb Peak Force (N)</label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    placeholder="Enter real Newtons"
+                    value={nordForm.right_n}
+                    onChange={(e) => setNordForm((prev) => ({ ...prev, right_n: e.target.value }))}
+                    className={`w-full px-3 py-2 rounded-lg border font-mono outline-none ${theme.input}`}
+                  />
                 </div>
               </div>
-
-              <div className={`pt-3 border-t grid grid-cols-2 gap-4 tabular-nums ${theme.divider}`}>
-                <div>
-                  <div className={`text-[11px] ${theme.muted}`}>NordBord Asymmetry</div>
-                  <div className="font-mono text-xl font-semibold mt-0.5">{calcAsym.pct}%</div>
-                  <div className={`text-[11px] ${calcAsym.pct < 10 ? theme.goldText : 'text-[#D49B42]'}`}>{calcAsym.flag}</div>
-                </div>
-                <div>
-                  <div className={`text-[11px] ${theme.muted}`}>COD Deficit (505 − 10m)</div>
-                  <div className={`font-mono text-xl font-semibold mt-0.5 ${theme.goldText}`}>{calcCodDeficit} s</div>
-                  <div className={`text-[11px] ${theme.muted}`}>Isolates turning ability</div>
-                </div>
+              <div className="text-xs">
+                <label className={`block text-[11px] mb-1 ${theme.muted}`}>Session Notes (optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. MD-4 pre-pitch screening, 3 eccentric reps"
+                  value={nordForm.notes}
+                  onChange={(e) => setNordForm((prev) => ({ ...prev, notes: e.target.value }))}
+                  className={`w-full px-3 py-2 rounded-lg border outline-none ${theme.input}`}
+                />
               </div>
-            </div>
+              <button
+                type="submit"
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold ${theme.goldButton}`}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Save Real NordBord Record</span>
+              </button>
+            </form>
 
             <div className={`xl:col-span-6 p-5 rounded-xl border space-y-3 ${theme.surface}`}>
               <div className="flex items-center gap-2 text-[#D46A6A]">

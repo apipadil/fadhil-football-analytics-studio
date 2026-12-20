@@ -34,16 +34,15 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
     setAddModalOpen,
     selectedAthleteId,
     activePlayer,
-    benchmarkCard,
     testResults,
-    syncStatus
+    nordbordRecords
   } = usePerformance();
 
   const navItems = [
     {
       id: 'scouting',
       label: 'Player Scouting',
-      sub: 'Euro 2024 · Real Data',
+      sub: 'Euro 2024 · StatsBomb',
       icon: Crosshair
     },
     {
@@ -55,26 +54,27 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
     {
       id: 'overview',
       label: 'Squad Overview',
-      sub: 'Formations & GPS Norms',
+      sub: '5 Formations · 166 Real',
       icon: Compass
     },
     {
       id: 'testing',
       label: 'Physical Testing',
-      sub: 'Positional Benchmarks',
+      sub: 'Local CSV / JSON Lab',
       icon: Activity,
-      badge: testResults.length
+      badge: testResults.length > 0 ? testResults.length : null
     },
     {
       id: 'load',
       label: 'Matchday & NordBord',
-      sub: 'MD-4→MD · Screening',
-      icon: HeartPulse
+      sub: 'Real Output + Lab',
+      icon: HeartPulse,
+      badge: nordbordRecords.length > 0 ? nordbordRecords.length : null
     },
     {
       id: 'dossier',
       label: 'Analyst Profile',
-      sub: 'A4 Brief & Citations',
+      sub: 'A4 Brief & Sources',
       icon: Briefcase
     }
   ];
@@ -96,7 +96,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
             <div className="min-w-0">
               <div className="font-serif text-sm leading-none truncate">Fadhil Football Analytics</div>
               <div className={`text-[11px] font-mono tabular-nums mt-0.5 ${theme.muted}`}>
-                {selectedAthleteId} ({activePlayer.position}) · Fit {benchmarkCard.roleFitScore}
+                {activePlayer?.shortName || selectedAthleteId} ({activePlayer?.position || '—'})
               </div>
             </div>
           </div>
@@ -153,20 +153,20 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
             </button>
           </div>
 
-          {/* Active Squad Record Summary (Flat Hairline) */}
+          {/* Active Real Player Summary (100% Real Data) */}
           <div className={`pb-4 border-b space-y-1.5 ${theme.divider}`}>
             <div className="flex items-center justify-between text-[11px]">
-              <span className={theme.muted}>Active S&amp;C Record</span>
-              <span className={`font-mono font-medium ${theme.goldText}`}>{activePlayer.position}</span>
+              <span className={theme.muted}>Active Real Player</span>
+              <span className={`font-mono font-medium ${theme.goldText}`}>{activePlayer?.position || '—'}</span>
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="font-mono text-sm font-semibold truncate">{activePlayer.shortLabel || activePlayer.name || selectedAthleteId}</span>
+              <span className="font-mono text-sm font-semibold truncate">{activePlayer?.shortName || activePlayer?.name || selectedAthleteId}</span>
               <span className={`font-mono text-xs tabular-nums shrink-0 ${theme.mutedStrong}`}>
-                Fit {benchmarkCard.roleFitScore}/100
+                {activePlayer?.metrics ? `${activePlayer.metrics.xTPer90.toFixed(3)} xT` : 'Local Lab'}
               </span>
             </div>
-            <div className={`text-[11px] ${theme.muted}`}>
-              {syncStatus === 'synced' ? 'Local sync active' : 'Browser local storage'}
+            <div className={`text-[11px] truncate ${theme.muted}`}>
+              {activePlayer?.team || '100% Real Data Mode'}
             </div>
           </div>
 

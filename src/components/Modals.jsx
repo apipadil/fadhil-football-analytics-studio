@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { X, Plus, Download, RotateCcw, KeyRound, ShieldCheck } from 'lucide-react';
+import { X, Plus, Download, Trash2, KeyRound, ShieldCheck } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
-import { INITIAL_FOOTBALL_TESTS, DATA_PROVENANCE_NOTICE } from '../data/footballData.js';
-import { exportRowsToCSV } from '../services/footballAnalytics.js';
+import { DATA_PROVENANCE_NOTICE } from '../data/footballData.js';
 
 export function AddTestModal() {
   const {
@@ -17,10 +16,10 @@ export function AddTestModal() {
 
   const [form, setForm] = useState({
     date: new Date().toISOString().slice(0, 10),
-    athlete_id: selectedAthleteId,
-    test: activeTestName,
+    athlete_id: selectedAthleteId || '',
+    test: activeTestName || '10 m Sprint',
     value: '',
-    unit: activeTestUnit
+    unit: activeTestUnit || 's'
   });
 
   if (!addModalOpen) return null;
@@ -86,21 +85,21 @@ export function AddTestModal() {
 }
 
 export function SettingsModal() {
-  const { theme, settingsOpen, setSettingsOpen, apiKey, setApiKey, resetDemoDataset, showToast } = usePerformance();
+  const { theme, settingsOpen, setSettingsOpen, apiKey, setApiKey, clearTestResults, clearNordbordRecords, showToast } = usePerformance();
   const [keyDraft, setKeyDraft] = useState(apiKey);
 
   if (!settingsOpen) return null;
 
   const handleDownloadTemplate = () => {
-    const sample = exportRowsToCSV(INITIAL_FOOTBALL_TESTS.slice(0, 16));
-    const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+    const schemaOnly = 'date,athlete_id,test,value,unit\n';
+    const blob = new Blob([schemaOnly], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'football_testing_template.csv';
+    a.download = 'physical_testing_schema_template.csv';
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Downloaded 5-column UTF-8 CSV template.', 'success');
+    showToast('Downloaded blank 5-column UTF-8 CSV schema (zero dummy rows).', 'success');
   };
 
   return (
@@ -160,12 +159,13 @@ export function SettingsModal() {
               </button>
               <button
                 onClick={() => {
-                  resetDemoDataset();
+                  clearTestResults();
+                  clearNordbordRecords();
                   setSettingsOpen(false);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border font-medium text-[#D46A6A] ${theme.surfaceSubtle} ${theme.hover}`}
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Restore Default Cohort
+                <Trash2 className="w-3.5 h-3.5" /> Clear Local Lab Data
               </button>
             </div>
           </div>

@@ -14,8 +14,7 @@ import {
   CANDIDATE_PROFILE,
   DATA_PROVENANCE_NOTICE,
   GITHUB_REPO_URL,
-  OFFICIAL_REFERENCES,
-  POSITION_BENCHMARKS
+  OFFICIAL_REFERENCES
 } from '../data/footballData.js';
 import {
   findSimilarPlayers,
@@ -237,49 +236,6 @@ export function DossierView() {
           </div>
         </section>
       )}
-
-      {/* Master Football Positional Benchmark Reference Table */}
-      <section className={`rounded-xs border border-t-2 ${darkMode ? 'border-t-[#F4F2EC]/30' : 'border-t-[#111318]'} overflow-hidden print-keep ${theme.surface}`}>
-        <div className={`px-5 py-4 border-b ${theme.divider}`}>
-          <h3 className="font-serif text-lg">Position-by-Position Normative Reference Matrix (Senior Pro)</h3>
-          <p className={`text-xs mt-0.5 ${theme.muted}`}>
-            Consolidated physical testing and FIFA Training Centre match-running reference bands.
-          </p>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs tabular-nums">
-            <thead>
-              <tr className={`border-b text-[11px] font-medium ${theme.divider} ${theme.muted}`}>
-                <th className="py-2.5 pl-5 pr-3">Position</th>
-                <th className="py-2.5 px-2.5 text-right">10m (s)</th>
-                <th className="py-2.5 px-2.5 text-right">30m (s)</th>
-                <th className="py-2.5 px-2.5 text-right">CMJ (cm)</th>
-                <th className="py-2.5 px-2.5 text-right">Yo-Yo IR1 (m)</th>
-                <th className="py-2.5 px-2.5 text-right">30-15 (km/h)</th>
-                <th className="py-2.5 px-2.5 text-right">Match Dist (km)</th>
-                <th className="py-2.5 pl-2.5 pr-5 text-right">Match HSR (m)</th>
-              </tr>
-            </thead>
-            <tbody className={`divide-y font-mono ${theme.divider}`}>
-              {Object.values(POSITION_BENCHMARKS).map((pos) => (
-                <tr key={pos.code}>
-                  <td className="py-2.5 pl-5 pr-3 font-sans font-medium">
-                    <span className={`font-mono font-semibold ${theme.goldText}`}>{pos.code}</span> · {pos.label}
-                  </td>
-                  <td className="py-2.5 px-2.5 text-right">{pos.tests['10 m Sprint|s'].pro.join('–')}</td>
-                  <td className="py-2.5 px-2.5 text-right">{pos.tests['30 m Sprint|s'].pro.join('–')}</td>
-                  <td className="py-2.5 px-2.5 text-right">{pos.tests['Countermovement Jump|cm'].pro.join('–')}</td>
-                  <td className="py-2.5 px-2.5 text-right">{pos.tests['Yo-Yo IR1|m'].pro.join('–')}</td>
-                  <td className="py-2.5 px-2.5 text-right">{pos.tests['30-15 IFT|km/h'].pro.join('–')}</td>
-                  <td className="py-2.5 px-2.5 text-right">{pos.matchGPS.totalDistanceKm.join('–')}</td>
-                  <td className="py-2.5 pl-2.5 pr-5 text-right">{pos.matchGPS.hsrM.join('–')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
 
       {/* Experience + Official Citations */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 no-print">

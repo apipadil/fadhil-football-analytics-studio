@@ -12,15 +12,7 @@ import {
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
-
-// Module-level in-memory cache: fetched only once when user opens this tab
-let SKILLCORNER_CACHE = null;
-
-function buildSkillCornerUrl() {
-  const rawBase = import.meta.env.BASE_URL || './';
-  const baseUrl = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
-  return `${baseUrl}data/skillcorner/aleague_2024_2025.json`;
-}
+import { fetchSkillCornerData, getCachedSkillCornerData } from '../services/skillcornerClient.js';
 
 function getNestedValue(player, section, key) {
   const val = player?.[section]?.[key];
@@ -75,8 +67,8 @@ const LEADERBOARD_COLS = [
 
 export function SkillCornerLab() {
   const { theme, darkMode, showToast } = usePerformance();
-  const [dataset, setDataset] = useState(() => SKILLCORNER_CACHE);
-  const [loading, setLoading] = useState(() => !SKILLCORNER_CACHE);
+  const [dataset, setDataset] = useState(() => getCachedSkillCornerData());
+  const [loading, setLoading] = useState(() => !getCachedSkillCornerData());
   const [error, setError] = useState(null);
   const [retryTick, setRetryTick] = useState(0);
 
@@ -90,8 +82,9 @@ export function SkillCornerLab() {
   const [showAllRows, setShowAllRows] = useState(false);
 
   useEffect(() => {
-    if (SKILLCORNER_CACHE) {
-      setDataset(SKILLCORNER_CACHE);
+    const cached = getCachedSkillCornerData();
+    if (cached) {
+      setDataset(cached);
       setLoading(false);
       return undefined;
     }
@@ -101,17 +94,9 @@ export function SkillCornerLab() {
     setLoading(true);
     setError(null);
 
-    fetch(buildSkillCornerUrl(), { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
+    fetchSkillCornerData(controller.signal)
       .then((payload) => {
         if (cancelled) return;
-        if (!Array.isArray(payload?.players) || payload.players.length === 0) {
-          throw new Error('Invalid SkillCorner dataset payload');
-        }
-        SKILLCORNER_CACHE = payload;
         setDataset(payload);
         setLoading(false);
       })
