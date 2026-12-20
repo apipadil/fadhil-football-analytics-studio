@@ -63,18 +63,83 @@ export function filterAndSortScreener(players = [], rawFilters = {}) {
   });
 }
 
+const RADAR_AXES_BY_POS = {
+  CB: [
+    { key: 'progPassesPer90', label: 'Prog. Passes' },
+    { key: 'passPct', label: 'Pass Acc %' },
+    { key: 'pressResistPct', label: 'Press Resist.' },
+    { key: 'progCarriesPer90', label: 'Step-In Carries' },
+    { key: 'defActionsPer90', label: 'Def. Actions' },
+    { key: 'xTPer90', label: 'Build-Up xT' }
+  ],
+  FB: [
+    { key: 'xTPer90', label: 'Expected Threat' },
+    { key: 'progCarriesPer90', label: 'Prog. Carries' },
+    { key: 'progPassesPer90', label: 'Prog. Passes' },
+    { key: 'boxEntriesPer90', label: 'Box Entries' },
+    { key: 'defActionsPer90', label: 'Def. Actions' },
+    { key: 'pressuresPer90', label: 'Press Volume' }
+  ],
+  CM: [
+    { key: 'progPassesPer90', label: 'Prog. Passes' },
+    { key: 'pressResistPct', label: 'Press Resist.' },
+    { key: 'xTPer90', label: 'Expected Threat' },
+    { key: 'defActionsPer90', label: 'Recov.+Tackles' },
+    { key: 'counterpressPer90', label: 'Counter-Press' },
+    { key: 'progCarriesPer90', label: 'Ball Carrying' }
+  ],
+  W: [
+    { key: 'xTPer90', label: 'Expected Threat' },
+    { key: 'progCarriesPer90', label: 'Prog. Carries' },
+    { key: 'boxEntriesPer90', label: 'Box Entries' },
+    { key: 'xAPer90', label: 'Expected Ast.' },
+    { key: 'npXGPer90', label: 'npXG / 90' },
+    { key: 'dribblesWonPer90', label: '1v1 Dribbles' }
+  ],
+  ST: [
+    { key: 'npXGPer90', label: 'npXG / 90' },
+    { key: 'boxEntriesPer90', label: 'Box Entries' },
+    { key: 'xAPer90', label: 'Link-Up xA' },
+    { key: 'xTPer90', label: 'Final-3rd xT' },
+    { key: 'pressuresPer90', label: 'High Pressing' },
+    { key: 'progCarriesPer90', label: 'Channel Carries' }
+  ]
+};
+
 /**
- * Resolves any player ID (either one of the 11 featured pitch players or any of the 166 screener players)
- * into a unified comparison object with guaranteed `metrics` and `percentiles`.
+ * Builds the 6 position-specific comparison axes for any of the 166 qualified players.
+ */
+export function buildPlayerRadarAxes(player) {
+  if (!player) return [];
+  if (Array.isArray(player.radar) && player.radar.length > 0) return player.radar;
+  const axes = RADAR_AXES_BY_POS[player.position] || RADAR_AXES_BY_POS.CM;
+  const pcts = player.percentiles || {};
+  const metrics = player.metrics || {};
+  return axes.map((a) => ({
+    metric: a.label,
+    key: a.key,
+    percentile: typeof pcts[a.key] === 'number' ? pcts[a.key] : 50,
+    posMedian: 50,
+    rawValue: metrics[a.key] ?? 0
+  }));
+}
+
+/**
+ * Resolves any player ID from the 166-player UEFA Euro 2024 pool
+ * into a unified player object with guaranteed `metrics`, `percentiles`, and `radar`.
  */
 export function resolveComparisonPlayer(targetId, featuredPlayers = [], screenerPlayers = []) {
   const fromScreener = screenerPlayers.find((p) => p.id === targetId);
   const fromFeatured = featuredPlayers.find((p) => p.id === targetId);
 
   if (fromScreener) {
-    return {
+    const merged = {
       ...fromScreener,
       radar: fromFeatured?.radar || null
+    };
+    return {
+      ...merged,
+      radar: buildPlayerRadarAxes(merged)
     };
   }
   if (fromFeatured) {
@@ -84,8 +149,10 @@ export function resolveComparisonPlayer(targetId, featuredPlayers = [], screener
     return {
       ...fromFeatured,
       percentiles: fallbackPercentiles,
+      radar: buildPlayerRadarAxes(fromFeatured),
       featured: true
     };
   }
-  return screenerPlayers[0] || featuredPlayers[0] || null;
+  const fallback = screenerPlayers[0] || featuredPlayers[0] || null;
+  return fallback ? { ...fallback, radar: buildPlayerRadarAxes(fallback) } : null;
 }

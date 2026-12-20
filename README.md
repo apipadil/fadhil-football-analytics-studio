@@ -13,9 +13,9 @@ Football performance analytics and recruitment scouting application built by **F
 
 ## Core Capabilities
 
-### 1. UEFA Euro 2024 166-Player Screener
+### 1. UEFA Euro 2024 166-Player Screener & On-Demand Event Pitch
 - Built directly from **Hudl StatsBomb Open Data** (`competition_id=55`, `season_id=282`): **51 matches**, **187,924 events**, and all **166 qualified outfield players (`>= 270 minutes`)**.
-- Filter by position (`CB`, `FB`, `CM`, `W`, `ST`), nation (`24 teams`), minutes, `xT/90`, `npXG/90`, and under-pressure pass retention (`Press Res %`), with 1-click loading into Head-to-Head Comparison and 4-layer `105×68m` pitch inspection.
+- Filter by position (`CB`, `FB`, `CM`, `W`, `ST`), nation (`24 teams`), minutes, `xT/90`, `npXG/90`, and under-pressure pass retention (`Press Res %`), with 1-click loading of **any of the 166 players** into Head-to-Head Comparison and 4-layer `105×68m` Event Pitch inspection (lazy-fetched per player from `public/data/events/<id>.json` with in-memory caching to keep the JS bundle lean).
 
 ### 2. Decision Intelligence Layer (`src/utils/scoutingIntelligence.js`)
 - **5 Role Fit Presets (`0–100` score):** `Ball-Playing CB`, `Press-Resistant #6`, `Box-to-Box Progressor`, `Inverted Winger`, and `Transition Striker` — explicit metric weights benchmarked empirically against each role-eligible Euro 2024 cohort (with 1-click toggle between eligible positions and out-of-position full-pool evaluation).

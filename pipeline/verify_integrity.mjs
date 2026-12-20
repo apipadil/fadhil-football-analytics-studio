@@ -183,6 +183,34 @@ const resolvedComp = resolveComparisonPlayer(nonFeatured.id, sb.players, sb.scre
 if (!resolvedComp || resolvedComp.id !== nonFeatured.id || !resolvedComp.percentiles) {
   throw new Error('resolveComparisonPlayer failed for non-featured Euro 2024 player.');
 }
+if (!Array.isArray(resolvedComp.radar) || resolvedComp.radar.length !== 6) {
+  throw new Error(`Expected 6 generated radar axes for non-featured player ${nonFeatured.name}, got ${resolvedComp.radar?.length}`);
+}
+
+// 5b. Verify all 166 on-demand Event Pitch JSON files exist and match schema
+const eventsDir = path.resolve(__dirname, '../public/data/events');
+for (const sp of sb.screenerPlayers) {
+  const evtFile = path.join(eventsDir, `${sp.id}.json`);
+  if (!fs.existsSync(evtFile)) {
+    throw new Error(`Missing per-player Event Pitch JSON: ${evtFile}`);
+  }
+  const evt = JSON.parse(fs.readFileSync(evtFile, 'utf-8'));
+  if (
+    evt.id !== sp.id ||
+    typeof evt.avgPos?.x !== 'number' ||
+    typeof evt.avgPos?.y !== 'number' ||
+    !Array.isArray(evt.pitch?.heatmapNorm) ||
+    evt.pitch.heatmapNorm.length !== 4 ||
+    !Array.isArray(evt.pitch?.heatmapRaw) ||
+    evt.pitch.heatmapRaw.length !== 4 ||
+    !Array.isArray(evt.pitch?.carries) ||
+    !Array.isArray(evt.pitch?.passes) ||
+    !Array.isArray(evt.pitch?.pressZones) ||
+    !Array.isArray(evt.pitch?.shots)
+  ) {
+    throw new Error(`Malformed Event Pitch JSON for ${sp.name} (${sp.id})`);
+  }
+}
 
 // 6. Verify deterministic Scouting Intelligence engine (Task 1 TDD)
 const c270 = getSampleConfidence(270);

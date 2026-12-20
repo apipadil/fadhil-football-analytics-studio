@@ -431,11 +431,6 @@ export function TournamentScreener({
                               B
                             </span>
                           )}
-                          {p.featured && !isPrimary && (
-                            <span className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${theme.tag}`}>
-                              Pitch
-                            </span>
-                          )}
                         </div>
                         <div className={`text-[11px] ${theme.muted}`}>
                           {p.team} · {p.exactRole}
@@ -492,7 +487,7 @@ export function TournamentScreener({
                       <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.defActionsPer90.toFixed(2)}</td>
                       <td className="py-2.5 pl-3 pr-5 text-right whitespace-nowrap no-print">
                         <div className="inline-flex items-center gap-1.5">
-                          {p.featured && onInspectFeatured && (
+                          {onInspectFeatured && (
                             <button
                               onClick={() => onInspectFeatured(p.id)}
                               className={`p-1.5 rounded-md border transition-colors ${

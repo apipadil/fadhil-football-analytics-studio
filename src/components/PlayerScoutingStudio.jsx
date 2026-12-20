@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   ResponsiveContainer,
   RadarChart,
@@ -18,7 +18,8 @@ import {
   Check,
   Printer,
   AlertTriangle,
-  HelpCircle
+  HelpCircle,
+  Loader2
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import statsbombData from '../data/statsbombEuro2024.json';
@@ -36,13 +37,30 @@ import {
 } from '../utils/scoutingIntelligence.js';
 import { TournamentScreener } from './TournamentScreener';
 
-function RealStatsBombPitch({ player, layer, darkMode, accentHex, compareHex }) {
+// Module-level in-memory cache for on-demand per-player Event Pitch JSON files
+const EVENT_PITCH_CACHE = new Map();
+
+function buildEventPitchUrl(playerId) {
+  const rawBase = import.meta.env.BASE_URL || './';
+  const baseUrl = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  return `${baseUrl}data/events/${encodeURIComponent(playerId)}.json`;
+}
+
+function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex }) {
   const sx = (x) => 20 + (x / 100) * 560;
   const sy = (y) => 20 + (y / 68) * 340;
   const pitchFill = darkMode ? '#0F1513' : '#EEF3EE';
   const pitchStripe = darkMode ? '#121A17' : '#E6EEE6';
   const lineStroke = darkMode ? 'rgba(244,242,236,0.22)' : 'rgba(17,19,24,0.24)';
-  const { heatmapNorm, heatmapRaw, carries, passes, pressZones, shots } = player.pitch;
+  const {
+    heatmapNorm = [],
+    heatmapRaw = [],
+    carries = [],
+    passes = [],
+    pressZones = [],
+    shots = []
+  } = eventData?.pitch || {};
+  const avgPos = eventData?.avgPos || { x: 50, y: 34 };
 
   const cellW = 560 / 6;
   const cellH = 340 / 4;
@@ -279,16 +297,16 @@ function RealStatsBombPitch({ player, layer, darkMode, accentHex, compareHex }) 
       {/* Mean Event Anchor */}
       <g>
         <circle
-          cx={sx(player.avgPos.x)}
-          cy={sy(player.avgPos.y)}
+          cx={sx(avgPos.x)}
+          cy={sy(avgPos.y)}
           r="10.5"
           fill={darkMode ? '#14181F' : '#FFFFFF'}
           stroke={accentHex}
           strokeWidth="1.6"
         />
         <text
-          x={sx(player.avgPos.x)}
-          y={sy(player.avgPos.y) + 3}
+          x={sx(avgPos.x)}
+          y={sy(avgPos.y) + 3}
           textAnchor="middle"
           fill={darkMode ? '#ECEAE4' : '#14171C'}
           fontSize="8"
@@ -317,11 +335,15 @@ export function PlayerScoutingStudio() {
   const { theme, darkMode, navigateTo, showToast } = usePerformance();
   const realPlayers = statsbombData.players;
   const screenerPlayers = statsbombData.screenerPlayers || [];
+  const allPlayers = screenerPlayers.length ? screenerPlayers : realPlayers;
   const meta = statsbombData.metadata;
   const comparisonTopRef = useRef(null);
 
-  const [primaryId, setPrimaryId] = useState(realPlayers[6]?.id || realPlayers[0].id);
-  const [compareId, setCompareId] = useState(realPlayers[7]?.id || realPlayers[1].id);
+  const defaultPrimaryId = realPlayers[6]?.id || allPlayers[0]?.id;
+  const defaultCompareId = realPlayers[7]?.id || allPlayers[1]?.id;
+
+  const [primaryId, setPrimaryId] = useState(defaultPrimaryId);
+  const [compareId, setCompareId] = useState(defaultCompareId);
   const [pitchLayer, setPitchLayer] = useState('progression');
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [verdictRoleId, setVerdictRoleId] = useState(null);
@@ -329,39 +351,88 @@ export function PlayerScoutingStudio() {
   const [compareViz, setCompareViz] = useState('bars'); // 'bars' (Opta bars) | 'radar'
   const [showGlossary, setShowGlossary] = useState(false);
 
+  const [eventPitchState, setEventPitchState] = useState(() => {
+    const cached = EVENT_PITCH_CACHE.get(defaultPrimaryId) || null;
+    return {
+      data: cached,
+      loading: !cached,
+      error: null
+    };
+  });
+  const [eventRetryTick, setEventRetryTick] = useState(0);
+
   const primary = useMemo(
-    () => realPlayers.find((p) => p.id === primaryId) || realPlayers[0],
-    [realPlayers, primaryId]
+    () => resolveComparisonPlayer(primaryId, realPlayers, screenerPlayers) || allPlayers[0],
+    [primaryId, realPlayers, screenerPlayers, allPlayers]
   );
-  const primaryEnriched = useMemo(() => {
-    const match = screenerPlayers.find((p) => p.id === primary.id);
-    return match ? { ...primary, percentiles: match.percentiles } : primary;
-  }, [primary, screenerPlayers]);
+
+  useEffect(() => {
+    const targetId = primary?.id;
+    if (!targetId) return undefined;
+
+    const cached = EVENT_PITCH_CACHE.get(targetId);
+    if (cached) {
+      setEventPitchState({ data: cached, loading: false, error: null });
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    let cancelled = false;
+    setEventPitchState((prev) => ({
+      data: prev.data?.id === targetId ? prev.data : null,
+      loading: true,
+      error: null
+    }));
+
+    fetch(buildEventPitchUrl(targetId), { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((payload) => {
+        if (cancelled) return;
+        if (!payload?.pitch) throw new Error('Invalid event pitch payload');
+        EVENT_PITCH_CACHE.set(targetId, payload);
+        setEventPitchState({ data: payload, loading: false, error: null });
+      })
+      .catch((err) => {
+        if (cancelled || err?.name === 'AbortError') return;
+        setEventPitchState({
+          data: null,
+          loading: false,
+          error: `Unable to load event pitch data for ${primary.name}.`
+        });
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [primary?.id, primary?.name, eventRetryTick]);
+
+  const activeEventData = eventPitchState.data?.id === primary.id ? eventPitchState.data : null;
 
   const compare = useMemo(
-    () => resolveComparisonPlayer(compareId, realPlayers, screenerPlayers) || realPlayers[1],
-    [compareId, realPlayers, screenerPlayers]
+    () => resolveComparisonPlayer(compareId, realPlayers, screenerPlayers) || allPlayers[1],
+    [compareId, realPlayers, screenerPlayers, allPlayers]
   );
 
   const defaultRolePreset = useMemo(
-    () => inferDefaultRolePreset(primaryEnriched, screenerPlayers),
-    [primaryEnriched, screenerPlayers]
+    () => inferDefaultRolePreset(primary, screenerPlayers),
+    [primary, screenerPlayers]
   );
   const activeVerdictRoleId = verdictRoleId || defaultRolePreset.id;
 
   const verdict = useMemo(
-    () => generateScoutingVerdict(primaryEnriched, activeVerdictRoleId, screenerPlayers),
-    [primaryEnriched, activeVerdictRoleId, screenerPlayers]
+    () => generateScoutingVerdict(primary, activeVerdictRoleId, screenerPlayers),
+    [primary, activeVerdictRoleId, screenerPlayers]
   );
   const similarPlayers = useMemo(
-    () => findSimilarPlayers(primaryEnriched, screenerPlayers, 3, { scope: similarScope }),
-    [primaryEnriched, screenerPlayers, similarScope]
+    () => findSimilarPlayers(primary, screenerPlayers, 3, { scope: similarScope }),
+    [primary, screenerPlayers, similarScope]
   );
 
-  const canSwap = useMemo(
-    () => realPlayers.some((p) => p.id === compare.id) && compare.id !== primary.id,
-    [realPlayers, compare.id, primary.id]
-  );
+  const canSwap = compare.id !== primary.id;
 
   const handleSelectPrimary = (nextId) => {
     setPrimaryId(nextId);
@@ -645,14 +716,15 @@ export function PlayerScoutingStudio() {
         <div className="md:col-span-5 space-y-1.5">
           <label className="flex items-center gap-2 text-xs font-medium">
             <span className="w-2.5 h-2.5 rounded-xs inline-block" style={{ backgroundColor: theme.accentHex }} />
-            <span>Primary Target (Event Pitch)</span>
+            <span>Primary Target (Event Pitch · {allPlayers.length} Euro 2024 Pool)</span>
           </label>
           <select
             value={primary.id}
             onChange={(e) => handleSelectPrimary(e.target.value)}
+            aria-label="Primary Target (Event Pitch)"
             className={`w-full px-3 py-2 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
           >
-            {realPlayers.map((p) => (
+            {allPlayers.map((p) => (
               <option key={p.id} value={p.id}>
                 [{p.position}] {p.name} — {p.team} ({p.minutes}m)
               </option>
@@ -665,7 +737,7 @@ export function PlayerScoutingStudio() {
             type="button"
             onClick={handleSwapPlayers}
             disabled={!canSwap}
-            title={canSwap ? 'Swap Player A and Player B' : 'Swap available when Player B has full pitch event data'}
+            title={canSwap ? 'Swap Player A and Player B' : 'Select two different players to swap'}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
               canSwap
                 ? `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
@@ -680,14 +752,15 @@ export function PlayerScoutingStudio() {
         <div className="md:col-span-5 space-y-1.5">
           <label className="flex items-center gap-2 text-xs font-medium">
             <span className="w-2.5 h-2.5 rounded-xs inline-block" style={{ backgroundColor: theme.compareHex }} />
-            <span>Comparison Player ({screenerPlayers.length || realPlayers.length} Euro 2024 Pool)</span>
+            <span>Comparison Player ({allPlayers.length} Euro 2024 Pool)</span>
           </label>
           <select
             value={compare.id}
             onChange={(e) => setCompareId(e.target.value)}
+            aria-label="Comparison Player"
             className={`w-full px-3 py-2 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
           >
-            {(screenerPlayers.length ? screenerPlayers : realPlayers).map((p) => (
+            {allPlayers.map((p) => (
               <option key={p.id} value={p.id}>
                 [{p.position}] {p.name} — {p.team} ({p.minutes}m)
               </option>
@@ -716,7 +789,7 @@ export function PlayerScoutingStudio() {
                   { id: 'progression', label: 'Carries & Passes' },
                   { id: 'heatmap', label: 'Touch Map' },
                   { id: 'pressing', label: 'Pressures' },
-                  { id: 'shots', label: `Shots (${primary.pitch.shots.length})` }
+                  { id: 'shots', label: `Shots (${activeEventData ? activeEventData.pitch.shots.length : '…'})` }
                 ].map((b) => (
                   <button
                     key={b.id}
@@ -731,13 +804,42 @@ export function PlayerScoutingStudio() {
               </div>
             </div>
 
-            <RealStatsBombPitch
-              player={primary}
-              layer={pitchLayer}
-              darkMode={darkMode}
-              accentHex={theme.accentHex}
-              compareHex={theme.compareHex}
-            />
+            {activeEventData ? (
+              <RealStatsBombPitch
+                eventData={activeEventData}
+                layer={pitchLayer}
+                darkMode={darkMode}
+                accentHex={theme.accentHex}
+                compareHex={theme.compareHex}
+              />
+            ) : eventPitchState.error ? (
+              <div
+                className={`aspect-[600/380] w-full rounded-xs border flex flex-col items-center justify-center gap-3 p-6 text-center ${
+                  darkMode ? 'bg-[#0F1513] border-[#262C3C]' : 'bg-[#EEF3EE] border-[#D5D0C4]'
+                }`}
+              >
+                <AlertTriangle className="w-5 h-5 text-[#E11D48]" />
+                <p className={`text-xs font-medium ${theme.mutedStrong}`}>{eventPitchState.error}</p>
+                <button
+                  type="button"
+                  onClick={() => setEventRetryTick((t) => t + 1)}
+                  className={`px-3 py-1.5 rounded-xs border text-xs font-medium ${theme.surface} ${theme.hover}`}
+                >
+                  Retry Load
+                </button>
+              </div>
+            ) : (
+              <div
+                className={`aspect-[600/380] w-full rounded-xs border flex flex-col items-center justify-center gap-2.5 p-6 ${
+                  darkMode ? 'bg-[#0F1513] border-[#262C3C]' : 'bg-[#EEF3EE] border-[#D5D0C4]'
+                }`}
+              >
+                <Loader2 className="w-5 h-5 animate-spin text-[#E11D48]" />
+                <span className={`text-xs font-mono ${theme.muted}`}>
+                  Loading Event Pitch for {primary.name}…
+                </span>
+              </div>
+            )}
 
             <div className={`flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono ${theme.muted}`}>
               <div className="flex flex-wrap items-center gap-3">

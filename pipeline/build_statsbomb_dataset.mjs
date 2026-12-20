@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.resolve(__dirname, '../src/data/statsbombEuro2024.json');
+const EVENTS_DIR = path.resolve(__dirname, '../public/data/events');
 const BASE_URL = 'https://raw.githubusercontent.com/statsbomb/open-data/master/data';
 const COMP_ID = 55; // UEFA Euro
 const SEASON_ID = 282; // 2024
@@ -418,7 +419,7 @@ async function main() {
         x: Number((b.sx / b.n).toFixed(1)),
         y: Number((b.sy / b.n).toFixed(1)),
         count: b.n,
-        r: Math.max(5, Math.min(11, 4 + Math.sqrt(b.n) * 1.4)),
+        r: Number(Math.max(5, Math.min(11, 4 + Math.sqrt(b.n) * 1.4)).toFixed(2)),
         label: `${b.n} Pressures`
       }));
   }
@@ -521,15 +522,7 @@ async function main() {
       metrics: p.metrics,
       totals: p.totals,
       radar,
-      peerPoolSize: (byPos[p.position] || []).length,
-      pitch: {
-        heatmapNorm: normalizeHeatmap(p.rawPitch.heatmap),
-        heatmapRaw: p.rawPitch.heatmap,
-        carries: p.rawPitch.topCarries,
-        passes: p.rawPitch.topPasses,
-        pressZones: clusterPressZones(p.rawPitch.pressCoords),
-        shots: p.rawPitch.shots
-      }
+      peerPoolSize: (byPos[p.position] || []).length
     };
   });
 
@@ -594,6 +587,33 @@ async function main() {
       };
     });
 
+  // Export per-player Event Pitch JSON files on demand for ALL qualified outfield players
+  fs.mkdirSync(EVENTS_DIR, { recursive: true });
+  for (const existing of fs.readdirSync(EVENTS_DIR)) {
+    if (existing.endsWith('.json')) {
+      fs.unlinkSync(path.join(EVENTS_DIR, existing));
+    }
+  }
+  let totalEventBytes = 0;
+  for (const p of qualified) {
+    const playerId = `SB-${p.id}`;
+    const eventPayload = {
+      id: playerId,
+      avgPos: { x: p.avgX, y: p.avgY },
+      pitch: {
+        heatmapNorm: normalizeHeatmap(p.rawPitch.heatmap),
+        heatmapRaw: p.rawPitch.heatmap,
+        carries: p.rawPitch.topCarries,
+        passes: p.rawPitch.topPasses,
+        pressZones: clusterPressZones(p.rawPitch.pressCoords),
+        shots: p.rawPitch.shots
+      }
+    };
+    const serialized = JSON.stringify(eventPayload);
+    totalEventBytes += Buffer.byteLength(serialized, 'utf-8');
+    fs.writeFileSync(path.join(EVENTS_DIR, `${playerId}.json`), serialized, 'utf-8');
+  }
+
   const output = {
     metadata: {
       source: 'Hudl StatsBomb Open Data',
@@ -605,6 +625,7 @@ async function main() {
       matchesProcessed: matches.length,
       totalEventsProcessed,
       qualifiedOutfieldPlayers: qualified.length,
+      eventPitchPlayers: qualified.length,
       minMinutesFilter: 270,
       generatedAt: new Date().toISOString()
     },
@@ -615,6 +636,7 @@ async function main() {
 
   fs.writeFileSync(OUT_FILE, JSON.stringify(output, null, 2), 'utf-8');
   console.log(`SUCCESS: Wrote ${OUT_FILE}`);
+  console.log(`SUCCESS: Wrote ${qualified.length} per-player event pitch files to ${EVENTS_DIR} (${(totalEventBytes / 1024).toFixed(1)} KiB total, avg ${(totalEventBytes / qualified.length / 1024).toFixed(2)} KiB/player).`);
   console.log(`Processed ${matches.length} matches, ${totalEventsProcessed.toLocaleString()} events, ${qualified.length} qualified players (>=270 min).`);
   console.log('Featured players:', formattedFeatured.map((x) => `${x.name} (${x.team}, ${x.position}, ${x.minutes}m)`).join(' | '));
 }
