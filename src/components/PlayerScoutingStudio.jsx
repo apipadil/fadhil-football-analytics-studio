@@ -27,6 +27,7 @@ import { resolveComparisonPlayer } from '../services/screenerUtils.js';
 import {
   ROLE_PRESETS,
   computeEmpiricalPercentilesAgainstPool,
+  computeMetricRankInPool,
   computePositionAveragesFromPool,
   findSimilarPlayers,
   generateScoutingVerdict,
@@ -450,10 +451,14 @@ export function PlayerScoutingStudio() {
           : compAxis
             ? compAxis.percentile
             : 50;
+      const primaryRank = computeMetricRankInPool(primary, primaryPosCohort, axis.key);
+      const compareRank = computeMetricRankInPool(compare, primaryPosCohort, axis.key);
       return {
         metric: axis.metric,
         primary: axis.percentile,
         compare: compVal,
+        primaryRank,
+        compareRank,
         median: 50
       };
     });
@@ -546,7 +551,7 @@ export function PlayerScoutingStudio() {
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl mt-1.5">Player Scouting &amp; Comparison</h2>
           <p className={`text-sm mt-1.5 max-w-2xl ${theme.muted}`}>
-            Event-level pitch profiles, empirical positional percentiles across {meta.qualifiedOutfieldPlayers} qualified outfield players, and physical role demands.
+            Event-level pitch profiles, empirical positional rankings across {meta.qualifiedOutfieldPlayers} qualified outfield players, and physical role demands.
           </p>
         </div>
 
@@ -622,7 +627,7 @@ export function PlayerScoutingStudio() {
             </div>
             <div>
               <div className="font-mono font-semibold">Similar Players (% Match)</div>
-              <p className={theme.muted}>Computed via standardized per-90 z-distance across the 166-player pool with tactical-line compatibility—preventing cross-position percentile distortions.</p>
+              <p className={theme.muted}>Computed via standardized per-90 z-distance across the 166-player pool with tactical-line compatibility—preventing cross-position ranking distortions.</p>
             </div>
             <div>
               <div className="font-mono font-semibold">Sample Confidence</div>
@@ -819,7 +824,7 @@ export function PlayerScoutingStudio() {
               >
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>
-                  Cross-position view ({primary.position} vs {compare.position}): {compare.name.split(' ')[0]}&apos;s percentiles are re-ranked empirically against the Euro 2024 {primary.position} cohort so scales remain apples-to-apples.
+                  Cross-position view ({primary.position} vs {compare.position}): {compare.name.split(' ')[0]} is re-ranked directly against the Euro 2024 {primary.position} cohort (n = {primary.peerPoolSize}) so scales remain apples-to-apples.
                 </span>
               </div>
             )}
@@ -838,7 +843,9 @@ export function PlayerScoutingStudio() {
                     {compare.name.split(' ')[0]}
                   </span>
                 </div>
-                <span className={theme.muted}>0–100 %ile (Dashed = 50th Median)</span>
+                <span className={theme.muted}>
+                  Rank #1–#{primaryPosCohort.length || primary.peerPoolSize} in {primary.position} (Dashed = Median)
+                </span>
               </div>
 
               <div className="space-y-2.5">
@@ -847,9 +854,13 @@ export function PlayerScoutingStudio() {
                     <div className="flex items-center justify-between text-[11px] tabular-nums">
                       <span className={`font-medium ${theme.mutedStrong}`}>{row.metric}</span>
                       <span className="font-mono">
-                        <strong style={{ color: theme.accentHex }}>{row.primary}</strong>
+                        <strong style={{ color: theme.accentHex }}>
+                          {row.primaryRank ? `#${row.primaryRank.rank}` : `Top ${Math.max(1, 100 - row.primary)}%`}
+                        </strong>
                         <span className={`mx-1 ${theme.muted}`}>vs</span>
-                        <strong style={{ color: theme.compareHex }}>{row.compare}</strong>
+                        <strong style={{ color: theme.compareHex }}>
+                          {row.compareRank ? `#${row.compareRank.rank}` : `Top ${Math.max(1, 100 - row.compare)}%`}
+                        </strong>
                       </span>
                     </div>
                     <div className={`relative space-y-1 py-0.5`}>
@@ -876,6 +887,16 @@ export function PlayerScoutingStudio() {
                   <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10.5, fill: theme.tickColor }} />
                   <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
                   <Tooltip
+                    formatter={(value, name, props) => {
+                      const rankInfo =
+                        props?.dataKey === 'primary'
+                          ? props?.payload?.primaryRank
+                          : props?.payload?.compareRank;
+                      return [
+                        rankInfo ? `Rank #${rankInfo.rank} of ${rankInfo.total}` : `${value}/100`,
+                        name
+                      ];
+                    }}
                     contentStyle={{
                       backgroundColor: theme.tooltipBg,
                       borderColor: theme.tooltipBorder,
@@ -884,7 +905,7 @@ export function PlayerScoutingStudio() {
                     }}
                   />
                   <Radar
-                    name={`${primary.name} (%ile)`}
+                    name={`${primary.name} (vs ${primary.position})`}
                     dataKey="primary"
                     stroke={theme.accentHex}
                     fill={theme.accentHex}
@@ -892,7 +913,7 @@ export function PlayerScoutingStudio() {
                     strokeWidth={2}
                   />
                   <Radar
-                    name={`${compare.name} (%ile)`}
+                    name={`${compare.name} (vs ${primary.position})`}
                     dataKey="compare"
                     stroke={theme.compareHex}
                     fill={theme.compareHex}

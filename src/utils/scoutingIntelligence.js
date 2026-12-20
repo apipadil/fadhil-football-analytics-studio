@@ -195,6 +195,52 @@ export function computeEmpiricalPercentilesAgainstPool(player, cohort = [], keys
 }
 
 /**
+ * Computes exact rank (1 = highest) for a player's metric within a cohort.
+ * If the target player is outside the cohort (e.g. out-of-position evaluation),
+ * includes the player in the denominator so rank never exceeds total.
+ */
+export function computeMetricRankInPool(player, cohort = [], key) {
+  if (!player?.metrics || !Array.isArray(cohort) || cohort.length === 0) return null;
+  const val = player.metrics[key];
+  if (typeof val !== 'number' || !Number.isFinite(val)) return null;
+
+  let strictlyHigher = 0;
+  let total = 0;
+  let inCohort = false;
+
+  for (const peer of cohort) {
+    if (peer?.id && player?.id && peer.id === player.id) inCohort = true;
+    const pVal = peer?.metrics?.[key];
+    if (typeof pVal !== 'number' || !Number.isFinite(pVal)) continue;
+    total += 1;
+    if (pVal > val) strictlyHigher += 1;
+  }
+
+  if (total === 0) return null;
+  const denom = inCohort ? total : total + 1;
+  return { rank: strictlyHigher + 1, total: denom };
+}
+
+/**
+ * Formats a plain-English ranking label with zero "%ile" jargon.
+ * Prefers exact "Rank #X of N" when cohort rank is available; falls back to
+ * "Top X%" / "Median" / "Bottom X%" when only a 0–100 score is present.
+ */
+export function formatPlainRankLabel(pct, rankInfo = null, cohortTag = '') {
+  const suffix = cohortTag ? ` ${cohortTag}` : '';
+  if (rankInfo && Number.isFinite(rankInfo.rank) && Number.isFinite(rankInfo.total) && rankInfo.total > 0) {
+    return `Rank #${rankInfo.rank} of ${rankInfo.total}${suffix}`;
+  }
+  const rounded = Math.max(1, Math.min(99, Math.round(pct ?? 50)));
+  if (rounded >= 48 && rounded <= 52) return `Median${suffix}`;
+  if (rounded > 52) {
+    const topPct = Math.max(1, 100 - rounded);
+    return `Top ${topPct}%${suffix}`;
+  }
+  return `Bottom ${rounded}%${suffix}`;
+}
+
+/**
  * Computes average raw metric values for a specific position directly from a player pool.
  */
 export function computePositionAveragesFromPool(players = [], position) {
@@ -506,13 +552,13 @@ export function findSimilarPlayers(target, players = [], limit = 3, options = {}
           label: bestShared.label,
           targetPct: bestShared.targetPct,
           candidatePct: bestShared.candidatePct,
-          text: `Both strong in ${bestShared.label} (${bestShared.targetPct}th vs ${bestShared.candidatePct}th %ile)`
+          text: `Both strong in ${bestShared.label} (${formatPlainRankLabel(bestShared.targetPct)} vs ${formatPlainRankLabel(bestShared.candidatePct)})`
         },
         biggestDifference: {
           key: maxDiff.key,
           label: maxDiff.label,
           deltaPct: maxDiff.deltaPct,
-          text: `${candidate.name.split(' ')[0]} is ${maxDiff.deltaPct >= 0 ? '+' : ''}${maxDiff.deltaPct} %ile in ${maxDiff.label}`
+          text: `${candidate.name.split(' ')[0]} is ${maxDiff.deltaPct >= 0 ? '+' : ''}${maxDiff.deltaPct} pts in ${maxDiff.label}`
         }
       });
     }
@@ -538,13 +584,17 @@ export function generateScoutingVerdict(player, rolePresetOrId = null, pool = nu
   const roleFitScore = computeRoleFitScore(player, rolePreset, pool) ?? 0;
 
   const pcts = extractPercentiles(player);
+  const posCohort =
+    Array.isArray(pool) && pool.length > 0
+      ? pool.filter((p) => p.position === player?.position)
+      : [];
+  const roleCohort =
+    Array.isArray(pool) && pool.length > 0
+      ? pool.filter((p) => rolePreset.positions.includes(p.position))
+      : [];
   const roleCohortPcts =
-    Array.isArray(pool) && pool.length > 0 && player?.metrics
-      ? computeEmpiricalPercentilesAgainstPool(
-          player,
-          pool.filter((p) => rolePreset.positions.includes(p.position)),
-          Object.keys(rolePreset.weights)
-        )
+    roleCohort.length > 0 && player?.metrics
+      ? computeEmpiricalPercentilesAgainstPool(player, roleCohort, Object.keys(rolePreset.weights))
       : pcts;
 
   const metrics = player?.metrics || {};
@@ -571,7 +621,9 @@ export function generateScoutingVerdict(player, rolePresetOrId = null, pool = nu
 
   const strengths = chosenStrengths.map((e) => {
     const valStr = typeof e.val === 'number' ? e.meta.format(e.val) : '—';
-    return `${e.meta.label}: ${valStr} (${e.pct}th %ile vs ${player.position})`;
+    const rankInfo = computeMetricRankInPool(player, posCohort, e.key);
+    const rankLabel = formatPlainRankLabel(e.pct, rankInfo, player.position);
+    return `${e.meta.label}: ${valStr} (${rankLabel})`;
   });
 
   const roleScopedLow = allEntries
@@ -588,16 +640,21 @@ export function generateScoutingVerdict(player, rolePresetOrId = null, pool = nu
   if (weakestCore) {
     const weakVal = typeof weakestCore.val === 'number' ? weakestCore.meta.format(weakestCore.val) : '—';
     const cmpPct = eligible ? weakestCore.pct : weakestCore.rolePct;
+    const cmpCohort = eligible ? posCohort : roleCohort;
+    const weakRank = computeMetricRankInPool(player, cmpCohort, weakestCore.key);
+    const weakRankLabel = formatPlainRankLabel(cmpPct, weakRank, refLabel);
 
     if (cmpPct < 40) {
-      watchOut = `${weakestCore.meta.label} trails ${refLabel} peer median (${weakVal}, ${cmpPct}th %ile) — primary development focus.`;
+      watchOut = `${weakestCore.meta.label} trails ${refLabel} peer median (${weakVal}, ${weakRankLabel}) — primary development focus.`;
     } else if (cmpPct < 50) {
-      watchOut = `${weakestCore.meta.label} sits just below ${refLabel} median (${weakVal}, ${cmpPct}th %ile) — key marginal gain area.`;
+      watchOut = `${weakestCore.meta.label} sits just below ${refLabel} median (${weakVal}, ${weakRankLabel}) — key marginal gain area.`;
     } else if (weakestSecondary && weakestSecondary.pct < 45) {
       const secVal = typeof weakestSecondary.val === 'number' ? weakestSecondary.meta.format(weakestSecondary.val) : '—';
-      watchOut = `All core role metrics exceed ${refLabel} median; secondary tactical trade-off is ${weakestSecondary.meta.label} (${secVal}, ${weakestSecondary.pct}th %ile vs ${player.position}).`;
+      const secRank = computeMetricRankInPool(player, posCohort, weakestSecondary.key);
+      const secRankLabel = formatPlainRankLabel(weakestSecondary.pct, secRank, player.position);
+      watchOut = `All core role metrics exceed ${refLabel} median; secondary tactical trade-off is ${weakestSecondary.meta.label} (${secVal}, ${secRankLabel}).`;
     } else {
-      watchOut = `No acute peer deficit — all core role metrics exceed ${refLabel} median (lowest core metric: ${weakestCore.meta.label} at ${cmpPct}th %ile, ${weakVal}).`;
+      watchOut = `No acute peer deficit — all core role metrics exceed ${refLabel} median (lowest core metric: ${weakestCore.meta.label} — ${weakVal}, ${weakRankLabel}).`;
     }
   }
 

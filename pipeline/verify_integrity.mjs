@@ -286,12 +286,27 @@ if (
 ) {
   throw new Error(`Invalid generateScoutingVerdict output: ${JSON.stringify(verdict)}`);
 }
-// Verify zero false "trails peer median" / "below median" claims for >= 50th percentile across all 166 players
+// Verify zero "%ile" jargon and zero false "trails median" / "below median" claims across all 166 players
 for (const sp of sb.screenerPlayers) {
   const v = generateScoutingVerdict(sp, null, sb.screenerPlayers);
+  const allCopy = [...v.strengths, v.watchOut, v.tacticalFit, v.summaryText].join(' ');
+  if (/%ile|percentile/i.test(allCopy)) {
+    throw new Error(`Found "%ile" jargon in verdict for ${sp.name}: "${allCopy}"`);
+  }
+  const rankMatches = [...allCopy.matchAll(/Rank #(\d+) of (\d+)/g)];
+  if (rankMatches.length === 0) {
+    throw new Error(`Expected exact "Rank #X of N" label in verdict for ${sp.name}: "${allCopy}"`);
+  }
+  for (const [, rStr, nStr] of rankMatches) {
+    const r = Number(rStr);
+    const n = Number(nStr);
+    if (r < 1 || r > n) {
+      throw new Error(`Out-of-bounds rank #${r} of ${n} on ${sp.name}`);
+    }
+  }
   if (/trails .*median|below .*median/i.test(v.watchOut)) {
-    const pctMatch = v.watchOut.match(/(\d+)th %ile/);
-    if (pctMatch && Number(pctMatch[1]) >= 50) {
+    const m = v.watchOut.match(/Rank #(\d+) of (\d+)/);
+    if (m && Number(m[1]) < Math.floor(Number(m[2]) / 2)) {
       throw new Error(`False median claim on ${sp.name}: "${v.watchOut}"`);
     }
   }
