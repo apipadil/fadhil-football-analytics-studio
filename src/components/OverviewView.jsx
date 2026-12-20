@@ -1,79 +1,115 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useMemo, useEffect } from 'react';
 import {
   ArrowUpRight,
   Upload,
   Printer,
-  MessageSquare
+  MessageSquare,
+  RotateCcw
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { DATA_PROVENANCE_NOTICE, GITHUB_REPO_URL } from '../data/footballData.js';
 import statsbombData from '../data/statsbombEuro2024.json';
 import { formatNum } from '../services/footballAnalytics.js';
+import { FORMATION_KEYS, FORMATIONS, buildDefaultFormationLineup } from '../services/playerLabSynthesis.js';
+import { PlayerSearchPicker } from './PlayerSearchPicker';
 
-function FormationPitchSelector({ squad, selectedId, onSelect, darkMode, accentHex }) {
-  const pitchFill = darkMode ? '#101514' : '#F1F5F2';
-  const lineStroke = darkMode ? 'rgba(255,255,255,0.16)' : 'rgba(20,23,28,0.22)';
+function FormationPitchSelector({
+  formation,
+  lineup,
+  playersById,
+  activeSlotId,
+  onSelectSlot,
+  darkMode,
+  accentHex
+}) {
+  const pitchFill = darkMode ? '#101514' : '#EEF3EE';
+  const pitchStripe = darkMode ? '#121A17' : '#E6EEE6';
+  const lineStroke = darkMode ? 'rgba(244,242,236,0.2)' : 'rgba(17,19,24,0.22)';
 
   return (
-    <svg viewBox="0 0 420 270" className="w-full h-auto rounded-lg border border-black/10 dark:border-white/10">
-      <rect x="0" y="0" width="420" height="270" fill={pitchFill} />
-      <rect x="14" y="14" width="392" height="242" fill="none" stroke={lineStroke} strokeWidth="1.3" />
-      <line x1="210" y1="14" x2="210" y2="256" stroke={lineStroke} strokeWidth="1.2" />
-      <circle cx="210" cy="135" r="32" fill="none" stroke={lineStroke} strokeWidth="1.2" />
-      <rect x="14" y="66" width="60" height="138" fill="none" stroke={lineStroke} strokeWidth="1.2" />
-      <rect x="346" y="66" width="60" height="138" fill="none" stroke={lineStroke} strokeWidth="1.2" />
-      <line x1="14" y1="68" x2="406" y2="68" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.4" />
-      <line x1="14" y1="202" x2="406" y2="202" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.4" />
+    <svg viewBox="0 0 460 296" className={`w-full h-auto rounded-xs border ${darkMode ? 'border-[#262C3C]' : 'border-[#D5D0C4]'}`}>
+      <rect x="0" y="0" width="460" height="296" fill={pitchFill} />
+      {[0, 2, 4, 6, 8].map((idx) => (
+        <rect
+          key={`stripe-${idx}`}
+          x={16 + idx * 42.8}
+          y="16"
+          width="42.8"
+          height="264"
+          fill={pitchStripe}
+          fillOpacity="0.65"
+        />
+      ))}
+      <rect x="16" y="16" width="428" height="264" fill="none" stroke={lineStroke} strokeWidth="1.3" />
+      <line x1="230" y1="16" x2="230" y2="280" stroke={lineStroke} strokeWidth="1.2" />
+      <circle cx="230" cy="148" r="34" fill="none" stroke={lineStroke} strokeWidth="1.2" />
+      <circle cx="230" cy="148" r="2" fill={lineStroke} />
+      <rect x="16" y="72" width="64" height="152" fill="none" stroke={lineStroke} strokeWidth="1.2" />
+      <rect x="380" y="72" width="64" height="152" fill="none" stroke={lineStroke} strokeWidth="1.2" />
+      <line x1="16" y1="76" x2="444" y2="76" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.4" />
+      <line x1="16" y1="220" x2="444" y2="220" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.4" />
 
-      {squad.map((p) => {
-        const cx = 14 + (p.formationPos.x / 100) * 392;
-        const cy = 14 + (p.formationPos.y / 68) * 242;
-        const active = p.id === selectedId;
+      {formation.slots.map((slot) => {
+        const cx = 16 + (slot.x / 100) * 428;
+        const cy = 16 + (slot.y / 68) * 264;
+        const assignedId = lineup[slot.slotId];
+        const player = playersById.get(assignedId);
+        const active = slot.slotId === activeSlotId;
+        const shortName = (player?.shortName || player?.name?.split(' ').slice(-1)[0] || assignedId || slot.label).slice(0, 11);
+
         return (
-          <g key={p.id} onClick={() => onSelect(p.id)} className="cursor-pointer">
+          <g
+            key={slot.slotId}
+            onClick={() => onSelectSlot(slot.slotId, assignedId)}
+            className="cursor-pointer"
+          >
             <circle
               cx={cx}
               cy={cy}
-              r="15"
+              r="14.5"
               fill={active ? accentHex : darkMode ? '#14181F' : '#FFFFFF'}
-              stroke={active ? (darkMode ? '#ECEAE4' : '#14171C') : darkMode ? '#3A4252' : '#B8B6AE'}
-              strokeWidth={active ? '2' : '1.4'}
+              stroke={active ? (darkMode ? '#F4F2EC' : '#111318') : darkMode ? '#3A4252' : '#949087'}
+              strokeWidth={active ? '2.1' : '1.4'}
             />
             <text
               x={cx}
-              y={cy + 3.5}
+              y={cy + 3.2}
               textAnchor="middle"
-              fill={active ? (darkMode ? '#090C0B' : '#FFFFFF') : darkMode ? '#ECEAE4' : '#14171C'}
-              fontSize="9.5"
+              fill={active ? '#FFFFFF' : darkMode ? '#ECEAE4' : '#111318'}
+              fontSize="8.5"
               fontFamily="JetBrains Mono, monospace"
               fontWeight="700"
             >
-              {p.position}
+              {slot.label}
             </text>
             <text
               x={cx}
-              y={cy + 26}
+              y={cy + 24}
               textAnchor="middle"
-              fill={active ? accentHex : darkMode ? '#868F9E' : '#5E6673'}
-              fontSize="8.5"
+              fill={active ? accentHex : darkMode ? '#CBD5E1' : '#1E293B'}
+              stroke={pitchFill}
+              strokeWidth="3"
+              strokeLinejoin="round"
+              paintOrder="stroke"
+              fontSize="8.2"
               fontFamily="JetBrains Mono, monospace"
               fontWeight="600"
             >
-              {p.id}
+              {shortName}
             </text>
           </g>
         );
       })}
 
       <text
-        x="402"
-        y="265"
+        x="440"
+        y="291"
         textAnchor="end"
         fill={darkMode ? '#7B8496' : '#646C7A'}
-        fontSize="8.5"
+        fontSize="8.2"
         fontFamily="JetBrains Mono"
       >
-        SELECT POSITION · 4-3-3 ATTACK →
+        CLICK ANY SLOT TO INSPECT OR SWAP · {formation.label} ATTACK →
       </text>
     </svg>
   );
@@ -83,7 +119,7 @@ export function OverviewView() {
   const {
     theme,
     darkMode,
-    footballSquad,
+    allStudioPlayers,
     selectedAthleteId,
     setSelectedAthleteId,
     activePlayer,
@@ -92,12 +128,62 @@ export function OverviewView() {
     workloadData,
     benchmarkTier,
     setBenchmarkTier,
+    formationKey,
+    setFormationKey,
+    activeFormation,
+    activeLineup,
+    assignPlayerToSlot,
+    resetFormationLineup,
     importCSVText,
     navigateTo,
     openCopilotWithQuestion
   } = usePerformance();
 
   const fileInputRef = useRef(null);
+  const [selectedSlotId, setSelectedSlotId] = useState(() => activeFormation.slots[9]?.slotId || activeFormation.slots[0].slotId);
+
+  // Keep selectedSlotId valid whenever user switches formation
+  useEffect(() => {
+    const valid = activeFormation.slots.some((s) => s.slotId === selectedSlotId);
+    if (!valid) {
+      const matchedSlot =
+        activeFormation.slots.find((s) => activeLineup[s.slotId] === selectedAthleteId) ||
+        activeFormation.slots[activeFormation.slots.length - 1] ||
+        activeFormation.slots[0];
+      if (matchedSlot) {
+        setSelectedSlotId(matchedSlot.slotId);
+        const slotPlayerId = activeLineup[matchedSlot.slotId];
+        if (slotPlayerId) setSelectedAthleteId(slotPlayerId);
+      }
+    }
+  }, [activeFormation, selectedSlotId, activeLineup, selectedAthleteId, setSelectedAthleteId]);
+
+  const playersById = useMemo(
+    () => new Map(allStudioPlayers.map((p) => [p.id, p])),
+    [allStudioPlayers]
+  );
+
+  const activeSlot = useMemo(
+    () => activeFormation.slots.find((s) => s.slotId === selectedSlotId) || activeFormation.slots[0],
+    [activeFormation, selectedSlotId]
+  );
+
+  const handleSelectSlot = (slotId, playerId) => {
+    setSelectedSlotId(slotId);
+    if (playerId) setSelectedAthleteId(playerId);
+  };
+
+  const handleFormationChange = (nextKey) => {
+    setFormationKey(nextKey);
+    const nextForm = FORMATIONS[nextKey];
+    if (nextForm?.slots?.length) {
+      const targetSlot = nextForm.slots[nextForm.slots.length - 1];
+      setSelectedSlotId(targetSlot.slotId);
+      const nextDefaults = buildDefaultFormationLineup(nextForm.id, allStudioPlayers);
+      const nextPlayerId = nextDefaults[targetSlot.slotId];
+      if (nextPlayerId) setSelectedAthleteId(nextPlayerId);
+    }
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -133,15 +219,23 @@ export function OverviewView() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.goldBg}`}>
-              Real Data: Euro 2024 ({statsbombData.metadata.qualifiedOutfieldPlayers} Players)
+              Full Pool: {allStudioPlayers.length} Players (166 Euro 2024 + S&amp;C Templates)
             </span>
-            <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
-              Template Lab: Club S&amp;C Cohort (n={footballSquad.length})
-            </span>
+            {activePlayer.isSimulatedBenchmark && (
+              <span
+                className={`px-2 py-0.5 rounded border text-[11px] font-mono ${
+                  darkMode
+                    ? 'bg-[#2C2418] border-[#594420] text-[#E6C07B]'
+                    : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
+                }`}
+              >
+                Lab Metrics: Benchmark / Demo
+              </span>
+            )}
           </div>
-          <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">Squad Overview</h2>
+          <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">Squad Overview &amp; Tactical Formations</h2>
           <p className={`text-sm mt-1 max-w-2xl ${theme.muted}`}>
-            Position-specific physical testing benchmarks (FIFA Training Centre, PubMed, Buchheit, Opar &amp; Timmins), Matchday microcycle load, and Euro 2024 event scouting.
+            Switch dynamically across 5 tactical formations, assign any of the {allStudioPlayers.length} players to any slot, and inspect position-calibrated FIFA GPS &amp; S&amp;C benchmarks.
           </p>
         </div>
 
@@ -181,7 +275,7 @@ export function OverviewView() {
           <button
             onClick={() =>
               openCopilotWithQuestion(
-                `Give an executive football scouting & physical benchmark brief for ${selectedAthleteId} (${activePlayer.exactRole}).`
+                `Give an executive football scouting & physical benchmark brief for ${activePlayer.name} (${activePlayer.exactRole}).`
               )
             }
             className={`px-3 py-2 rounded-lg border text-xs font-medium flex items-center gap-1.5 ${theme.surface} ${theme.hover}`}
@@ -192,40 +286,98 @@ export function OverviewView() {
         </div>
       </div>
 
-      {/* Main Formation + Selected Role Brief (Editorial Plate) */}
-      <section className={`rounded-xs border border-t-2 border-t-[#E11D48] overflow-hidden ${theme.surface}`}>
+      {/* Main Formation Switcher + Interactive 10-Slot Pitch + Slot Player Picker */}
+      <section className={`rounded-xs border border-t-2 border-t-[#E11D48] overflow-visible ${theme.surface}`}>
         <div className={`grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x ${theme.divider}`}>
-          <div className="xl:col-span-6 p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold">4-3-3 Club S&amp;C Cohort Map</span>
-              <span className={`font-mono text-[11px] ${theme.muted}`}>De-identified template</span>
+          <div className="xl:col-span-6 p-5 space-y-3.5">
+            {/* Formation Switcher Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Formation Switcher">
+                {FORMATION_KEYS.map((fKey) => (
+                  <button
+                    key={fKey}
+                    type="button"
+                    onClick={() => handleFormationChange(fKey)}
+                    className={`px-2.5 py-1 rounded-xs border text-xs font-mono font-semibold transition-colors ${
+                      activeFormation.id === fKey
+                        ? theme.goldButton
+                        : `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
+                    }`}
+                  >
+                    {fKey}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => resetFormationLineup(activeFormation.id)}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-xs border text-[11px] font-mono ${theme.surfaceSubtle} ${theme.hover} ${theme.muted}`}
+                title="Restore default XI for this formation"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset XI</span>
+              </button>
             </div>
+
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="font-semibold">
+                {activeFormation.label} Tactical Map · <span className={theme.muted}>{activeFormation.style}</span>
+              </span>
+              <span className={`font-mono ${theme.muted}`}>
+                Active Slot: <strong className={theme.goldText}>{activeSlot.label}</strong> ({activeSlot.posGroup})
+              </span>
+            </div>
+
             <FormationPitchSelector
-              squad={footballSquad}
-              selectedId={selectedAthleteId}
-              onSelect={setSelectedAthleteId}
+              formation={activeFormation}
+              lineup={activeLineup}
+              playersById={playersById}
+              activeSlotId={activeSlot.slotId}
+              onSelectSlot={handleSelectSlot}
               darkMode={darkMode}
               accentHex={theme.accentHex}
             />
+
+            {/* Slot Assignment Picker (Search + Filter across ALL 172 players) */}
+            <div className={`pt-2 border-t ${theme.divider}`}>
+              <PlayerSearchPicker
+                players={allStudioPlayers}
+                value={activeLineup[activeSlot.slotId] || selectedAthleteId}
+                onChange={(nextPlayerId) => assignPlayerToSlot(activeFormation.id, activeSlot.slotId, nextPlayerId)}
+                label={`Assign Player to Slot ${activeSlot.label} (${activeSlot.posGroup})`}
+                accentHex={theme.accentHex}
+                placeholder="Search any of 166 Euro 2024 or template players..."
+                ariaLabel={`Assign player to ${activeSlot.label}`}
+              />
+            </div>
           </div>
 
           <div className="xl:col-span-6 p-5 sm:p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className={`font-mono text-xs font-semibold ${theme.goldText}`}>
-                  {activePlayer.id} · {activePlayer.exactRole}
+                  {activePlayer.name} · {activePlayer.exactRole} ({activePlayer.position})
                 </span>
-                <span className={`px-2 py-0.5 rounded border text-[11px] font-medium ${theme.tag}`}>
-                  {activePlayer.readinessFlag}
+                <span
+                  className={`px-2 py-0.5 rounded border text-[11px] font-mono font-medium ${
+                    activePlayer.isSimulatedBenchmark
+                      ? darkMode
+                        ? 'bg-[#2C2418] border-[#594420] text-[#E6C07B]'
+                        : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
+                      : theme.tag
+                  }`}
+                >
+                  {activePlayer.dataOrigin}
                 </span>
               </div>
 
               <div>
                 <h3 className="font-serif text-2xl tabular-nums">
-                  Role-Fit Index: <span className={theme.goldText}>{benchmarkCard.roleFitScore}/100</span>
+                  Physical Benchmark Fit: <span className={theme.goldText}>{benchmarkCard.roleFitScore}/100</span>
                 </h3>
                 <p className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
-                  {activePlayer.age} yrs · {activePlayer.heightCm} cm · {activePlayer.massKg} kg · {activePlayer.foot} foot · {activePlayer.tier}
+                  {activePlayer.team} · {activePlayer.tier}
+                  {typeof activePlayer.minutes === 'number' ? ` · ${activePlayer.minutes} min (${activePlayer.matches} matches)` : ''}
                 </p>
               </div>
 
@@ -233,6 +385,7 @@ export function OverviewView() {
                 {activePlayer.summary}
               </p>
               <p className={`text-xs ${theme.muted}`}>{activePlayer.scoutVerdict}</p>
+
               {(devGaps.length > 0 || benchmarkCard.nordbordAsym.pct >= 10) && (
                 <div className={`px-3 py-2 rounded-lg border text-xs leading-snug ${
                   darkMode
@@ -280,6 +433,12 @@ export function OverviewView() {
               >
                 <span>Open Euro 2024 Scouting</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => navigateTo('physical')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+              >
+                <span>SkillCorner Physical &amp; Off-Ball</span>
               </button>
               <button
                 onClick={() => navigateTo('testing')}

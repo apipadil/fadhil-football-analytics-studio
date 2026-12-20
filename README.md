@@ -42,15 +42,16 @@ This application enforces an explicit separation between **real public tournamen
 
 | Application Tabs | Data Classification | Source & Scope |
 | :--- | :--- | :--- |
-| **Player Scouting & Screener** (`PlayerScoutingStudio`, `TournamentScreener`, `A4 Scouting Brief`) | **Real Public Match Data** | **Hudl StatsBomb Open Data** — UEFA Euro 2024 (`51 matches`, `187,924 events`, `166 outfield players >= 270 min`), reproducible via `npm run etl:statsbomb`. |
-| **Physical Testing & Matchday Load Labs** (`OverviewView`, `TestingLab`, `MatchdayLoadLab`) | **Template / Illustrative Benchmark** | Peer-reviewed positional reference bands (FIFA Training Centre, Di Salvo 2007, Bradley 2009, Bangsbo 2008, Buchheit 2010, Haugen 2014, Opar 2015, Timmins 2016, Nimphius 2016) paired with a de-identified Club S&C template cohort and local UTF-8 CSV uploader (`date,athlete_id,test,value,unit`). |
+| **Player Scouting & Screener** (`PlayerScoutingStudio`, `TournamentScreener`, `A4 Scouting Brief`) | **Real Public Match Data** | **Hudl StatsBomb Open Data** — UEFA Euro 2024 (`51 matches`, `187,924 events`, `166 outfield players >= 270 min`), on-demand per-player Event Pitch JSONs (`public/data/events/<id>.json`), reproducible via `npm run etl:statsbomb`. |
+| **Physical & Off-Ball Intelligence** (`SkillCornerLab`) | **Real Public Tracking Data** | **SkillCorner Open Data** — Australia A-League Men 2024/25 (`406 player-role profiles`, `385 with Off-Ball Runs`, `13 clubs`), lazy-loaded from `public/data/skillcorner/aleague_2024_2025.json` (`PSV99`, `HSR`, `Sprint Distance`, `Total Distance`, `Off-Ball Runs/30m TIP`), reproducible via `npm run etl:skillcorner`. |
+| **Squad Overview, Physical Testing & Matchday/NordBord Labs** (`OverviewView`, `TestingLab`, `MatchdayLoadLab`) | **Benchmark / Demo + Local Client Input** | All 166 Euro 2024 players + 6 club templates unlocked with dynamic 5-formation switcher (`4-3-3`, `4-2-3-1`, `3-5-2`, `3-4-3`, `4-4-2`), reusable Search + Filter player picker, explicit `Benchmark / Demo` badges for non-public club lab values, and local client-side test/NordBord/CSV logging. |
 
 ---
 
 ## Architecture, Performance & Verification
 
 - **Frontend Stack:** React 19, Vite 6, Tailwind CSS 4, Recharts, `lucide-react`.
-- **Code-Splitting & Chunk Budget:** Route-level `React.lazy` (including deferred modals/drawer) plus `manualChunks` (`vite.config.js`) keeping the main entry chunk `< 90 KiB` (`82.00 KiB` verified) and every production JS chunk `< 500 KiB` (13 chunks, largest `418.27 KiB`), enforced automatically by `npm run verify:chunks`.
+- **Code-Splitting & Chunk Budget:** Route-level `React.lazy` (including `SkillCornerLab` and deferred modals/drawer) plus `manualChunks` (`vite.config.js`) keeping every production JS chunk `< 500 KiB` (15 chunks, entry `91.85 KiB`, largest `418.27 KiB`), with SkillCorner tracking JSON and 166 per-player Event Pitch JSONs lazy-fetched on demand and cached in memory.
 - **Automated Integrity & Unit Tests (`npm run verify`):** Validates StatsBomb dataset schema (`51 matches`, `166 screenerPlayers`), deduplicated cohort `SWC`/`MDC95` math, gapless EWMA ACWR risk bands and peak-microcycle simulation, strict CSV duplicate/unit guards, screener filtering/sorting, role-eligible cohort scoring, cross-position similarity guards, and truthful plain-English cohort-ranked verdicts.
 - **CI/CD Pipeline:** Every push to `main` runs `ci.yml` (integrity tests + production build + chunk budget gate) and deploys automatically to GitHub Pages via `deploy.yml`.
 

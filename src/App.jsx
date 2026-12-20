@@ -22,6 +22,9 @@ const TestingLab = lazy(() =>
 const PlayerScoutingStudio = lazy(() =>
   import('./components/PlayerScoutingStudio').then((m) => ({ default: m.PlayerScoutingStudio }))
 );
+const SkillCornerLab = lazy(() =>
+  import('./components/SkillCornerLab').then((m) => ({ default: m.SkillCornerLab }))
+);
 const MatchdayLoadLab = lazy(() =>
   import('./components/MatchdayLoadLab').then((m) => ({ default: m.MatchdayLoadLab }))
 );
@@ -112,6 +115,7 @@ function StudioShell() {
           {activeSection === 'overview' && <OverviewView />}
           {activeSection === 'testing' && <TestingLab />}
           {activeSection === 'scouting' && <PlayerScoutingStudio />}
+          {activeSection === 'physical' && <SkillCornerLab />}
           {activeSection === 'load' && <MatchdayLoadLab />}
           {activeSection === 'dossier' && <DossierView />}
         </Suspense>

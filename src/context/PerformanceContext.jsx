@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import statsbombData from '../data/statsbombEuro2024.json';
 import {
   getThemeTokens,
   FOOTBALL_SQUAD,
@@ -14,6 +15,15 @@ import {
   computeWorkloadMetrics,
   askFootballAnalyst
 } from '../services/footballAnalytics.js';
+import {
+  FORMATIONS,
+  buildUnifiedStudioPlayers,
+  buildStudioPlayerProfile,
+  buildDefaultFormationLineup,
+  synthesizeBenchmarkTestsForPlayer,
+  synthesizeBenchmarkWorkloadForPlayer,
+  synthesizeBenchmarkMobilityForPlayer
+} from '../services/playerLabSynthesis.js';
 
 const PerformanceContext = createContext(null);
 
@@ -72,7 +82,20 @@ export function PerformanceProvider({ children }) {
   const [datasetSource, setDatasetSource] = useState(() =>
     loadStorage('ffps_dataset_source_v2', 'Synthetic Football Squad Cohort (n=6 Outfield Roles)')
   );
-  const [selectedAthleteId, setSelectedAthleteId] = useState('FB-01');
+  const [customLabProfiles, setCustomLabProfiles] = useState(() =>
+    loadStorage('ffps_custom_lab_profiles_v1', {})
+  );
+  const [formationKey, setFormationKey] = useState(() =>
+    loadStorage('ffps_formation_key_v1', '4-3-3')
+  );
+  const [formationLineups, setFormationLineups] = useState(() =>
+    loadStorage('ffps_formation_lineups_v1', {})
+  );
+  const defaultYamalId = useMemo(() => {
+    const yamal = (statsbombData.screenerPlayers || []).find((p) => p.name.includes('Lamine Yamal'));
+    return yamal?.id || 'FB-01';
+  }, []);
+  const [selectedAthleteId, setSelectedAthleteId] = useState(() => defaultYamalId);
   const [comparePlayerId, setComparePlayerId] = useState('FB-02');
   const [selectedTestKey, setSelectedTestKey] = useState('10 m Sprint|s');
 
@@ -87,6 +110,9 @@ export function PerformanceProvider({ children }) {
   useEffect(() => saveStorage('ffps_gemini_key', apiKey), [apiKey]);
   useEffect(() => saveStorage('ffps_football_tests_v2', testResults), [testResults]);
   useEffect(() => saveStorage('ffps_dataset_source_v2', datasetSource), [datasetSource]);
+  useEffect(() => saveStorage('ffps_custom_lab_profiles_v1', customLabProfiles), [customLabProfiles]);
+  useEffect(() => saveStorage('ffps_formation_key_v1', formationKey), [formationKey]);
+  useEffect(() => saveStorage('ffps_formation_lineups_v1', formationLineups), [formationLineups]);
   useEffect(() => saveStorage('ffps_copilot_messages_v2', copilotMessages.slice(-30)), [copilotMessages]);
 
   useEffect(() => {
@@ -130,33 +156,58 @@ export function PerformanceProvider({ children }) {
 
   const theme = useMemo(() => getThemeTokens(darkMode), [darkMode]);
 
-  const athleteIds = useMemo(() => {
-    const ids = Array.from(new Set(testResults.map((r) => r.athlete_id))).sort();
-    return ids.length ? ids : ['FB-01'];
-  }, [testResults]);
+  const euroPlayers = statsbombData.screenerPlayers || [];
 
-  const effectiveAthleteId = athleteIds.includes(selectedAthleteId) ? selectedAthleteId : athleteIds[0];
+  const allStudioPlayers = useMemo(
+    () => buildUnifiedStudioPlayers(FOOTBALL_SQUAD, euroPlayers, testResults, customLabProfiles),
+    [euroPlayers, testResults, customLabProfiles]
+  );
 
-  const activePlayer = useMemo(() => {
-    return (
-      FOOTBALL_SQUAD.find((p) => p.id === effectiveAthleteId) || {
-        ...FOOTBALL_SQUAD[0],
-        id: effectiveAthleteId,
-        codeName: `${effectiveAthleteId} · Custom CSV Player`,
-        exactRole: 'Uploaded Football Athlete'
-      }
-    );
-  }, [effectiveAthleteId]);
+  const athleteIds = useMemo(() => allStudioPlayers.map((p) => p.id), [allStudioPlayers]);
+
+  const effectiveAthleteId = useMemo(
+    () => (allStudioPlayers.some((p) => p.id === selectedAthleteId) ? selectedAthleteId : allStudioPlayers[0]?.id || 'FB-01'),
+    [allStudioPlayers, selectedAthleteId]
+  );
+
+  const rawSelectedCatalogItem = useMemo(
+    () => allStudioPlayers.find((p) => p.id === effectiveAthleteId) || allStudioPlayers[0],
+    [allStudioPlayers, effectiveAthleteId]
+  );
+
+  const realAthleteRows = useMemo(
+    () => testResults.filter((r) => r.athlete_id === effectiveAthleteId),
+    [testResults, effectiveAthleteId]
+  );
+
+  const hasRealTestRows = realAthleteRows.length > 0;
+
+  const activePlayer = useMemo(
+    () =>
+      buildStudioPlayerProfile(
+        rawSelectedCatalogItem,
+        FOOTBALL_SQUAD,
+        customLabProfiles[effectiveAthleteId],
+        hasRealTestRows
+      ),
+    [rawSelectedCatalogItem, customLabProfiles, effectiveAthleteId, hasRealTestRows]
+  );
 
   const activePositionSpec = useMemo(
     () => POSITION_BENCHMARKS[activePlayer.position] || POSITION_BENCHMARKS.FB,
     [activePlayer.position]
   );
 
-  const athleteRows = useMemo(
-    () => testResults.filter((r) => r.athlete_id === effectiveAthleteId),
-    [testResults, effectiveAthleteId]
-  );
+  // Use real/logged rows when present; otherwise deterministically synthesize positional Benchmark/Demo series
+  const athleteRows = useMemo(() => {
+    if (hasRealTestRows) return realAthleteRows;
+    return synthesizeBenchmarkTestsForPlayer(activePlayer);
+  }, [hasRealTestRows, realAthleteRows, activePlayer]);
+
+  const effectiveTestPool = useMemo(() => {
+    if (hasRealTestRows) return testResults;
+    return [...testResults, ...athleteRows];
+  }, [hasRealTestRows, testResults, athleteRows]);
 
   const availableTests = useMemo(() => {
     const seen = new Map();
@@ -177,28 +228,88 @@ export function PerformanceProvider({ children }) {
     () =>
       computeSeriesStats(
         athleteRows,
-        testResults,
+        effectiveTestPool,
         activeTestName,
         activeTestUnit,
         activePlayer.position,
         benchmarkTier
       ),
-    [athleteRows, testResults, activeTestName, activeTestUnit, activePlayer.position, benchmarkTier]
+    [athleteRows, effectiveTestPool, activeTestName, activeTestUnit, activePlayer.position, benchmarkTier]
   );
 
   const benchmarkCard = useMemo(
-    () => computePlayerBenchmarkCard(activePlayer, testResults, benchmarkTier),
-    [activePlayer, testResults, benchmarkTier]
+    () => computePlayerBenchmarkCard(activePlayer, effectiveTestPool, benchmarkTier),
+    [activePlayer, effectiveTestPool, benchmarkTier]
   );
 
   const workloadData = useMemo(() => {
-    const raw = FOOTBALL_WORKLOAD[effectiveAthleteId] || FOOTBALL_WORKLOAD['FB-01'];
+    const raw =
+      FOOTBALL_WORKLOAD[effectiveAthleteId] ||
+      synthesizeBenchmarkWorkloadForPlayer(activePlayer);
     return computeWorkloadMetrics(raw);
-  }, [effectiveAthleteId]);
+  }, [effectiveAthleteId, activePlayer]);
 
   const mobilityScreen = useMemo(
-    () => FOOTBALL_MOBILITY_SCREEN[effectiveAthleteId] || FOOTBALL_MOBILITY_SCREEN['FB-01'],
-    [effectiveAthleteId]
+    () =>
+      FOOTBALL_MOBILITY_SCREEN[effectiveAthleteId] ||
+      synthesizeBenchmarkMobilityForPlayer(activePlayer),
+    [effectiveAthleteId, activePlayer]
+  );
+
+  const activeFormation = useMemo(
+    () => FORMATIONS[formationKey] || FORMATIONS['4-3-3'],
+    [formationKey]
+  );
+
+  const activeLineup = useMemo(() => {
+    const defaults = buildDefaultFormationLineup(activeFormation.id, allStudioPlayers);
+    const saved = formationLineups[activeFormation.id] || {};
+    return { ...defaults, ...saved };
+  }, [activeFormation.id, allStudioPlayers, formationLineups]);
+
+  const assignPlayerToSlot = useCallback(
+    (formId, slotId, playerId) => {
+      setFormationLineups((prev) => ({
+        ...prev,
+        [formId]: {
+          ...(prev[formId] || {}),
+          [slotId]: playerId
+        }
+      }));
+      setSelectedAthleteId(playerId);
+      const picked = allStudioPlayers.find((p) => p.id === playerId);
+      if (picked) {
+        showToast(`Assigned ${picked.name} to ${slotId} (${formId}).`, 'info');
+      }
+    },
+    [allStudioPlayers, showToast]
+  );
+
+  const resetFormationLineup = useCallback(
+    (formId) => {
+      setFormationLineups((prev) => {
+        const next = { ...prev };
+        delete next[formId];
+        return next;
+      });
+      showToast(`Restored default Euro 2024 XI for ${formId}.`, 'info');
+    },
+    [showToast]
+  );
+
+  const saveCustomLabProfile = useCallback(
+    (playerId, patch) => {
+      setCustomLabProfiles((prev) => ({
+        ...prev,
+        [playerId]: {
+          ...(prev[playerId] || {}),
+          ...patch,
+          updatedAt: Date.now()
+        }
+      }));
+      showToast(`Saved local S&C profile override for ${playerId}.`, 'success');
+    },
+    [showToast]
   );
 
   const importCSVText = useCallback(
@@ -367,6 +478,16 @@ export function PerformanceProvider({ children }) {
     toast,
     showToast,
     footballSquad: FOOTBALL_SQUAD,
+    allStudioPlayers,
+    hasRealTestRows,
+    customLabProfiles,
+    saveCustomLabProfile,
+    formationKey,
+    setFormationKey,
+    activeFormation,
+    activeLineup,
+    assignPlayerToSlot,
+    resetFormationLineup,
     testResults,
     datasetSource,
     athleteIds,

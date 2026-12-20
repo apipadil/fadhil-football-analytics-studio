@@ -27,6 +27,15 @@ import {
   findSimilarPlayers,
   generateScoutingVerdict
 } from '../src/utils/scoutingIntelligence.js';
+import {
+  FORMATIONS,
+  FORMATION_KEYS,
+  buildUnifiedStudioPlayers,
+  buildDefaultFormationLineup,
+  buildStudioPlayerProfile,
+  synthesizeBenchmarkTestsForPlayer,
+  synthesizeBenchmarkWorkloadForPlayer
+} from '../src/services/playerLabSynthesis.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const sbPath = path.resolve(__dirname, '../src/data/statsbombEuro2024.json');
@@ -340,12 +349,57 @@ for (const sp of sb.screenerPlayers) {
   }
 }
 
+// 7. Verify SkillCorner Open Data A-League 2024/25 JSON integrity
+const scPath = path.resolve(__dirname, '../public/data/skillcorner/aleague_2024_2025.json');
+if (!fs.existsSync(scPath)) {
+  throw new Error(`Missing SkillCorner dataset JSON: ${scPath}`);
+}
+const sc = JSON.parse(fs.readFileSync(scPath, 'utf-8'));
+if (!Array.isArray(sc.players) || sc.players.length < 300) {
+  throw new Error(`Expected >= 300 SkillCorner player profiles, got ${sc.players?.length}`);
+}
+if (!sc.metadata?.source?.includes('SkillCorner') || !sc.metadata?.repositoryUrl?.includes('SkillCorner/opendata')) {
+  throw new Error('Missing SkillCorner attribution metadata');
+}
+for (const sp of sc.players.slice(0, 25)) {
+  if (typeof sp.physical?.psv99 !== 'number' || typeof sp.physical?.totalDistM !== 'number') {
+    throw new Error(`Malformed SkillCorner physical metrics on ${sp.name}`);
+  }
+}
+
+// 8. Verify 5 dynamic formations + unified 172-player lab synthesis
+const requiredFormations = ['4-3-3', '4-2-3-1', '3-5-2', '3-4-3', '4-4-2'];
+for (const fk of requiredFormations) {
+  if (!FORMATION_KEYS.includes(fk) || FORMATIONS[fk]?.slots?.length !== 10) {
+    throw new Error(`Formation ${fk} missing or does not have 10 outfield slots`);
+  }
+}
+const unifiedCatalog = buildUnifiedStudioPlayers(FOOTBALL_SQUAD, sb.screenerPlayers, INITIAL_FOOTBALL_TESTS);
+if (unifiedCatalog.length < sb.screenerPlayers.length + FOOTBALL_SQUAD.length) {
+  throw new Error(`Expected >= 172 unified players, got ${unifiedCatalog.length}`);
+}
+for (const fk of requiredFormations) {
+  const lineup = buildDefaultFormationLineup(fk, unifiedCatalog);
+  if (Object.keys(lineup).length !== 10) {
+    throw new Error(`Lineup for ${fk} failed to fill 10 slots`);
+  }
+}
+const synthProfile = buildStudioPlayerProfile(yamal, FOOTBALL_SQUAD, null, false);
+const synthTests = synthesizeBenchmarkTestsForPlayer(synthProfile);
+const synthWl = computeWorkloadMetrics(synthesizeBenchmarkWorkloadForPlayer(synthProfile));
+if (!synthProfile.isSimulatedBenchmark || synthTests.length < 24 || !synthWl.latest?.acwr) {
+  throw new Error('Benchmark/Demo player synthesis check failed');
+}
+
 console.log('INTEGRITY_CHECK_PASSED', {
   statsbombMatches: sb.metadata.matchesProcessed,
   statsbombEvents: sb.metadata.totalEventsProcessed,
   statsbombFeaturedPlayers: sb.players.length,
   statsbombQualifiedPool: sb.metadata.qualifiedOutfieldPlayers,
   screenerPlayers: sb.screenerPlayers.length,
+  skillcornerProfiles: sc.players.length,
+  unifiedStudioPlayers: unifiedCatalog.length,
+  formationsVerified: requiredFormations.length,
   spainWingersMatched: wingers.length,
   nonFeaturedResolved: resolvedComp.name,
   rolePresets: ROLE_PRESETS.length,

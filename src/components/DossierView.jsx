@@ -21,6 +21,7 @@ import {
   findSimilarPlayers,
   generateScoutingVerdict
 } from '../utils/scoutingIntelligence.js';
+import { PlayerSearchPicker } from './PlayerSearchPicker';
 
 export function DossierView() {
   const { theme, darkMode, showToast } = usePerformance();
@@ -152,18 +153,17 @@ export function DossierView() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 no-print">
-              <select
-                value={briefPlayer.id}
-                onChange={(e) => setBriefPlayerId(e.target.value)}
-                aria-label="Select Euro 2024 player for A4 brief"
-                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium outline-none max-w-[240px] ${theme.input}`}
-              >
-                {screenerPlayers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    [{p.position}] {p.name} — {p.team} ({p.minutes}m)
-                  </option>
-                ))}
-              </select>
+              <div className="w-60">
+                <PlayerSearchPicker
+                  players={screenerPlayers}
+                  value={briefPlayer.id}
+                  onChange={setBriefPlayerId}
+                  compact
+                  align="right"
+                  placeholder="Search player for A4 brief..."
+                  ariaLabel="Select Euro 2024 player for A4 brief"
+                />
+              </div>
               <button
                 onClick={handleCopyBrief}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${

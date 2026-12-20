@@ -36,6 +36,7 @@ import {
   inferDefaultRolePreset
 } from '../utils/scoutingIntelligence.js';
 import { TournamentScreener } from './TournamentScreener';
+import { PlayerSearchPicker } from './PlayerSearchPicker';
 
 // Module-level in-memory cache for on-demand per-player Event Pitch JSON files
 const EVENT_PITCH_CACHE = new Map();
@@ -708,28 +709,21 @@ export function PlayerScoutingStudio() {
         </section>
       )}
 
-      {/* Player A vs Player B Selector */}
+      {/* Player A vs Player B Selector (Search + Filter) */}
       <div
         ref={comparisonTopRef}
-        className={`p-4 rounded-xs border grid grid-cols-1 md:grid-cols-12 gap-4 items-center scroll-mt-6 ${theme.surface}`}
+        className={`p-4 rounded-xs border grid grid-cols-1 md:grid-cols-12 gap-4 items-end scroll-mt-6 ${theme.surface}`}
       >
-        <div className="md:col-span-5 space-y-1.5">
-          <label className="flex items-center gap-2 text-xs font-medium">
-            <span className="w-2.5 h-2.5 rounded-xs inline-block" style={{ backgroundColor: theme.accentHex }} />
-            <span>Primary Target (Event Pitch · {allPlayers.length} Euro 2024 Pool)</span>
-          </label>
-          <select
+        <div className="md:col-span-5">
+          <PlayerSearchPicker
+            players={allPlayers}
             value={primary.id}
-            onChange={(e) => handleSelectPrimary(e.target.value)}
-            aria-label="Primary Target (Event Pitch)"
-            className={`w-full px-3 py-2 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
-          >
-            {allPlayers.map((p) => (
-              <option key={p.id} value={p.id}>
-                [{p.position}] {p.name} — {p.team} ({p.minutes}m)
-              </option>
-            ))}
-          </select>
+            onChange={handleSelectPrimary}
+            label={`Primary Target (Event Pitch · ${allPlayers.length} Euro 2024 Pool)`}
+            accentHex={theme.accentHex}
+            placeholder="Search player, nation, or role..."
+            ariaLabel="Primary Target (Event Pitch)"
+          />
         </div>
 
         <div className="md:col-span-2 flex justify-center">
@@ -738,7 +732,7 @@ export function PlayerScoutingStudio() {
             onClick={handleSwapPlayers}
             disabled={!canSwap}
             title={canSwap ? 'Swap Player A and Player B' : 'Select two different players to swap'}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors ${
               canSwap
                 ? `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
                 : `${theme.surfaceSubtle} opacity-45 cursor-not-allowed ${theme.muted}`
@@ -749,23 +743,17 @@ export function PlayerScoutingStudio() {
           </button>
         </div>
 
-        <div className="md:col-span-5 space-y-1.5">
-          <label className="flex items-center gap-2 text-xs font-medium">
-            <span className="w-2.5 h-2.5 rounded-xs inline-block" style={{ backgroundColor: theme.compareHex }} />
-            <span>Comparison Player ({allPlayers.length} Euro 2024 Pool)</span>
-          </label>
-          <select
+        <div className="md:col-span-5">
+          <PlayerSearchPicker
+            players={allPlayers}
             value={compare.id}
-            onChange={(e) => setCompareId(e.target.value)}
-            aria-label="Comparison Player"
-            className={`w-full px-3 py-2 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
-          >
-            {allPlayers.map((p) => (
-              <option key={p.id} value={p.id}>
-                [{p.position}] {p.name} — {p.team} ({p.minutes}m)
-              </option>
-            ))}
-          </select>
+            onChange={setCompareId}
+            label={`Comparison Player (${allPlayers.length} Euro 2024 Pool)`}
+            accentHex={theme.compareHex}
+            placeholder="Search comparison player..."
+            align="right"
+            ariaLabel="Comparison Player"
+          />
         </div>
       </div>
 

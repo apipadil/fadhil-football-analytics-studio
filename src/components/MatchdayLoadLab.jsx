@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -13,12 +13,10 @@ import {
   ReferenceArea,
   ReferenceLine
 } from 'recharts';
-import { HeartPulse, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { HeartPulse, ShieldAlert, ShieldCheck, Save } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import {
   FOOTBALL_WORKLOAD,
-  FOOTBALL_SQUAD,
-  FOOTBALL_MOBILITY_SCREEN,
   POSITION_BENCHMARKS,
   STOP_REFERRAL_CRITERIA
 } from '../data/footballData.js';
@@ -27,40 +25,52 @@ import {
   simulateNextMicrocycle,
   computeBilateralAsymmetry
 } from '../services/footballAnalytics.js';
+import { synthesizeBenchmarkWorkloadForPlayer } from '../services/playerLabSynthesis.js';
+import { PlayerSearchPicker } from './PlayerSearchPicker';
 
 export function MatchdayLoadLab() {
   const {
     theme,
+    darkMode,
     loadTab,
     setLoadTab,
+    allStudioPlayers,
     selectedAthleteId,
     setSelectedAthleteId,
+    activePlayer,
+    mobilityScreen,
+    saveCustomLabProfile,
     showToast
   } = usePerformance();
 
-  const [workloadId, setWorkloadId] = useState(() =>
-    FOOTBALL_WORKLOAD[selectedAthleteId] ? selectedAthleteId : 'FB-01'
-  );
-  const screenId = FOOTBALL_SQUAD.some((p) => p.id === selectedAthleteId) ? selectedAthleteId : 'FB-01';
-
   const [simLoads, setSimLoads] = useState([520, 680, 260, 170, 780, 70, 0]);
-  const [leftN, setLeftN] = useState(382);
-  const [rightN, setRightN] = useState(337);
+  const [leftN, setLeftN] = useState(() => activePlayer.nordbord.leftN);
+  const [rightN, setRightN] = useState(() => activePlayer.nordbord.rightN);
   const [time505, setTime505] = useState(2.17);
   const [time10m, setTime10m] = useState(1.68);
 
-  const rawWorkload = FOOTBALL_WORKLOAD[workloadId] || FOOTBALL_WORKLOAD['FB-01'];
+  useEffect(() => {
+    setLeftN(activePlayer.nordbord.leftN);
+    setRightN(activePlayer.nordbord.rightN);
+  }, [activePlayer.id, activePlayer.nordbord.leftN, activePlayer.nordbord.rightN]);
+
+  const rawWorkload = useMemo(
+    () =>
+      FOOTBALL_WORKLOAD[selectedAthleteId] ||
+      synthesizeBenchmarkWorkloadForPlayer(activePlayer),
+    [selectedAthleteId, activePlayer]
+  );
   const workload = useMemo(() => computeWorkloadMetrics(rawWorkload), [rawWorkload]);
   const projected = useMemo(() => simulateNextMicrocycle(rawWorkload, simLoads), [rawWorkload, simLoads]);
 
-  const wlPlayer = FOOTBALL_SQUAD.find((p) => p.id === workloadId) || FOOTBALL_SQUAD[0];
-  const wlPosNorm = POSITION_BENCHMARKS[wlPlayer.position];
+  const wlPlayer = activePlayer;
+  const wlPosNorm = POSITION_BENCHMARKS[wlPlayer.position] || POSITION_BENCHMARKS.CM;
 
-  const screenPlayer = FOOTBALL_SQUAD.find((p) => p.id === screenId) || FOOTBALL_SQUAD[0];
-  const screenMobility = FOOTBALL_MOBILITY_SCREEN[screenId] || FOOTBALL_MOBILITY_SCREEN['FB-01'];
+  const screenPlayer = activePlayer;
+  const screenMobility = mobilityScreen;
   const playerNordAsym = computeBilateralAsymmetry(screenPlayer.nordbord.leftN, screenPlayer.nordbord.rightN);
   const playerNordRel = Number(
-    (((screenPlayer.nordbord.leftN + screenPlayer.nordbord.rightN) / 2) / screenPlayer.massKg).toFixed(2)
+    (((screenPlayer.nordbord.leftN + screenPlayer.nordbord.rightN) / 2) / (screenPlayer.massKg || 75)).toFixed(2)
   );
 
   const calcAsym = computeBilateralAsymmetry(leftN, rightN);
@@ -72,7 +82,21 @@ export function MatchdayLoadLab() {
   const handleLoadPlayerIntoCalc = () => {
     setLeftN(screenPlayer.nordbord.leftN);
     setRightN(screenPlayer.nordbord.rightN);
-    showToast(`Loaded ${screenPlayer.id} NordBord values (${screenPlayer.nordbord.leftN} / ${screenPlayer.nordbord.rightN} N) into calculator.`, 'info');
+    showToast(`Loaded ${screenPlayer.name} NordBord values (${screenPlayer.nordbord.leftN} / ${screenPlayer.nordbord.rightN} N) into calculator.`, 'info');
+  };
+
+  const handleSaveNordbordToPlayer = () => {
+    if (!Number.isFinite(leftN) || !Number.isFinite(rightN) || leftN <= 0 || rightN <= 0) {
+      showToast('Enter valid positive Newton values for Left and Right limbs.', 'error');
+      return;
+    }
+    saveCustomLabProfile(screenPlayer.id, {
+      nordbord: {
+        ...screenPlayer.nordbord,
+        leftN: Math.round(leftN),
+        rightN: Math.round(rightN)
+      }
+    });
   };
 
   const applyMicrocyclePreset = (preset) => {
@@ -87,11 +111,19 @@ export function MatchdayLoadLab() {
       <div className={`pb-5 border-b-2 flex flex-col md:flex-row md:items-end justify-between gap-4 ${theme.isDark ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
-              Template / Illustrative Benchmark
+            <span
+              className={`px-2 py-0.5 rounded border text-[11px] font-mono ${
+                activePlayer.isSimulatedBenchmark
+                  ? darkMode
+                    ? 'bg-[#2C2418] border-[#594420] text-[#E6C07B]'
+                    : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
+                  : theme.tag
+              }`}
+            >
+              {activePlayer.dataOrigin}
             </span>
             <span className={`text-xs font-mono ${theme.muted}`}>
-              Tactical Periodization &amp; Injury-Prevention Monitoring
+              {allStudioPlayers.length} Players Unlocked · Tactical Periodization &amp; Injury Prevention
             </span>
           </div>
           <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">
@@ -126,30 +158,40 @@ export function MatchdayLoadLab() {
         </div>
       </div>
 
+      {/* Unified Search + Filter Player Selector for Matchday & NordBord */}
+      <div className={`p-4 rounded-xl border grid grid-cols-1 lg:grid-cols-12 gap-4 items-end ${theme.surface}`}>
+        <div className="lg:col-span-6">
+          <PlayerSearchPicker
+            players={allStudioPlayers}
+            value={selectedAthleteId}
+            onChange={setSelectedAthleteId}
+            label={`Active Player (${allStudioPlayers.length} Euro 2024 + S&C Pool)`}
+            accentHex={theme.accentHex}
+            placeholder="Search any Euro 2024 or club athlete..."
+            ariaLabel="Select player for Matchday Load and NordBord"
+          />
+        </div>
+        <div className="lg:col-span-6 flex flex-wrap items-center lg:justify-end gap-2 text-xs">
+          <span className={`font-mono tabular-nums ${theme.muted}`}>
+            FIFA {wlPlayer.position} Match HSR Norm: <strong className={theme.mutedStrong}>{wlPosNorm.matchGPS.hsrM[0]}–{wlPosNorm.matchGPS.hsrM[1]} m</strong>
+          </span>
+          {activePlayer.isSimulatedBenchmark && (
+            <span
+              className={`px-2 py-0.5 rounded border text-[10px] font-mono ${
+                darkMode
+                  ? 'bg-[#2C2418] border-[#594420] text-[#E6C07B]'
+                  : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
+              }`}
+            >
+              Benchmark / Demo
+            </span>
+          )}
+        </div>
+      </div>
+
       {/* TAB 1: MATCHDAY LOAD */}
       {loadTab === 'workload' && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className={`inline-flex p-0.5 rounded-lg border ${theme.surfaceSubtle}`}>
-              {[
-                { id: 'FB-01', label: 'FB-01 · Wing-Back (1-Match/Wk)' },
-                { id: 'W-07', label: 'W-07 · Winger (Cup Spike → Deload)' }
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => setWorkloadId(item.id)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    workloadId === item.id ? theme.goldButton : `${theme.muted} ${theme.hover}`
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>
-              FIFA {wlPlayer.position} Match HSR Norm: {wlPosNorm.matchGPS.hsrM[0]}–{wlPosNorm.matchGPS.hsrM[1]} m
-            </span>
-          </div>
 
           {/* Flat 4-Column Divided KPI Strip */}
           <div className={`rounded-xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
@@ -355,40 +397,32 @@ export function MatchdayLoadLab() {
       {loadTab === 'nordbord' && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className={`inline-flex flex-wrap p-0.5 rounded-lg border gap-0.5 ${theme.surfaceSubtle}`}>
-              {FOOTBALL_SQUAD.map((item) => {
-                const asym = computeBilateralAsymmetry(item.nordbord.leftN, item.nordbord.rightN);
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setSelectedAthleteId(item.id)}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                      screenId === item.id ? theme.goldButton : `${theme.muted} ${theme.hover}`
-                    }`}
-                  >
-                    {item.id} ({asym.pct}%)
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleLoadPlayerIntoCalc}
-                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+                className={`px-3 py-1.5 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
               >
-                Load {screenPlayer.id} to Calculator
+                Load {screenPlayer.shortLabel || screenPlayer.name} to Calculator
               </button>
-              <span className={`text-xs font-mono ${theme.muted}`}>
-                Opar &amp; Timmins: 350–450+ N bilateral · MD-4
-              </span>
+              <button
+                type="button"
+                onClick={handleSaveNordbordToPlayer}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${theme.goldButton}`}
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Save Calculator L/R to {screenPlayer.shortLabel || screenPlayer.id}</span>
+              </button>
             </div>
+            <span className={`text-xs font-mono ${theme.muted}`}>
+              Opar &amp; Timmins: 350–450+ N bilateral · MD-4
+            </span>
           </div>
 
           <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
             <div className={`p-5 border-b grid grid-cols-1 lg:grid-cols-12 gap-5 items-center ${theme.divider}`}>
               <div className="lg:col-span-6 space-y-1.5">
-                <h3 className="font-serif text-lg">NordBord Eccentric Hamstring ({screenPlayer.id})</h3>
+                <h3 className="font-serif text-lg">NordBord Eccentric Hamstring ({screenPlayer.name})</h3>
                 <p className={`text-xs leading-relaxed ${theme.mutedStrong}`}>
                   Relative bilateral force: <strong className={`font-mono tabular-nums ${theme.goldText}`}>{playerNordRel} N/kg</strong>. Per Opar &amp; Timmins, bilateral eccentric peak force is primary; single-day asymmetry fluctuates and should be judged longitudinally.
                 </p>

@@ -3,6 +3,7 @@ import {
   Compass,
   Activity,
   Crosshair,
+  Gauge,
   HeartPulse,
   Briefcase,
   MessageSquare,
@@ -46,9 +47,15 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
       icon: Crosshair
     },
     {
+      id: 'physical',
+      label: 'Physical & Off-Ball',
+      sub: 'SkillCorner · A-League 24/25',
+      icon: Gauge
+    },
+    {
       id: 'overview',
       label: 'Squad Overview',
-      sub: '4-3-3 & FIFA GPS Norms',
+      sub: 'Formations & GPS Norms',
       icon: Compass
     },
     {
@@ -152,9 +159,9 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
               <span className={theme.muted}>Active S&amp;C Record</span>
               <span className={`font-mono font-medium ${theme.goldText}`}>{activePlayer.position}</span>
             </div>
-            <div className="flex items-baseline justify-between">
-              <span className="font-mono text-lg font-semibold tabular-nums">{selectedAthleteId}</span>
-              <span className={`font-mono text-xs tabular-nums ${theme.mutedStrong}`}>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-mono text-sm font-semibold truncate">{activePlayer.shortLabel || activePlayer.name || selectedAthleteId}</span>
+              <span className={`font-mono text-xs tabular-nums shrink-0 ${theme.mutedStrong}`}>
                 Fit {benchmarkCard.roleFitScore}/100
               </span>
             </div>

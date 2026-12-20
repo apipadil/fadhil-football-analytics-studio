@@ -10,6 +10,7 @@
     "start": "node scripts/studio-server.mjs",
     "preview": "vite preview --port 5174",
     "etl:statsbomb": "node pipeline/build_statsbomb_dataset.mjs",
+    "etl:skillcorner": "python pipeline/build_skillcorner_dataset.py",
     "verify": "node pipeline/verify_integrity.mjs",
     "verify:chunks": "node pipeline/verify_chunks.mjs"
   },

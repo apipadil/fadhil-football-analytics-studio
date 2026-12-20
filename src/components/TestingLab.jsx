@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { exportRowsToCSV, formatNum } from '../services/footballAnalytics.js';
+import { PlayerSearchPicker } from './PlayerSearchPicker';
 
 export function TestingLab() {
   const {
@@ -32,7 +33,8 @@ export function TestingLab() {
     darkMode,
     testResults,
     datasetSource,
-    athleteIds,
+    allStudioPlayers,
+    hasRealTestRows,
     selectedAthleteId,
     setSelectedAthleteId,
     availableTests,
@@ -109,12 +111,20 @@ export function TestingLab() {
     testResults
       .filter((r) => r.test === activeTestName && r.unit === activeTestUnit)
       .sort((a, b) => a.date.localeCompare(b.date))
-      .forEach((r) => latestByAthlete.set(r.athlete_id, r));
+      .forEach((r) => latestByAthlete.set(r.athlete_id, { ...r, displayLabel: r.athlete_id }));
+
+    if (!latestByAthlete.has(selectedAthleteId) && seriesStats.latest) {
+      latestByAthlete.set(selectedAthleteId, {
+        ...seriesStats.latest,
+        athlete_id: selectedAthleteId,
+        displayLabel: (activePlayer.shortLabel || selectedAthleteId).slice(0, 10)
+      });
+    }
 
     return Array.from(latestByAthlete.values()).sort((a, b) =>
       seriesStats.meta.polarity === 'lower' ? a.value - b.value : b.value - a.value
     );
-  }, [testResults, activeTestName, activeTestUnit, seriesStats.meta.polarity]);
+  }, [testResults, activeTestName, activeTestUnit, seriesStats.meta.polarity, seriesStats.latest, selectedAthleteId, activePlayer.shortLabel]);
 
   const normRange = seriesStats.benchmarkEval?.range;
 
@@ -126,11 +136,19 @@ export function TestingLab() {
       <div className={`pb-5 border-b-2 flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
-              Template / Illustrative Benchmark
+            <span
+              className={`px-2 py-0.5 rounded border text-[11px] font-mono ${
+                !hasRealTestRows
+                  ? darkMode
+                    ? 'bg-[#2C2418] border-[#594420] text-[#E6C07B]'
+                    : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
+                  : theme.tag
+              }`}
+            >
+              {hasRealTestRows ? 'Logged / Cohort Data' : 'Benchmark / Demo'}
             </span>
             <span className={`text-xs font-mono ${theme.muted}`}>
-              Zero Unit Pooling · {datasetSource}
+              {allStudioPlayers.length} Players Unlocked · Zero Unit Pooling
             </span>
           </div>
           <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">Physical Testing &amp; Positional Benchmarks</h2>
@@ -175,26 +193,26 @@ export function TestingLab() {
         </div>
       </div>
 
-      {/* Selector Strip */}
-      <div className={`p-4 rounded-xl border grid grid-cols-1 md:grid-cols-12 gap-4 items-center ${theme.surface}`}>
-        <div className="md:col-span-4 space-y-1">
-          <label className={`block text-xs font-medium ${theme.muted}`}>Player ID (De-identified)</label>
-          <select
+      {/* Selector Strip (Search + Filter across all 172 players) */}
+      <div className={`p-4 rounded-xl border grid grid-cols-1 md:grid-cols-12 gap-4 items-end ${theme.surface}`}>
+        <div className="md:col-span-5">
+          <PlayerSearchPicker
+            players={allStudioPlayers}
             value={selectedAthleteId}
-            onChange={(e) => setSelectedAthleteId(e.target.value)}
-            className={`w-full px-3 py-2 rounded-lg border text-xs font-mono font-medium outline-none ${theme.input}`}
-          >
-            {athleteIds.map((id) => (
-              <option key={id} value={id}>{id}</option>
-            ))}
-          </select>
+            onChange={setSelectedAthleteId}
+            label={`Active Player (${allStudioPlayers.length} Euro 2024 + S&C Pool)`}
+            accentHex={theme.accentHex}
+            placeholder="Search any Euro 2024 or club athlete..."
+            ariaLabel="Select player for Physical Testing"
+          />
         </div>
 
-        <div className="md:col-span-5 space-y-1">
+        <div className="md:col-span-4 space-y-1.5">
           <label className={`block text-xs font-medium ${theme.muted}`}>Test Component &amp; Unit</label>
           <select
             value={selectedTestKey}
             onChange={(e) => setSelectedTestKey(e.target.value)}
+            aria-label="Test Component & Unit"
             className={`w-full px-3 py-2 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
           >
             {availableTests.map((t) => (
@@ -203,7 +221,7 @@ export function TestingLab() {
           </select>
         </div>
 
-        <div className="md:col-span-3 space-y-1">
+        <div className="md:col-span-3 space-y-1.5">
           <span className={`block text-xs font-medium ${theme.muted}`}>{activePlayer.position} Benchmark Status</span>
           <div className={`px-3 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${
             seriesStats.benchmarkEval?.tone === 'caution' ? 'text-[#D49B42]' : theme.goldText
@@ -212,6 +230,21 @@ export function TestingLab() {
           </div>
         </div>
       </div>
+
+      {!hasRealTestRows && (
+        <div
+          className={`px-4 py-2.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2 ${
+            darkMode
+              ? 'bg-[#251E12] border-[#594420] text-[#E6C07B]'
+              : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
+          }`}
+        >
+          <span>
+            <strong className="font-mono uppercase mr-1.5">Benchmark / Demo:</strong>
+            Private club lab records for <strong>{activePlayer.name}</strong> are non-public. Displaying illustrative {activePlayer.position} Senior Pro positional norms — click <strong>Log Test</strong> or upload CSV to record real observations locally.
+          </span>
+        </div>
+      )}
 
       {/* Supporting Components & Matrix (Single Flat Panel) */}
       <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
@@ -298,7 +331,7 @@ export function TestingLab() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 className="font-serif text-lg">
-                {selectedAthleteId} · {activeTestName} ({activeTestUnit})
+                {activePlayer.name} · {activeTestName} ({activeTestUnit})
               </h3>
               <p className={`text-xs font-mono tabular-nums ${theme.muted}`}>
                 {seriesStats.signalLabel} · SWC {formatNum(seriesStats.swc)} {activeTestUnit}
@@ -373,7 +406,7 @@ export function TestingLab() {
               <BarChart data={cohortComparison} layout="vertical" margin={{ top: 4, right: 16, left: 4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={theme.gridStroke} />
                 <XAxis type="number" domain={['auto', 'auto']} tick={{ fontSize: 10, fill: theme.tickColor }} axisLine={false} tickLine={false} />
-                <YAxis type="category" dataKey="athlete_id" width={48} tick={{ fontSize: 11, fill: theme.tickColor, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
+                <YAxis type="category" dataKey="displayLabel" width={68} tick={{ fontSize: 10.5, fill: theme.tickColor, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: theme.tooltipBg,
@@ -399,9 +432,11 @@ export function TestingLab() {
                   <span className={theme.mutedStrong}>{row.date}</span>
                   <div className="flex items-center gap-2.5">
                     <span className={`font-semibold ${theme.goldText}`}>{formatNum(row.value)} {row.unit}</span>
-                    <button onClick={() => deleteTestResult(row)} className="text-[#D46A6A] hover:opacity-80 no-print" title="Delete">
-                      <Trash2 className="w-3 h-3" />
-                    </button>
+                    {!row._synthetic && (
+                      <button onClick={() => deleteTestResult(row)} className="text-[#D46A6A] hover:opacity-80 no-print" title="Delete">
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
