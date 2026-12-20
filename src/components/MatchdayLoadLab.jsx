@@ -107,7 +107,7 @@ export function MatchdayLoadLab() {
   }, [loadTab]);
 
   const euroRoster = useMemo(
-    () => allRealPlayers.filter((p) => p.sourceType === 'euro2024'),
+    () => allRealPlayers.filter((p) => p.sourceType === 'euro2024' && p.position !== 'GK'),
     [allRealPlayers]
   );
 

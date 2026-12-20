@@ -9,6 +9,7 @@ export const FORMATIONS = {
     label: '4-3-3',
     style: 'High-Press Wing Play',
     slots: [
+      { slotId: 'GK', label: 'GK', posGroup: 'GK', x: 7, y: 34 },
       { slotId: 'LB', label: 'LB', posGroup: 'FB', x: 26, y: 12 },
       { slotId: 'LCB', label: 'LCB', posGroup: 'CB', x: 20, y: 27 },
       { slotId: 'RCB', label: 'RCB', posGroup: 'CB', x: 20, y: 41 },
@@ -26,6 +27,7 @@ export const FORMATIONS = {
     label: '4-2-3-1',
     style: 'Double Pivot Control',
     slots: [
+      { slotId: 'GK', label: 'GK', posGroup: 'GK', x: 7, y: 34 },
       { slotId: 'LB', label: 'LB', posGroup: 'FB', x: 25, y: 12 },
       { slotId: 'LCB', label: 'LCB', posGroup: 'CB', x: 19, y: 27 },
       { slotId: 'RCB', label: 'RCB', posGroup: 'CB', x: 19, y: 41 },
@@ -43,9 +45,10 @@ export const FORMATIONS = {
     label: '3-5-2',
     style: 'Wing-Back Width & Twin 9s',
     slots: [
-      { slotId: 'LCB', label: 'LCB', posGroup: 'CB', x: 20, y: 17 },
-      { slotId: 'CCB', label: 'CCB', posGroup: 'CB', x: 17, y: 34 },
-      { slotId: 'RCB', label: 'RCB', posGroup: 'CB', x: 20, y: 51 },
+      { slotId: 'GK', label: 'GK', posGroup: 'GK', x: 7, y: 34 },
+      { slotId: 'LCB', label: 'LCB', posGroup: 'CB', x: 21, y: 17 },
+      { slotId: 'CCB', label: 'CCB', posGroup: 'CB', x: 18, y: 34 },
+      { slotId: 'RCB', label: 'RCB', posGroup: 'CB', x: 21, y: 51 },
       { slotId: 'LWB', label: 'LWB', posGroup: 'FB', x: 46, y: 10 },
       { slotId: 'DM', label: 'DM', posGroup: 'CM', x: 42, y: 34 },
       { slotId: 'LCM', label: 'LCM', posGroup: 'CM', x: 58, y: 22 },
@@ -60,9 +63,10 @@ export const FORMATIONS = {
     label: '3-4-3',
     style: 'Box Midfield & Front Three',
     slots: [
-      { slotId: 'LCB', label: 'LCB', posGroup: 'CB', x: 20, y: 17 },
-      { slotId: 'CCB', label: 'CCB', posGroup: 'CB', x: 17, y: 34 },
-      { slotId: 'RCB', label: 'RCB', posGroup: 'CB', x: 20, y: 51 },
+      { slotId: 'GK', label: 'GK', posGroup: 'GK', x: 7, y: 34 },
+      { slotId: 'LCB', label: 'LCB', posGroup: 'CB', x: 21, y: 17 },
+      { slotId: 'CCB', label: 'CCB', posGroup: 'CB', x: 18, y: 34 },
+      { slotId: 'RCB', label: 'RCB', posGroup: 'CB', x: 21, y: 51 },
       { slotId: 'LWB', label: 'LWB', posGroup: 'FB', x: 48, y: 11 },
       { slotId: 'LCM', label: 'LCM', posGroup: 'CM', x: 48, y: 27 },
       { slotId: 'RCM', label: 'RCM', posGroup: 'CM', x: 48, y: 41 },
@@ -77,6 +81,7 @@ export const FORMATIONS = {
     label: '4-4-2',
     style: 'Compact Mid-Block & Direct Pairs',
     slots: [
+      { slotId: 'GK', label: 'GK', posGroup: 'GK', x: 7, y: 34 },
       { slotId: 'LB', label: 'LB', posGroup: 'FB', x: 24, y: 12 },
       { slotId: 'LCB', label: 'LCB', posGroup: 'CB', x: 19, y: 27 },
       { slotId: 'RCB', label: 'RCB', posGroup: 'CB', x: 19, y: 41 },
@@ -111,12 +116,25 @@ export function formatFootballShortName(fullName = '') {
  * Builds the real player roster strictly from official Euro 2024 StatsBomb data
  * plus any custom athlete IDs explicitly imported by the user via CSV/JSON.
  */
-export function buildRealRoster(euroPlayers = [], testResults = [], nordbordRecords = []) {
+export function buildRealRoster(euroPlayers = [], goalkeepers = [], testResults = [], nordbordRecords = []) {
   const seen = new Set();
   const roster = [];
 
   const testIds = new Set(testResults.map((r) => r.athlete_id));
   const nordIds = new Set(nordbordRecords.map((r) => r.athlete_id));
+
+  for (const gk of goalkeepers) {
+    if (!gk?.id || seen.has(gk.id)) continue;
+    seen.add(gk.id);
+    const hasLab = testIds.has(gk.id) || nordIds.has(gk.id);
+    roster.push({
+      ...gk,
+      shortName: formatFootballShortName(gk.name),
+      metaText: `${gk.minutes}m · ${gk.metrics?.savePct ?? 0}% Sv`,
+      badge: hasLab ? 'Lab Logged' : null,
+      sourceType: 'euro2024_gk'
+    });
+  }
 
   for (const ep of euroPlayers) {
     if (!ep?.id || seen.has(ep.id)) continue;
@@ -167,6 +185,7 @@ export function buildDefaultFormationLineup(formationKey, realPlayers = []) {
   const lineup = {};
 
   const PREFERRED_BY_GROUP = {
+    GK: [/Unai Sim/i, /Mamardashvili/i, /Maignan/i, /Pickford/i],
     CB: [/Saliba/i, /Laporte/i, /Virgil van Dijk/i, /Rüdiger|Rudiger/i],
     FB: [/Cucurella/i, /Kound/i, /Carvajal/i, /Walker/i],
     CM: [/Rodrigo Hern/i, /Fabi.n Ruiz/i, /Kroos/i, /Bellingham/i, /Rice/i],

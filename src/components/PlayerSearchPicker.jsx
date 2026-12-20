@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Search, ChevronDown, Check, X, RotateCcw } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 
-const POSITION_ORDER = ['CB', 'FB', 'CM', 'W', 'ST'];
+const POSITION_ORDER = ['GK', 'CB', 'FB', 'CM', 'W', 'ST'];
 
 /**
  * Reusable Search + Filter Player Picker (replaces native <select> dropdowns).

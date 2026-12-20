@@ -20,7 +20,21 @@ import {
   getSampleConfidence
 } from '../utils/scoutingIntelligence.js';
 
-const POSITIONS = ['ALL', 'CB', 'FB', 'CM', 'W', 'ST'];
+const POSITIONS = ['ALL', 'GK', 'CB', 'FB', 'CM', 'W', 'ST'];
+
+const GK_SORT_COLUMNS = [
+  { key: 'minutes', label: 'Min' },
+  { key: 'saves', label: 'Saves' },
+  { key: 'shotsOnTargetFaced', label: 'SoT' },
+  { key: 'savePct', label: 'Save %' },
+  { key: 'goalsConceded', label: 'GC' },
+  { key: 'xgFaced', label: 'xG Faced' },
+  { key: 'xgPrevented', label: 'xG Prev' },
+  { key: 'claimsPunchesPer90', label: 'Claims/90' },
+  { key: 'sweeperActionsPer90', label: 'Swp/90' },
+  { key: 'passPct', label: 'Pass %' },
+  { key: 'longPassPct', label: 'Long %' }
+];
 
 const SORT_COLUMNS = [
   { key: 'minutes', label: 'Min' },
@@ -35,6 +49,7 @@ const SORT_COLUMNS = [
 
 export function TournamentScreener({
   players = [],
+  goalkeepers = [],
   activeCompareId,
   activePrimaryId,
   onSendToComparison,
@@ -46,17 +61,40 @@ export function TournamentScreener({
   const [roleScope, setRoleScope] = useState('eligible'); // 'eligible' | 'all'
   const [showAllRows, setShowAllRows] = useState(false);
 
+  const isGKMode = filters.position === 'GK';
+  const [gkSort, setGkSort] = useState({ key: 'xgPrevented', dir: 'desc' });
+
   const activePreset = useMemo(
-    () => ROLE_PRESETS.find((r) => r.id === activeRoleId) || null,
-    [activeRoleId]
+    () => (isGKMode ? null : ROLE_PRESETS.find((r) => r.id === activeRoleId) || null),
+    [activeRoleId, isGKMode]
   );
 
   const teams = useMemo(() => {
-    const set = new Set(players.map((p) => p.team));
+    const source = isGKMode ? goalkeepers : players;
+    const set = new Set(source.map((p) => p.team));
     return ['ALL', ...Array.from(set).sort()];
-  }, [players]);
+  }, [players, goalkeepers, isGKMode]);
 
   const matched = useMemo(() => {
+    if (isGKMode) {
+      const q = String(filters.query || '').trim().toLowerCase();
+      const filteredGKs = goalkeepers.filter((g) => {
+        if (filters.team !== 'ALL' && g.team !== filters.team) return false;
+        if (q) {
+          const hay = `${g.name} ${g.team} ${g.exactRole} GK`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      const dir = gkSort.dir === 'asc' ? 1 : -1;
+      return [...filteredGKs].sort((a, b) => {
+        const va = gkSort.key === 'minutes' ? a.minutes : a.metrics?.[gkSort.key] ?? -Infinity;
+        const vb = gkSort.key === 'minutes' ? b.minutes : b.metrics?.[gkSort.key] ?? -Infinity;
+        if (va !== vb) return (va - vb) * dir;
+        return b.minutes - a.minutes;
+      });
+    }
+
     const base = filterAndSortScreener(players, filters);
     if (!activePreset) return base;
 
@@ -81,7 +119,7 @@ export function TournamentScreener({
       });
     }
     return withRoleFit;
-  }, [players, filters, activePreset, roleScope]);
+  }, [players, goalkeepers, filters, activePreset, roleScope, isGKMode, gkSort]);
 
   const visibleRows = showAllRows ? matched : matched.slice(0, 20);
 
@@ -106,10 +144,20 @@ export function TournamentScreener({
   };
 
   const handlePositionClick = (pos) => {
-    setFilters((prev) => ({ ...prev, position: pos }));
-    if (activePreset && pos !== 'ALL' && !activePreset.positions.includes(pos)) {
+    setFilters((prev) => ({ ...prev, position: pos, team: 'ALL' }));
+    if (pos === 'GK') {
+      setActiveRoleId('ALL');
+      setShowAllRows(true);
+    } else if (activePreset && pos !== 'ALL' && !activePreset.positions.includes(pos)) {
       setRoleScope('all');
     }
+  };
+
+  const handleGkSort = (key) => {
+    setGkSort((prev) => ({
+      key,
+      dir: prev.key === key && prev.dir === 'desc' ? 'asc' : 'desc'
+    }));
   };
 
   const handleSort = (key) => {
@@ -142,15 +190,19 @@ export function TournamentScreener({
       {/* Header Bar */}
       <div className={`px-5 py-4 border-b flex flex-col md:flex-row md:items-center justify-between gap-3 ${theme.divider}`}>
         <div>
-          <h3 className="font-serif text-lg">UEFA Euro 2024 Player Screener</h3>
+          <h3 className="font-serif text-lg">
+            {isGKMode ? 'UEFA Euro 2024 Goalkeeper Screener (Isolated GK Pool)' : 'UEFA Euro 2024 Player Screener'}
+          </h3>
           <p className={`text-xs mt-0.5 ${theme.muted}`}>
-            All {players.length} outfield players with ≥270 minutes (Hudl StatsBomb Open Data). Sort any column or load a player into Head-to-Head comparison.
+            {isGKMode
+              ? `All ${goalkeepers.length} Euro 2024 Goalkeepers (100% real Hudl StatsBomb Open Data, period <= 4). Ranked strictly against fellow GKs — never mixed with outfield metrics.`
+              : `All ${players.length} outfield players with ≥270 minutes (Hudl StatsBomb Open Data). Select GK to inspect Goalkeeper-specific shot-stopping, sweeping & distribution metrics.`}
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>
-            <strong className={theme.mutedStrong}>{matched.length}</strong> / {players.length} shown
+            <strong className={theme.mutedStrong}>{matched.length}</strong> / {isGKMode ? goalkeepers.length : players.length} shown
           </span>
           {isFiltered && (
             <button
@@ -166,7 +218,8 @@ export function TournamentScreener({
 
       {/* Controls Strip */}
       <div className={`px-5 py-4 border-b space-y-4 ${theme.divider} ${theme.surfaceSubtle}`}>
-        {/* 1-Click Role Fit Preset Strip */}
+        {/* 1-Click Role Fit Preset Strip (Outfield only; hidden in isolated GK mode) */}
+        {!isGKMode && (
         <div className={`pb-3 border-b space-y-2.5 ${theme.divider}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -235,6 +288,7 @@ export function TournamentScreener({
             </div>
           )}
         </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
           <div className="lg:col-span-5 flex flex-wrap gap-1">
@@ -278,6 +332,7 @@ export function TournamentScreener({
           </div>
         </div>
 
+        {!isGKMode && (
         <div className={`pt-3 border-t grid grid-cols-2 lg:grid-cols-4 gap-4 ${theme.divider}`}>
           <div className="space-y-1">
             <div className="flex justify-between text-xs">
@@ -343,6 +398,7 @@ export function TournamentScreener({
             />
           </div>
         </div>
+        )}
       </div>
 
       {/* Results Table or Clean Empty State */}
@@ -382,12 +438,14 @@ export function TournamentScreener({
                       </button>
                     </th>
                   )}
-                  {SORT_COLUMNS.map((col) => (
+                  {(isGKMode ? GK_SORT_COLUMNS : SORT_COLUMNS).map((col) => (
                     <th key={col.key} className="py-2.5 px-2.5 text-right whitespace-nowrap">
                       <button
-                        onClick={() => handleSort(col.key)}
+                        onClick={() => (isGKMode ? handleGkSort(col.key) : handleSort(col.key))}
                         className={`inline-flex items-center gap-1 transition-colors ${
-                          filters.sortKey === col.key ? `${theme.goldText} font-semibold` : 'hover:underline'
+                          (isGKMode ? gkSort.key : filters.sortKey) === col.key
+                            ? `${theme.goldText} font-semibold`
+                            : 'hover:underline'
                         }`}
                       >
                         <span>{col.label}</span>
@@ -476,15 +534,36 @@ export function TournamentScreener({
                           {confidence.shortLabel} · {confidence.nineties.toFixed(1)}×90
                         </div>
                       </td>
-                      <td className={`py-2.5 px-2.5 text-right font-mono font-semibold ${theme.goldText}`}>
-                        {p.metrics.xTPer90.toFixed(3)}
-                      </td>
-                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.npXGPer90.toFixed(2)}</td>
-                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.xAPer90.toFixed(2)}</td>
-                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.progPassesPer90.toFixed(2)}</td>
-                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.progCarriesPer90.toFixed(2)}</td>
-                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.pressResistPct.toFixed(1)}%</td>
-                      <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.defActionsPer90.toFixed(2)}</td>
+                      {isGKMode ? (
+                        <>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.saves}</td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.shotsOnTargetFaced}</td>
+                          <td className={`py-2.5 px-2.5 text-right font-mono font-semibold ${theme.goldText}`}>
+                            {p.metrics.savePct.toFixed(1)}%
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.goalsConceded}</td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.xgFaced.toFixed(2)}</td>
+                          <td className={`py-2.5 px-2.5 text-right font-mono font-semibold ${p.metrics.xgPrevented >= 0 ? 'text-[#059669]' : 'text-[#D46A6A]'}`}>
+                            {p.metrics.xgPrevented >= 0 ? '+' : ''}{p.metrics.xgPrevented.toFixed(2)}
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.claimsPunchesPer90.toFixed(2)}</td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.sweeperActionsPer90.toFixed(2)}</td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.passPct.toFixed(1)}%</td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.longPassPct.toFixed(1)}%</td>
+                        </>
+                      ) : (
+                        <>
+                          <td className={`py-2.5 px-2.5 text-right font-mono font-semibold ${theme.goldText}`}>
+                            {p.metrics.xTPer90.toFixed(3)}
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.npXGPer90.toFixed(2)}</td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.xAPer90.toFixed(2)}</td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.progPassesPer90.toFixed(2)}</td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.progCarriesPer90.toFixed(2)}</td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.pressResistPct.toFixed(1)}%</td>
+                          <td className="py-2.5 px-2.5 text-right font-mono">{p.metrics.defActionsPer90.toFixed(2)}</td>
+                        </>
+                      )}
                       <td className="py-2.5 pl-3 pr-5 text-right whitespace-nowrap no-print">
                         <div className="inline-flex items-center gap-1.5">
                           {onInspectFeatured && (

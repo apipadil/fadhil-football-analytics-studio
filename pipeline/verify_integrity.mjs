@@ -109,6 +109,77 @@ for (const sp of sb.screenerPlayers) {
   }
 }
 
+// 2b. Verify all Euro 2024 Goalkeepers (100% real StatsBomb Open Data + isolated GK percentiles & Event Pitch JSONs)
+if (!Array.isArray(sb.goalkeepers) || sb.goalkeepers.length < 24) {
+  throw new Error(`Expected >= 24 Euro 2024 goalkeepers, got ${sb.goalkeepers?.length}`);
+}
+const requiredGKMetrics = [
+  'saves',
+  'shotsOnTargetFaced',
+  'savePct',
+  'goalsConceded',
+  'xgFaced',
+  'xgPrevented',
+  'xgPreventedPer90',
+  'claimsPunches',
+  'claimsPunchesPer90',
+  'sweeperActions',
+  'sweeperActionsPer90',
+  'recoveries',
+  'recoveriesPer90',
+  'passPct',
+  'longPassPct',
+  'passesPer90'
+];
+for (const gk of sb.goalkeepers) {
+  if (gk.position !== 'GK') {
+    throw new Error(`Non-GK found in goalkeepers array: ${gk.name} (${gk.position})`);
+  }
+  for (const mk of requiredGKMetrics) {
+    if (typeof gk.metrics?.[mk] !== 'number' || !Number.isFinite(gk.metrics[mk])) {
+      throw new Error(`Invalid GK metric ${mk} on ${gk.name}`);
+    }
+  }
+  const evtFile = path.join(eventsDir, `${gk.id}.json`);
+  if (!fs.existsSync(evtFile)) {
+    throw new Error(`Missing per-GK Event Pitch JSON: ${evtFile}`);
+  }
+  const evt = JSON.parse(fs.readFileSync(evtFile, 'utf-8'));
+  if (
+    evt.id !== gk.id ||
+    evt.isGoalkeeper !== true ||
+    !Array.isArray(evt.pitch?.gkActions) ||
+    !Array.isArray(evt.pitch?.sweeperActions) ||
+    !Array.isArray(evt.pitch?.passes) ||
+    !Array.isArray(evt.pitch?.heatmapNorm) ||
+    evt.pitch.heatmapNorm.length !== 4
+  ) {
+    throw new Error(`Malformed GK Event Pitch JSON for ${gk.name} (${gk.id})`);
+  }
+}
+for (const expectedName of ['Giorgi Mamardashvili', 'Unai Simón', 'Mike Maignan', 'Jordan Pickford']) {
+  const found = sb.goalkeepers.find((g) => g.name.includes(expectedName));
+  if (!found || found.metrics.saves < 10) {
+    throw new Error(`Expected key Euro 2024 GK "${expectedName}" with real StatsBomb save data`);
+  }
+}
+const mamardashvili = sb.goalkeepers.find((g) => g.name.includes('Giorgi Mamardashvili'));
+const resolvedGK = resolveComparisonPlayer(mamardashvili.id, sb.players, sb.screenerPlayers, sb.goalkeepers);
+if (!resolvedGK || resolvedGK.position !== 'GK' || resolvedGK.radar?.length !== 6) {
+  throw new Error('resolveComparisonPlayer failed to build 6-axis GK radar');
+}
+const gkSimilar = findSimilarPlayers(mamardashvili, sb.goalkeepers, 3, { scope: 'same' });
+if (gkSimilar.length !== 3 || gkSimilar.some((s) => s.player.position !== 'GK')) {
+  throw new Error('GK similarity guard failed: mixed outfielder into GK peers');
+}
+for (const gk of sb.goalkeepers) {
+  const gv = generateScoutingVerdict(gk, null, sb.goalkeepers);
+  const gkCopy = [...gv.strengths, gv.watchOut, gv.tacticalFit, gv.summaryText].join(' ');
+  if (/%ile|percentile/i.test(gkCopy)) {
+    throw new Error(`Found "%ile" jargon in GK verdict for ${gk.name}`);
+  }
+}
+
 // 3. Verify real SkillCorner Open Data A-League 2024/25 JSON integrity
 const scPath = path.resolve(__dirname, '../public/data/skillcorner/aleague_2024_2025.json');
 if (!fs.existsSync(scPath)) {
@@ -174,19 +245,29 @@ if (!resolvedComp || resolvedComp.id !== nonFeatured.id || !Array.isArray(resolv
   throw new Error('resolveComparisonPlayer failed to build 6-axis radar for non-featured player.');
 }
 
-// 6. Verify 5 dynamic formations strictly over real Euro 2024 roster (zero dummy players)
-const realRoster = buildRealRoster(sb.screenerPlayers, [], []);
-if (realRoster.length !== sb.screenerPlayers.length) {
-  throw new Error(`Expected strictly ${sb.screenerPlayers.length} real players with empty lab imports, got ${realRoster.length}`);
+// 6. Verify 5 dynamic 11-player formations (GK + 10 outfield) strictly over real Euro 2024 roster (zero dummy players)
+const realRoster = buildRealRoster(sb.screenerPlayers, sb.goalkeepers, [], []);
+if (realRoster.length !== sb.screenerPlayers.length + sb.goalkeepers.length) {
+  throw new Error(
+    `Expected strictly ${sb.screenerPlayers.length + sb.goalkeepers.length} real players (166 outfield + 29 GK) with empty lab imports, got ${realRoster.length}`
+  );
 }
 const requiredFormations = ['4-3-3', '4-2-3-1', '3-5-2', '3-4-3', '4-4-2'];
 for (const fk of requiredFormations) {
-  if (!FORMATION_KEYS.includes(fk) || FORMATIONS[fk]?.slots?.length !== 10) {
-    throw new Error(`Formation ${fk} missing or invalid`);
+  if (!FORMATION_KEYS.includes(fk) || FORMATIONS[fk]?.slots?.length !== 11) {
+    throw new Error(`Formation ${fk} missing or invalid (expected 11 slots incl. GK)`);
+  }
+  const hasGKSlot = FORMATIONS[fk].slots.some((s) => s.slotId === 'GK' && s.posGroup === 'GK');
+  if (!hasGKSlot) {
+    throw new Error(`Formation ${fk} is missing a dedicated GK slot`);
   }
   const lineup = buildDefaultFormationLineup(fk, realRoster);
-  if (Object.keys(lineup).length !== 10) {
-    throw new Error(`Lineup for ${fk} failed to populate 10 real players`);
+  if (Object.keys(lineup).length !== 11) {
+    throw new Error(`Lineup for ${fk} failed to populate 11 real players`);
+  }
+  const assignedGK = realRoster.find((p) => p.id === lineup.GK);
+  if (!assignedGK || assignedGK.position !== 'GK') {
+    throw new Error(`Formation ${fk} GK slot did not populate a real Euro 2024 goalkeeper`);
   }
 }
 
@@ -220,11 +301,13 @@ console.log('INTEGRITY_CHECK_PASSED', {
   realDataPolicy: '100% REAL (ZERO DUMMY/SIMULATED/BENCHMARK)',
   statsbombMatches: sb.metadata.matchesProcessed,
   statsbombEvents: sb.metadata.totalEventsProcessed,
-  euro2024Players: sb.screenerPlayers.length,
-  eventPitchFiles: sb.screenerPlayers.length,
+  euro2024OutfieldPlayers: sb.screenerPlayers.length,
+  euro2024Goalkeepers: sb.goalkeepers.length,
+  eventPitchFiles: sb.screenerPlayers.length + sb.goalkeepers.length,
   skillcornerProfiles: sc.players.length,
-  formationsVerified: requiredFormations.length,
+  formationsVerified: `${requiredFormations.length} (11-player XI incl. GK)`,
   spainWingersMatched: wingers.length,
   nonFeaturedResolved: resolvedComp.name,
+  keyGKsVerified: ['Giorgi Mamardashvili', 'Unai Simón', 'Mike Maignan', 'Jordan Pickford'],
   yamalTopSimilar: similar.map((s) => `${s.player.name} (${s.player.position}, ${s.similarityPct}%)`)
 });

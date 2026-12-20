@@ -87,6 +87,7 @@ export function PerformanceProvider({ children }) {
   );
 
   const euroPlayers = statsbombData.screenerPlayers || [];
+  const goalkeepers = statsbombData.goalkeepers || [];
 
   const defaultPlayerId = useMemo(() => {
     const yamal = euroPlayers.find((p) => p.name.includes('Lamine Yamal'));
@@ -114,8 +115,8 @@ export function PerformanceProvider({ children }) {
   const theme = useMemo(() => getThemeTokens(darkMode), [darkMode]);
 
   const allRealPlayers = useMemo(
-    () => buildRealRoster(euroPlayers, testResults, nordbordRecords),
-    [euroPlayers, testResults, nordbordRecords]
+    () => buildRealRoster(euroPlayers, goalkeepers, testResults, nordbordRecords),
+    [euroPlayers, goalkeepers, testResults, nordbordRecords]
   );
 
   const effectiveAthleteId = useMemo(
@@ -447,6 +448,7 @@ export function PerformanceProvider({ children }) {
     toast,
     showToast,
     euroPlayers,
+    goalkeepers,
     allRealPlayers,
     selectedAthleteId: effectiveAthleteId,
     setSelectedAthleteId,

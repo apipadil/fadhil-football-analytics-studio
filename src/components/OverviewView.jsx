@@ -122,6 +122,7 @@ export function OverviewView() {
     theme,
     darkMode,
     euroPlayers,
+    goalkeepers,
     allRealPlayers,
     selectedAthleteId,
     setSelectedAthleteId,
@@ -136,7 +137,11 @@ export function OverviewView() {
   } = usePerformance();
 
   const euroOnlyRoster = useMemo(
-    () => allRealPlayers.filter((p) => p.sourceType === 'euro2024'),
+    () => allRealPlayers.filter((p) => p.sourceType === 'euro2024' || p.sourceType === 'euro2024_gk'),
+    [allRealPlayers]
+  );
+  const gkOnlyRoster = useMemo(
+    () => allRealPlayers.filter((p) => p.sourceType === 'euro2024_gk'),
     [allRealPlayers]
   );
 
@@ -192,23 +197,28 @@ export function OverviewView() {
     }
   };
 
-  const slotVerdict = useMemo(
-    () => (slotPlayer ? generateScoutingVerdict(slotPlayer, null, euroPlayers) : null),
-    [slotPlayer, euroPlayers]
-  );
+  const isSlotGK = slotPlayer?.position === 'GK';
+  const slotVerdict = useMemo(() => {
+    if (!slotPlayer) return null;
+    const pool = isSlotGK ? goalkeepers : euroPlayers;
+    return generateScoutingVerdict(slotPlayer, null, pool);
+  }, [slotPlayer, isSlotGK, goalkeepers, euroPlayers]);
 
-  const posAvg = useMemo(
-    () => (slotPlayer ? computePositionAveragesFromPool(euroPlayers, slotPlayer.position) : null),
-    [slotPlayer, euroPlayers]
-  );
+  const posAvg = useMemo(() => {
+    if (!slotPlayer) return null;
+    if (isSlotGK) return statsbombData.gkAverages || null;
+    return computePositionAveragesFromPool(euroPlayers, slotPlayer.position);
+  }, [slotPlayer, isSlotGK, euroPlayers]);
 
-  // 100% Real Aggregated Metrics across all 10 outfield players currently in the formation
+  // 100% Real Aggregated Metrics across the 10 outfield players + selected GK in the formation
   const xiAggregates = useMemo(() => {
     const members = activeFormation.slots
+      .filter((s) => s.posGroup !== 'GK')
       .map((s) => playersById.get(activeLineup[s.slotId]))
-      .filter((p) => p && p.metrics);
+      .filter((p) => p && p.metrics && p.position !== 'GK');
+    const gkMember = playersById.get(activeLineup.GK) || null;
     if (!members.length) {
-      return { avgXT: 0, avgPressures: 0, avgCounterPress: 0, totalGoals: 0, totalNpXG: 0, totalXA: 0, avgPressRes: 0, avgPassPct: 0 };
+      return { avgXT: 0, avgPressures: 0, avgCounterPress: 0, totalGoals: 0, totalNpXG: 0, totalXA: 0, avgPressRes: 0, avgPassPct: 0, gkMember };
     }
     const avg = (fn) => members.reduce((acc, p) => acc + fn(p), 0) / members.length;
     const sum = (fn) => members.reduce((acc, p) => acc + fn(p), 0);
@@ -220,7 +230,8 @@ export function OverviewView() {
       totalNpXG: sum((p) => p.totals?.npXG || 0),
       totalXA: sum((p) => p.totals?.xA || 0),
       avgPressRes: avg((p) => p.metrics.pressResistPct),
-      avgPassPct: avg((p) => p.metrics.passPct)
+      avgPassPct: avg((p) => p.metrics.passPct),
+      gkMember
     };
   }, [activeFormation.slots, activeLineup, playersById]);
 
@@ -234,7 +245,7 @@ export function OverviewView() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
               <span className="w-2 h-2 bg-[#E11D48] inline-block" />
-              100% Real Data · UEFA Euro 2024 ({statsbombData.metadata.qualifiedOutfieldPlayers} Outfield Players)
+              100% Real Data · UEFA Euro 2024 ({statsbombData.metadata.qualifiedOutfieldPlayers} Outfield + {goalkeepers.length} Goalkeepers)
             </span>
           </div>
           <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">Squad Overview &amp; Tactical Formations</h2>
@@ -317,15 +328,23 @@ export function OverviewView() {
               accentHex={theme.accentHex}
             />
 
-            {/* Slot Assignment Picker (Search + Filter across ALL 166 real Euro 2024 players) */}
+            {/* Slot Assignment Picker (GK slot filters to all Euro 2024 GKs; outfield slots show full Euro 2024 pool) */}
             <div className={`pt-2 border-t ${theme.divider}`}>
               <PlayerSearchPicker
-                players={euroOnlyRoster}
+                players={activeSlot.posGroup === 'GK' ? gkOnlyRoster : euroOnlyRoster}
                 value={slotPlayer.id}
                 onChange={(nextPlayerId) => assignPlayerToSlot(activeFormation.id, activeSlot.slotId, nextPlayerId)}
-                label={`Assign Real Player to Slot ${activeSlot.label} (${activeSlot.posGroup})`}
+                label={
+                  activeSlot.posGroup === 'GK'
+                    ? `Assign Real Goalkeeper to Slot GK (${gkOnlyRoster.length} Euro 2024 GKs)`
+                    : `Assign Real Player to Slot ${activeSlot.label} (${activeSlot.posGroup})`
+                }
                 accentHex={theme.accentHex}
-                placeholder="Search any of 166 UEFA Euro 2024 players..."
+                placeholder={
+                  activeSlot.posGroup === 'GK'
+                    ? 'Search Euro 2024 Goalkeepers (Mamardashvili, Unai Simón, Maignan, Pickford)...'
+                    : 'Search any of 166 UEFA Euro 2024 players...'
+                }
                 ariaLabel={`Assign player to ${activeSlot.label}`}
               />
             </div>
@@ -349,7 +368,9 @@ export function OverviewView() {
                   <span className={theme.goldText}>{slotVerdict.roleFitScore}/100</span>
                 </h3>
                 <p className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
-                  {slotPlayer.team} · {slotPlayer.matches} matches · {slotPlayer.minutes} min · Goals: {slotPlayer.totals.goals} (npXG {slotPlayer.totals.npXG.toFixed(2)}) · xA: {slotPlayer.totals.xA.toFixed(2)}
+                  {isSlotGK
+                    ? `${slotPlayer.team} · ${slotPlayer.matches} matches · ${slotPlayer.minutes} min · Saves: ${slotPlayer.metrics.saves}/${slotPlayer.metrics.shotsOnTargetFaced} (${slotPlayer.metrics.savePct}%) · GC: ${slotPlayer.metrics.goalsConceded}`
+                    : `${slotPlayer.team} · ${slotPlayer.matches} matches · ${slotPlayer.minutes} min · Goals: ${slotPlayer.totals.goals} (npXG ${slotPlayer.totals.npXG.toFixed(2)}) · xA: ${slotPlayer.totals.xA.toFixed(2)}`}
                 </p>
               </div>
 
@@ -361,36 +382,68 @@ export function OverviewView() {
               <p className={`text-xs ${theme.muted}`}>{slotVerdict.tacticalFit}</p>
             </div>
 
-            {/* Real Euro 2024 Per-90 Event Strip (Zero Dummy Benchmarks) */}
-            <div className={`pt-4 border-t grid grid-cols-3 gap-4 tabular-nums ${theme.divider}`}>
-              <div>
-                <div className={`text-[11px] ${theme.muted}`}>Expected Threat (xT/90)</div>
-                <div className={`font-mono text-base font-semibold mt-0.5 ${theme.goldText}`}>
-                  {slotPlayer.metrics.xTPer90.toFixed(3)}
+            {/* Real Euro 2024 Strip (Automatically GK-specific vs Outfield-specific) */}
+            {isSlotGK ? (
+              <div className={`pt-4 border-t grid grid-cols-3 gap-4 tabular-nums ${theme.divider}`}>
+                <div>
+                  <div className={`text-[11px] ${theme.muted}`}>Save % (SoT Faced)</div>
+                  <div className={`font-mono text-base font-semibold mt-0.5 ${theme.goldText}`}>
+                    {slotPlayer.metrics.savePct.toFixed(1)}%
+                  </div>
+                  <div className={`text-[11px] font-mono ${theme.muted}`}>
+                    {slotPlayer.metrics.saves} / {slotPlayer.metrics.shotsOnTargetFaced} · GK Avg {posAvg?.savePct ?? '—'}%
+                  </div>
                 </div>
-                <div className={`text-[11px] font-mono ${theme.muted}`}>
-                  Euro {slotPlayer.position} Avg: {posAvg?.xTPer90?.toFixed(3) ?? '—'}
+                <div>
+                  <div className={`text-[11px] ${theme.muted}`}>xG Prevented</div>
+                  <div className="font-mono text-base font-semibold mt-0.5">
+                    {slotPlayer.metrics.xgPrevented >= 0 ? '+' : ''}{slotPlayer.metrics.xgPrevented.toFixed(2)}
+                  </div>
+                  <div className={`text-[11px] font-mono ${theme.muted}`}>
+                    xG Faced {slotPlayer.metrics.xgFaced.toFixed(2)} · GC {slotPlayer.metrics.goalsConceded}
+                  </div>
+                </div>
+                <div>
+                  <div className={`text-[11px] ${theme.muted}`}>Distribution (Long %)</div>
+                  <div className="font-mono text-base font-semibold mt-0.5">
+                    {slotPlayer.metrics.passPct.toFixed(1)}%
+                  </div>
+                  <div className={`text-[11px] font-mono ${theme.muted}`}>
+                    Long: {slotPlayer.metrics.longPassPct.toFixed(1)}% · Swp {slotPlayer.metrics.sweeperActions}
+                  </div>
                 </div>
               </div>
-              <div>
-                <div className={`text-[11px] ${theme.muted}`}>Pressures / 90</div>
-                <div className="font-mono text-base font-semibold mt-0.5">
-                  {slotPlayer.metrics.pressuresPer90.toFixed(1)}
+            ) : (
+              <div className={`pt-4 border-t grid grid-cols-3 gap-4 tabular-nums ${theme.divider}`}>
+                <div>
+                  <div className={`text-[11px] ${theme.muted}`}>Expected Threat (xT/90)</div>
+                  <div className={`font-mono text-base font-semibold mt-0.5 ${theme.goldText}`}>
+                    {slotPlayer.metrics.xTPer90.toFixed(3)}
+                  </div>
+                  <div className={`text-[11px] font-mono ${theme.muted}`}>
+                    Euro {slotPlayer.position} Avg: {posAvg?.xTPer90?.toFixed(3) ?? '—'}
+                  </div>
                 </div>
-                <div className={`text-[11px] font-mono ${theme.muted}`}>
-                  Counter: {slotPlayer.metrics.counterpressPer90.toFixed(1)}/90
+                <div>
+                  <div className={`text-[11px] ${theme.muted}`}>Pressures / 90</div>
+                  <div className="font-mono text-base font-semibold mt-0.5">
+                    {slotPlayer.metrics.pressuresPer90.toFixed(1)}
+                  </div>
+                  <div className={`text-[11px] font-mono ${theme.muted}`}>
+                    Counter: {slotPlayer.metrics.counterpressPer90.toFixed(1)}/90
+                  </div>
+                </div>
+                <div>
+                  <div className={`text-[11px] ${theme.muted}`}>Press Retention %</div>
+                  <div className="font-mono text-base font-semibold mt-0.5">
+                    {slotPlayer.metrics.pressResistPct.toFixed(1)}%
+                  </div>
+                  <div className={`text-[11px] font-mono ${theme.muted}`}>
+                    Pass Acc: {slotPlayer.metrics.passPct.toFixed(1)}%
+                  </div>
                 </div>
               </div>
-              <div>
-                <div className={`text-[11px] ${theme.muted}`}>Press Retention %</div>
-                <div className="font-mono text-base font-semibold mt-0.5">
-                  {slotPlayer.metrics.pressResistPct.toFixed(1)}%
-                </div>
-                <div className={`text-[11px] font-mono ${theme.muted}`}>
-                  Pass Acc: {slotPlayer.metrics.passPct.toFixed(1)}%
-                </div>
-              </div>
-            </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button

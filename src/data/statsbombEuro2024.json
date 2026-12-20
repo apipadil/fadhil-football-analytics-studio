@@ -11,7 +11,10 @@
     "qualifiedOutfieldPlayers": 166,
     "eventPitchPlayers": 166,
     "minMinutesFilter": 270,
-    "generatedAt": "2026-12-20T01:08:45.099Z"
+    "generatedAt": "2026-12-20T01:08:45.099Z",
+    "goalkeepersProcessed": 29,
+    "qualifiedGoalkeepers": 21,
+    "gkGeneratedAt": "2026-12-20T01:53:36.786773+00:00"
   },
   "positionAverages": {
     "CB": {
@@ -9626,6 +9629,2981 @@
         "dribblePct": 56
       },
       "peerPoolSize": 34,
+      "featured": false
+    }
+  ],
+  "gkAverages": {
+    "sampleSizePlayers": 21,
+    "totalGoalkeepers": 29,
+    "minMinutesFilter": 270,
+    "savePct": 74.8,
+    "xgPrevented": 0.74,
+    "xgPreventedPer90": 0.12,
+    "savesPer90": 2.92,
+    "claimsPunchesPer90": 1.32,
+    "sweeperActionsPer90": 1.74,
+    "recoveriesPer90": 3.9,
+    "passPct": 74.1,
+    "longPassPct": 51.0,
+    "passesPer90": 30.86
+  },
+  "goalkeepers": [
+    {
+      "id": "SB-3468",
+      "statsbombPlayerId": 3468,
+      "name": "Jordan Pickford",
+      "team": "England",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 7,
+      "minutes": 712,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 18,
+        "shotsOnTargetFaced": 24,
+        "savePct": 75.0,
+        "goalsConceded": 6,
+        "xgFaced": 6.1,
+        "xgPrevented": 0.1,
+        "xgPreventedPer90": 0.01,
+        "savesPer90": 2.28,
+        "claimsPunches": 9,
+        "claimsPunchesPer90": 1.14,
+        "sweeperActions": 8,
+        "sweeperActionsPer90": 1.01,
+        "recoveries": 27,
+        "recoveriesPer90": 3.41,
+        "passPct": 73.5,
+        "longPassPct": 48.1,
+        "passesPer90": 38.68
+      },
+      "totals": {
+        "saves": 18,
+        "shotsOnTargetFaced": 24,
+        "goalsConceded": 6,
+        "xgFaced": 6.1,
+        "xgPrevented": 0.1,
+        "claimsPunches": 9,
+        "sweeperActions": 8,
+        "recoveries": 27,
+        "passesAttempted": 306,
+        "passesCompleted": 225,
+        "longPassesAttempted": 156,
+        "longPassesCompleted": 75
+      },
+      "percentiles": {
+        "savePct": 40,
+        "xgPrevented": 26,
+        "xgPreventedPer90": 26,
+        "savesPer90": 31,
+        "claimsPunchesPer90": 45,
+        "sweeperActionsPer90": 26,
+        "recoveriesPer90": 31,
+        "passPct": 40,
+        "longPassPct": 36,
+        "passesPer90": 98
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 40,
+          "posMedian": 50,
+          "rawValue": 75.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 26,
+          "posMedian": 50,
+          "rawValue": 0.01
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 45,
+          "posMedian": 50,
+          "rawValue": 1.14
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 26,
+          "posMedian": 50,
+          "rawValue": 1.01
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 40,
+          "posMedian": 50,
+          "rawValue": 73.5
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 36,
+          "posMedian": 50,
+          "rawValue": 48.1
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-11748",
+      "statsbombPlayerId": 11748,
+      "name": "Unai Simón Mendibil",
+      "team": "Spain",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 6,
+      "minutes": 599,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 14,
+        "shotsOnTargetFaced": 17,
+        "savePct": 82.4,
+        "goalsConceded": 3,
+        "xgFaced": 5.94,
+        "xgPrevented": 2.94,
+        "xgPreventedPer90": 0.44,
+        "savesPer90": 2.1,
+        "claimsPunches": 9,
+        "claimsPunchesPer90": 1.35,
+        "sweeperActions": 12,
+        "sweeperActionsPer90": 1.8,
+        "recoveries": 31,
+        "recoveriesPer90": 4.66,
+        "passPct": 76.4,
+        "longPassPct": 50.0,
+        "passesPer90": 36.96
+      },
+      "totals": {
+        "saves": 14,
+        "shotsOnTargetFaced": 17,
+        "goalsConceded": 3,
+        "xgFaced": 5.94,
+        "xgPrevented": 2.94,
+        "claimsPunches": 9,
+        "sweeperActions": 12,
+        "recoveries": 31,
+        "passesAttempted": 246,
+        "passesCompleted": 188,
+        "longPassesAttempted": 108,
+        "longPassesCompleted": 54
+      },
+      "percentiles": {
+        "savePct": 83,
+        "xgPrevented": 93,
+        "xgPreventedPer90": 79,
+        "savesPer90": 21,
+        "claimsPunchesPer90": 55,
+        "sweeperActionsPer90": 60,
+        "recoveriesPer90": 83,
+        "passPct": 50,
+        "longPassPct": 52,
+        "passesPer90": 93
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 83,
+          "posMedian": 50,
+          "rawValue": 82.4
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 79,
+          "posMedian": 50,
+          "rawValue": 0.44
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 55,
+          "posMedian": 50,
+          "rawValue": 1.35
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 60,
+          "posMedian": 50,
+          "rawValue": 1.8
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 50,
+          "posMedian": 50,
+          "rawValue": 76.4
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 52,
+          "posMedian": 50,
+          "rawValue": 50.0
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-3761",
+      "statsbombPlayerId": 3761,
+      "name": "Mike Maignan",
+      "team": "France",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 6,
+      "minutes": 597,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 15,
+        "shotsOnTargetFaced": 18,
+        "savePct": 83.3,
+        "goalsConceded": 3,
+        "xgFaced": 4.86,
+        "xgPrevented": 1.86,
+        "xgPreventedPer90": 0.28,
+        "savesPer90": 2.26,
+        "claimsPunches": 7,
+        "claimsPunchesPer90": 1.06,
+        "sweeperActions": 11,
+        "sweeperActionsPer90": 1.66,
+        "recoveries": 19,
+        "recoveriesPer90": 2.86,
+        "passPct": 81.2,
+        "longPassPct": 53.1,
+        "passesPer90": 24.87
+      },
+      "totals": {
+        "saves": 15,
+        "shotsOnTargetFaced": 18,
+        "goalsConceded": 3,
+        "xgFaced": 4.86,
+        "xgPrevented": 1.86,
+        "claimsPunches": 7,
+        "sweeperActions": 11,
+        "recoveries": 19,
+        "passesAttempted": 165,
+        "passesCompleted": 134,
+        "longPassesAttempted": 64,
+        "longPassesCompleted": 34
+      },
+      "percentiles": {
+        "savePct": 88,
+        "xgPrevented": 74,
+        "xgPreventedPer90": 74,
+        "savesPer90": 26,
+        "claimsPunchesPer90": 40,
+        "sweeperActionsPer90": 50,
+        "recoveriesPer90": 17,
+        "passPct": 64,
+        "longPassPct": 60,
+        "passesPer90": 7
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 88,
+          "posMedian": 50,
+          "rawValue": 83.3
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 74,
+          "posMedian": 50,
+          "rawValue": 0.28
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 40,
+          "posMedian": 50,
+          "rawValue": 1.06
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 50,
+          "posMedian": 50,
+          "rawValue": 1.66
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 64,
+          "posMedian": 50,
+          "rawValue": 81.2
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 60,
+          "posMedian": 50,
+          "rawValue": 53.1
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-37274",
+      "statsbombPlayerId": 37274,
+      "name": "Bart Verbruggen",
+      "team": "Netherlands",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 6,
+      "minutes": 572,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 19,
+        "shotsOnTargetFaced": 25,
+        "savePct": 76.0,
+        "goalsConceded": 6,
+        "xgFaced": 5.87,
+        "xgPrevented": -0.13,
+        "xgPreventedPer90": -0.02,
+        "savesPer90": 2.99,
+        "claimsPunches": 8,
+        "claimsPunchesPer90": 1.26,
+        "sweeperActions": 8,
+        "sweeperActionsPer90": 1.26,
+        "recoveries": 28,
+        "recoveriesPer90": 4.41,
+        "passPct": 84.8,
+        "longPassPct": 61.9,
+        "passesPer90": 33.04
+      },
+      "totals": {
+        "saves": 19,
+        "shotsOnTargetFaced": 25,
+        "goalsConceded": 6,
+        "xgFaced": 5.87,
+        "xgPrevented": -0.13,
+        "claimsPunches": 8,
+        "sweeperActions": 8,
+        "recoveries": 28,
+        "passesAttempted": 210,
+        "passesCompleted": 178,
+        "longPassesAttempted": 84,
+        "longPassesCompleted": 52
+      },
+      "percentiles": {
+        "savePct": 50,
+        "xgPrevented": 21,
+        "xgPreventedPer90": 21,
+        "savesPer90": 60,
+        "claimsPunchesPer90": 50,
+        "sweeperActionsPer90": 33,
+        "recoveriesPer90": 71,
+        "passPct": 88,
+        "longPassPct": 83,
+        "passesPer90": 64
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 50,
+          "posMedian": 50,
+          "rawValue": 76.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 21,
+          "posMedian": 50,
+          "rawValue": -0.02
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 50,
+          "posMedian": 50,
+          "rawValue": 1.26
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 33,
+          "posMedian": 50,
+          "rawValue": 1.26
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 88,
+          "posMedian": 50,
+          "rawValue": 84.8
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 83,
+          "posMedian": 50,
+          "rawValue": 61.9
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-32975",
+      "statsbombPlayerId": 32975,
+      "name": "Diogo Meireles Costa",
+      "team": "Portugal",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 5,
+      "minutes": 524,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 11,
+        "shotsOnTargetFaced": 14,
+        "savePct": 78.6,
+        "goalsConceded": 3,
+        "xgFaced": 4.22,
+        "xgPrevented": 1.22,
+        "xgPreventedPer90": 0.21,
+        "savesPer90": 1.89,
+        "claimsPunches": 2,
+        "claimsPunchesPer90": 0.34,
+        "sweeperActions": 10,
+        "sweeperActionsPer90": 1.72,
+        "recoveries": 18,
+        "recoveriesPer90": 3.09,
+        "passPct": 90.3,
+        "longPassPct": 71.2,
+        "passesPer90": 26.45
+      },
+      "totals": {
+        "saves": 11,
+        "shotsOnTargetFaced": 14,
+        "goalsConceded": 3,
+        "xgFaced": 4.22,
+        "xgPrevented": 1.22,
+        "claimsPunches": 2,
+        "sweeperActions": 10,
+        "recoveries": 18,
+        "passesAttempted": 154,
+        "passesCompleted": 139,
+        "longPassesAttempted": 52,
+        "longPassesCompleted": 37
+      },
+      "percentiles": {
+        "savePct": 69,
+        "xgPrevented": 69,
+        "xgPreventedPer90": 60,
+        "savesPer90": 17,
+        "claimsPunchesPer90": 2,
+        "sweeperActionsPer90": 55,
+        "recoveriesPer90": 21,
+        "passPct": 98,
+        "longPassPct": 98,
+        "passesPer90": 17
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 69,
+          "posMedian": 50,
+          "rawValue": 78.6
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 60,
+          "posMedian": 50,
+          "rawValue": 0.21
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 2,
+          "posMedian": 50,
+          "rawValue": 0.34
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 55,
+          "posMedian": 50,
+          "rawValue": 1.72
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 98,
+          "posMedian": 50,
+          "rawValue": 90.3
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 98,
+          "posMedian": 50,
+          "rawValue": 71.2
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-5570",
+      "statsbombPlayerId": 5570,
+      "name": "Manuel Neuer",
+      "team": "Germany",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 5,
+      "minutes": 501,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 10,
+        "shotsOnTargetFaced": 13,
+        "savePct": 76.9,
+        "goalsConceded": 3,
+        "xgFaced": 4.18,
+        "xgPrevented": 1.18,
+        "xgPreventedPer90": 0.21,
+        "savesPer90": 1.8,
+        "claimsPunches": 2,
+        "claimsPunchesPer90": 0.36,
+        "sweeperActions": 8,
+        "sweeperActionsPer90": 1.44,
+        "recoveries": 20,
+        "recoveriesPer90": 3.59,
+        "passPct": 86.0,
+        "longPassPct": 69.2,
+        "passesPer90": 25.69
+      },
+      "totals": {
+        "saves": 10,
+        "shotsOnTargetFaced": 13,
+        "goalsConceded": 3,
+        "xgFaced": 4.18,
+        "xgPrevented": 1.18,
+        "claimsPunches": 2,
+        "sweeperActions": 8,
+        "recoveries": 20,
+        "passesAttempted": 143,
+        "passesCompleted": 123,
+        "longPassesAttempted": 65,
+        "longPassesCompleted": 45
+      },
+      "percentiles": {
+        "savePct": 55,
+        "xgPrevented": 60,
+        "xgPreventedPer90": 60,
+        "savesPer90": 12,
+        "claimsPunchesPer90": 7,
+        "sweeperActionsPer90": 40,
+        "recoveriesPer90": 45,
+        "passPct": 93,
+        "longPassPct": 93,
+        "passesPer90": 12
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 55,
+          "posMedian": 50,
+          "rawValue": 76.9
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 60,
+          "posMedian": 50,
+          "rawValue": 0.21
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 7,
+          "posMedian": 50,
+          "rawValue": 0.36
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 40,
+          "posMedian": 50,
+          "rawValue": 1.44
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 93,
+          "posMedian": 50,
+          "rawValue": 86.0
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 93,
+          "posMedian": 50,
+          "rawValue": 69.2
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-5550",
+      "statsbombPlayerId": 5550,
+      "name": "Yann Sommer",
+      "team": "Switzerland",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 5,
+      "minutes": 498,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 8,
+        "shotsOnTargetFaced": 12,
+        "savePct": 66.7,
+        "goalsConceded": 4,
+        "xgFaced": 4.68,
+        "xgPrevented": 0.68,
+        "xgPreventedPer90": 0.12,
+        "savesPer90": 1.45,
+        "claimsPunches": 8,
+        "claimsPunchesPer90": 1.45,
+        "sweeperActions": 5,
+        "sweeperActionsPer90": 0.9,
+        "recoveries": 20,
+        "recoveriesPer90": 3.61,
+        "passPct": 82.7,
+        "longPassPct": 58.0,
+        "passesPer90": 30.36
+      },
+      "totals": {
+        "saves": 8,
+        "shotsOnTargetFaced": 12,
+        "goalsConceded": 4,
+        "xgFaced": 4.68,
+        "xgPrevented": 0.68,
+        "claimsPunches": 8,
+        "sweeperActions": 5,
+        "recoveries": 20,
+        "passesAttempted": 168,
+        "passesCompleted": 139,
+        "longPassesAttempted": 69,
+        "longPassesCompleted": 40
+      },
+      "percentiles": {
+        "savePct": 21,
+        "xgPrevented": 45,
+        "xgPreventedPer90": 40,
+        "savesPer90": 7,
+        "claimsPunchesPer90": 60,
+        "sweeperActionsPer90": 12,
+        "recoveriesPer90": 50,
+        "passPct": 79,
+        "longPassPct": 79,
+        "passesPer90": 55
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 21,
+          "posMedian": 50,
+          "rawValue": 66.7
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 40,
+          "posMedian": 50,
+          "rawValue": 0.12
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 60,
+          "posMedian": 50,
+          "rawValue": 1.45
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 12,
+          "posMedian": 50,
+          "rawValue": 0.9
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 79,
+          "posMedian": 50,
+          "rawValue": 82.7
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 79,
+          "posMedian": 50,
+          "rawValue": 58.0
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-3711",
+      "statsbombPlayerId": 3711,
+      "name": "Martin Dúbravka",
+      "team": "Slovakia",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 4,
+      "minutes": 408,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 12,
+        "shotsOnTargetFaced": 17,
+        "savePct": 70.6,
+        "goalsConceded": 5,
+        "xgFaced": 6.19,
+        "xgPrevented": 1.19,
+        "xgPreventedPer90": 0.26,
+        "savesPer90": 2.65,
+        "claimsPunches": 11,
+        "claimsPunchesPer90": 2.43,
+        "sweeperActions": 13,
+        "sweeperActionsPer90": 2.87,
+        "recoveries": 20,
+        "recoveriesPer90": 4.41,
+        "passPct": 65.9,
+        "longPassPct": 32.5,
+        "passesPer90": 36.18
+      },
+      "totals": {
+        "saves": 12,
+        "shotsOnTargetFaced": 17,
+        "goalsConceded": 5,
+        "xgFaced": 6.19,
+        "xgPrevented": 1.19,
+        "claimsPunches": 11,
+        "sweeperActions": 13,
+        "recoveries": 20,
+        "passesAttempted": 164,
+        "passesCompleted": 108,
+        "longPassesAttempted": 80,
+        "longPassesCompleted": 26
+      },
+      "percentiles": {
+        "savePct": 26,
+        "xgPrevented": 64,
+        "xgPreventedPer90": 69,
+        "savesPer90": 40,
+        "claimsPunchesPer90": 88,
+        "sweeperActionsPer90": 88,
+        "recoveriesPer90": 71,
+        "passPct": 26,
+        "longPassPct": 7,
+        "passesPer90": 88
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 26,
+          "posMedian": 50,
+          "rawValue": 70.6
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 69,
+          "posMedian": 50,
+          "rawValue": 0.26
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 88,
+          "posMedian": 50,
+          "rawValue": 2.43
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 88,
+          "posMedian": 50,
+          "rawValue": 2.87
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 26,
+          "posMedian": 50,
+          "rawValue": 65.9
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 7,
+          "posMedian": 50,
+          "rawValue": 32.5
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-6378",
+      "statsbombPlayerId": 6378,
+      "name": "Jan Oblak",
+      "team": "Slovenia",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 4,
+      "minutes": 404,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 15,
+        "shotsOnTargetFaced": 17,
+        "savePct": 88.2,
+        "goalsConceded": 2,
+        "xgFaced": 5.45,
+        "xgPrevented": 3.45,
+        "xgPreventedPer90": 0.77,
+        "savesPer90": 3.34,
+        "claimsPunches": 7,
+        "claimsPunchesPer90": 1.56,
+        "sweeperActions": 4,
+        "sweeperActionsPer90": 0.89,
+        "recoveries": 16,
+        "recoveriesPer90": 3.56,
+        "passPct": 61.2,
+        "longPassPct": 49.5,
+        "passesPer90": 28.74
+      },
+      "totals": {
+        "saves": 15,
+        "shotsOnTargetFaced": 17,
+        "goalsConceded": 2,
+        "xgFaced": 5.45,
+        "xgPrevented": 3.45,
+        "claimsPunches": 7,
+        "sweeperActions": 4,
+        "recoveries": 16,
+        "passesAttempted": 129,
+        "passesCompleted": 79,
+        "longPassesAttempted": 99,
+        "longPassesCompleted": 49
+      },
+      "percentiles": {
+        "savePct": 93,
+        "xgPrevented": 98,
+        "xgPreventedPer90": 98,
+        "savesPer90": 74,
+        "claimsPunchesPer90": 69,
+        "sweeperActionsPer90": 7,
+        "recoveriesPer90": 36,
+        "passPct": 17,
+        "longPassPct": 45,
+        "passesPer90": 36
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 93,
+          "posMedian": 50,
+          "rawValue": 88.2
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 98,
+          "posMedian": 50,
+          "rawValue": 0.77
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 69,
+          "posMedian": 50,
+          "rawValue": 1.56
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 7,
+          "posMedian": 50,
+          "rawValue": 0.89
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 17,
+          "posMedian": 50,
+          "rawValue": 61.2
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 45,
+          "posMedian": 50,
+          "rawValue": 49.5
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-30310",
+      "statsbombPlayerId": 30310,
+      "name": "Fehmi Mert Günok",
+      "team": "Turkey",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 4,
+      "minutes": 385,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 15,
+        "shotsOnTargetFaced": 19,
+        "savePct": 78.9,
+        "goalsConceded": 4,
+        "xgFaced": 6.19,
+        "xgPrevented": 2.19,
+        "xgPreventedPer90": 0.51,
+        "savesPer90": 3.51,
+        "claimsPunches": 7,
+        "claimsPunchesPer90": 1.64,
+        "sweeperActions": 8,
+        "sweeperActionsPer90": 1.87,
+        "recoveries": 19,
+        "recoveriesPer90": 4.44,
+        "passPct": 64.8,
+        "longPassPct": 45.8,
+        "passesPer90": 29.92
+      },
+      "totals": {
+        "saves": 15,
+        "shotsOnTargetFaced": 19,
+        "goalsConceded": 4,
+        "xgFaced": 6.19,
+        "xgPrevented": 2.19,
+        "claimsPunches": 7,
+        "sweeperActions": 8,
+        "recoveries": 19,
+        "passesAttempted": 128,
+        "passesCompleted": 83,
+        "longPassesAttempted": 83,
+        "longPassesCompleted": 38
+      },
+      "percentiles": {
+        "savePct": 74,
+        "xgPrevented": 79,
+        "xgPreventedPer90": 83,
+        "savesPer90": 79,
+        "claimsPunchesPer90": 74,
+        "sweeperActionsPer90": 69,
+        "recoveriesPer90": 79,
+        "passPct": 21,
+        "longPassPct": 26,
+        "passesPer90": 50
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 74,
+          "posMedian": 50,
+          "rawValue": 78.9
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 83,
+          "posMedian": 50,
+          "rawValue": 0.51
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 74,
+          "posMedian": 50,
+          "rawValue": 1.64
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 69,
+          "posMedian": 50,
+          "rawValue": 1.87
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 21,
+          "posMedian": 50,
+          "rawValue": 64.8
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 26,
+          "posMedian": 50,
+          "rawValue": 45.8
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-9731",
+      "statsbombPlayerId": 9731,
+      "name": "Patrick Pentz",
+      "team": "Austria",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 4,
+      "minutes": 385,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 6,
+        "shotsOnTargetFaced": 11,
+        "savePct": 54.5,
+        "goalsConceded": 5,
+        "xgFaced": 5.74,
+        "xgPrevented": 0.74,
+        "xgPreventedPer90": 0.17,
+        "savesPer90": 1.4,
+        "claimsPunches": 4,
+        "claimsPunchesPer90": 0.94,
+        "sweeperActions": 10,
+        "sweeperActionsPer90": 2.34,
+        "recoveries": 18,
+        "recoveriesPer90": 4.21,
+        "passPct": 82.1,
+        "longPassPct": 56.9,
+        "passesPer90": 33.9
+      },
+      "totals": {
+        "saves": 6,
+        "shotsOnTargetFaced": 11,
+        "goalsConceded": 5,
+        "xgFaced": 5.74,
+        "xgPrevented": 0.74,
+        "claimsPunches": 4,
+        "sweeperActions": 10,
+        "recoveries": 18,
+        "passesAttempted": 145,
+        "passesCompleted": 119,
+        "longPassesAttempted": 58,
+        "longPassesCompleted": 33
+      },
+      "percentiles": {
+        "savePct": 2,
+        "xgPrevented": 55,
+        "xgPreventedPer90": 50,
+        "savesPer90": 2,
+        "claimsPunchesPer90": 33,
+        "sweeperActionsPer90": 79,
+        "recoveriesPer90": 64,
+        "passPct": 74,
+        "longPassPct": 69,
+        "passesPer90": 69
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 2,
+          "posMedian": 50,
+          "rawValue": 54.5
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 50,
+          "posMedian": 50,
+          "rawValue": 0.17
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 33,
+          "posMedian": 50,
+          "rawValue": 0.94
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 79,
+          "posMedian": 50,
+          "rawValue": 2.34
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 74,
+          "posMedian": 50,
+          "rawValue": 82.1
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 69,
+          "posMedian": 50,
+          "rawValue": 56.9
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-7036",
+      "statsbombPlayerId": 7036,
+      "name": "Gianluigi Donnarumma",
+      "team": "Italy",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 4,
+      "minutes": 382,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 14,
+        "shotsOnTargetFaced": 18,
+        "savePct": 77.8,
+        "goalsConceded": 4,
+        "xgFaced": 4.15,
+        "xgPrevented": 0.15,
+        "xgPreventedPer90": 0.04,
+        "savesPer90": 3.3,
+        "claimsPunches": 3,
+        "claimsPunchesPer90": 0.71,
+        "sweeperActions": 7,
+        "sweeperActionsPer90": 1.65,
+        "recoveries": 12,
+        "recoveriesPer90": 2.83,
+        "passPct": 84.2,
+        "longPassPct": 55.6,
+        "passesPer90": 23.8
+      },
+      "totals": {
+        "saves": 14,
+        "shotsOnTargetFaced": 18,
+        "goalsConceded": 4,
+        "xgFaced": 4.15,
+        "xgPrevented": 0.15,
+        "claimsPunches": 3,
+        "sweeperActions": 7,
+        "recoveries": 12,
+        "passesAttempted": 101,
+        "passesCompleted": 85,
+        "longPassesAttempted": 36,
+        "longPassesCompleted": 20
+      },
+      "percentiles": {
+        "savePct": 62,
+        "xgPrevented": 31,
+        "xgPreventedPer90": 31,
+        "savesPer90": 64,
+        "claimsPunchesPer90": 24,
+        "sweeperActionsPer90": 45,
+        "recoveriesPer90": 12,
+        "passPct": 83,
+        "longPassPct": 64,
+        "passesPer90": 2
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 62,
+          "posMedian": 50,
+          "rawValue": 77.8
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 31,
+          "posMedian": 50,
+          "rawValue": 0.04
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 24,
+          "posMedian": 50,
+          "rawValue": 0.71
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 45,
+          "posMedian": 50,
+          "rawValue": 1.65
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 83,
+          "posMedian": 50,
+          "rawValue": 84.2
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 64,
+          "posMedian": 50,
+          "rawValue": 55.6
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-102371",
+      "statsbombPlayerId": 102371,
+      "name": "Giorgi Mamardashvili",
+      "team": "Georgia",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 4,
+      "minutes": 379,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 28,
+        "shotsOnTargetFaced": 36,
+        "savePct": 77.8,
+        "goalsConceded": 8,
+        "xgFaced": 10.39,
+        "xgPrevented": 2.39,
+        "xgPreventedPer90": 0.57,
+        "savesPer90": 6.65,
+        "claimsPunches": 12,
+        "claimsPunchesPer90": 2.85,
+        "sweeperActions": 1,
+        "sweeperActionsPer90": 0.24,
+        "recoveries": 23,
+        "recoveriesPer90": 5.46,
+        "passPct": 54.5,
+        "longPassPct": 31.2,
+        "passesPer90": 29.21
+      },
+      "totals": {
+        "saves": 28,
+        "shotsOnTargetFaced": 36,
+        "goalsConceded": 8,
+        "xgFaced": 10.39,
+        "xgPrevented": 2.39,
+        "claimsPunches": 12,
+        "sweeperActions": 1,
+        "recoveries": 23,
+        "passesAttempted": 123,
+        "passesCompleted": 67,
+        "longPassesAttempted": 80,
+        "longPassesCompleted": 25
+      },
+      "percentiles": {
+        "savePct": 62,
+        "xgPrevented": 83,
+        "xgPreventedPer90": 88,
+        "savesPer90": 98,
+        "claimsPunchesPer90": 98,
+        "sweeperActionsPer90": 2,
+        "recoveriesPer90": 93,
+        "passPct": 2,
+        "longPassPct": 2,
+        "passesPer90": 40
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 62,
+          "posMedian": 50,
+          "rawValue": 77.8
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 88,
+          "posMedian": 50,
+          "rawValue": 0.57
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 98,
+          "posMedian": 50,
+          "rawValue": 2.85
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 2,
+          "posMedian": 50,
+          "rawValue": 0.24
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 2,
+          "posMedian": 50,
+          "rawValue": 54.5
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 2,
+          "posMedian": 50,
+          "rawValue": 31.2
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-8240",
+      "statsbombPlayerId": 8240,
+      "name": "Koen Casteels",
+      "team": "Belgium",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 4,
+      "minutes": 379,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 14,
+        "shotsOnTargetFaced": 15,
+        "savePct": 93.3,
+        "goalsConceded": 1,
+        "xgFaced": 3.93,
+        "xgPrevented": 2.93,
+        "xgPreventedPer90": 0.7,
+        "savesPer90": 3.32,
+        "claimsPunches": 3,
+        "claimsPunchesPer90": 0.71,
+        "sweeperActions": 10,
+        "sweeperActionsPer90": 2.37,
+        "recoveries": 14,
+        "recoveriesPer90": 3.32,
+        "passPct": 81.9,
+        "longPassPct": 49.0,
+        "passesPer90": 34.2
+      },
+      "totals": {
+        "saves": 14,
+        "shotsOnTargetFaced": 15,
+        "goalsConceded": 1,
+        "xgFaced": 3.93,
+        "xgPrevented": 2.93,
+        "claimsPunches": 3,
+        "sweeperActions": 10,
+        "recoveries": 14,
+        "passesAttempted": 144,
+        "passesCompleted": 118,
+        "longPassesAttempted": 49,
+        "longPassesCompleted": 24
+      },
+      "percentiles": {
+        "savePct": 98,
+        "xgPrevented": 88,
+        "xgPreventedPer90": 93,
+        "savesPer90": 69,
+        "claimsPunchesPer90": 24,
+        "sweeperActionsPer90": 83,
+        "recoveriesPer90": 26,
+        "passPct": 69,
+        "longPassPct": 40,
+        "passesPer90": 74
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 98,
+          "posMedian": 50,
+          "rawValue": 93.3
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 93,
+          "posMedian": 50,
+          "rawValue": 0.7
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 24,
+          "posMedian": 50,
+          "rawValue": 0.71
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 83,
+          "posMedian": 50,
+          "rawValue": 2.37
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 69,
+          "posMedian": 50,
+          "rawValue": 81.9
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 40,
+          "posMedian": 50,
+          "rawValue": 49.0
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-3815",
+      "statsbombPlayerId": 3815,
+      "name": "Kasper Schmeichel",
+      "team": "Denmark",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 4,
+      "minutes": 377,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 12,
+        "shotsOnTargetFaced": 16,
+        "savePct": 75.0,
+        "goalsConceded": 4,
+        "xgFaced": 4.69,
+        "xgPrevented": 0.69,
+        "xgPreventedPer90": 0.16,
+        "savesPer90": 2.86,
+        "claimsPunches": 2,
+        "claimsPunchesPer90": 0.48,
+        "sweeperActions": 4,
+        "sweeperActionsPer90": 0.95,
+        "recoveries": 15,
+        "recoveriesPer90": 3.58,
+        "passPct": 80.5,
+        "longPassPct": 62.1,
+        "passesPer90": 26.98
+      },
+      "totals": {
+        "saves": 12,
+        "shotsOnTargetFaced": 16,
+        "goalsConceded": 4,
+        "xgFaced": 4.69,
+        "xgPrevented": 0.69,
+        "claimsPunches": 2,
+        "sweeperActions": 4,
+        "recoveries": 15,
+        "passesAttempted": 113,
+        "passesCompleted": 91,
+        "longPassesAttempted": 58,
+        "longPassesCompleted": 36
+      },
+      "percentiles": {
+        "savePct": 40,
+        "xgPrevented": 50,
+        "xgPreventedPer90": 45,
+        "savesPer90": 55,
+        "claimsPunchesPer90": 12,
+        "sweeperActionsPer90": 21,
+        "recoveriesPer90": 40,
+        "passPct": 60,
+        "longPassPct": 88,
+        "passesPer90": 21
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 40,
+          "posMedian": 50,
+          "rawValue": 75.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 45,
+          "posMedian": 50,
+          "rawValue": 0.16
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 12,
+          "posMedian": 50,
+          "rawValue": 0.48
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 21,
+          "posMedian": 50,
+          "rawValue": 0.95
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 60,
+          "posMedian": 50,
+          "rawValue": 80.5
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 88,
+          "posMedian": 50,
+          "rawValue": 62.1
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-28242",
+      "statsbombPlayerId": 28242,
+      "name": "Florin Constantin Niţă",
+      "team": "Romania",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 4,
+      "minutes": 376,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 15,
+        "shotsOnTargetFaced": 21,
+        "savePct": 71.4,
+        "goalsConceded": 6,
+        "xgFaced": 5.66,
+        "xgPrevented": -0.34,
+        "xgPreventedPer90": -0.08,
+        "savesPer90": 3.59,
+        "claimsPunches": 8,
+        "claimsPunchesPer90": 1.91,
+        "sweeperActions": 9,
+        "sweeperActionsPer90": 2.15,
+        "recoveries": 25,
+        "recoveriesPer90": 5.98,
+        "passPct": 56.4,
+        "longPassPct": 41.1,
+        "passesPer90": 35.66
+      },
+      "totals": {
+        "saves": 15,
+        "shotsOnTargetFaced": 21,
+        "goalsConceded": 6,
+        "xgFaced": 5.66,
+        "xgPrevented": -0.34,
+        "claimsPunches": 8,
+        "sweeperActions": 9,
+        "recoveries": 25,
+        "passesAttempted": 149,
+        "passesCompleted": 84,
+        "longPassesAttempted": 107,
+        "longPassesCompleted": 44
+      },
+      "percentiles": {
+        "savePct": 31,
+        "xgPrevented": 17,
+        "xgPreventedPer90": 17,
+        "savesPer90": 83,
+        "claimsPunchesPer90": 83,
+        "sweeperActionsPer90": 74,
+        "recoveriesPer90": 98,
+        "passPct": 7,
+        "longPassPct": 21,
+        "passesPer90": 79
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 31,
+          "posMedian": 50,
+          "rawValue": 71.4
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 17,
+          "posMedian": 50,
+          "rawValue": -0.08
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 83,
+          "posMedian": 50,
+          "rawValue": 1.91
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 74,
+          "posMedian": 50,
+          "rawValue": 2.15
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 7,
+          "posMedian": 50,
+          "rawValue": 56.4
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 21,
+          "posMedian": 50,
+          "rawValue": 41.1
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-16531",
+      "statsbombPlayerId": 16531,
+      "name": "Dominik Livaković",
+      "team": "Croatia",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 3,
+      "minutes": 292,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 9,
+        "shotsOnTargetFaced": 15,
+        "savePct": 60.0,
+        "goalsConceded": 6,
+        "xgFaced": 3.88,
+        "xgPrevented": -2.12,
+        "xgPreventedPer90": -0.65,
+        "savesPer90": 2.77,
+        "claimsPunches": 2,
+        "claimsPunchesPer90": 0.62,
+        "sweeperActions": 11,
+        "sweeperActionsPer90": 3.39,
+        "recoveries": 9,
+        "recoveriesPer90": 2.77,
+        "passPct": 74.2,
+        "longPassPct": 41.0,
+        "passesPer90": 27.43
+      },
+      "totals": {
+        "saves": 9,
+        "shotsOnTargetFaced": 15,
+        "goalsConceded": 6,
+        "xgFaced": 3.88,
+        "xgPrevented": -2.12,
+        "claimsPunches": 2,
+        "sweeperActions": 11,
+        "recoveries": 9,
+        "passesAttempted": 89,
+        "passesCompleted": 66,
+        "longPassesAttempted": 39,
+        "longPassesCompleted": 16
+      },
+      "percentiles": {
+        "savePct": 7,
+        "xgPrevented": 7,
+        "xgPreventedPer90": 7,
+        "savesPer90": 45,
+        "claimsPunchesPer90": 17,
+        "sweeperActionsPer90": 93,
+        "recoveriesPer90": 2,
+        "passPct": 45,
+        "longPassPct": 17,
+        "passesPer90": 26
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 7,
+          "posMedian": 50,
+          "rawValue": 60.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 7,
+          "posMedian": 50,
+          "rawValue": -0.65
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 17,
+          "posMedian": 50,
+          "rawValue": 0.62
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 93,
+          "posMedian": 50,
+          "rawValue": 3.39
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 45,
+          "posMedian": 50,
+          "rawValue": 74.2
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 17,
+          "posMedian": 50,
+          "rawValue": 41.0
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-8524",
+      "statsbombPlayerId": 8524,
+      "name": "Péter Gulácsi",
+      "team": "Hungary",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 3,
+      "minutes": 291,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 9,
+        "shotsOnTargetFaced": 14,
+        "savePct": 64.3,
+        "goalsConceded": 5,
+        "xgFaced": 3.76,
+        "xgPrevented": -1.24,
+        "xgPreventedPer90": -0.38,
+        "savesPer90": 2.78,
+        "claimsPunches": 5,
+        "claimsPunchesPer90": 1.55,
+        "sweeperActions": 6,
+        "sweeperActionsPer90": 1.86,
+        "recoveries": 12,
+        "recoveriesPer90": 3.71,
+        "passPct": 77.9,
+        "longPassPct": 57.1,
+        "passesPer90": 29.38
+      },
+      "totals": {
+        "saves": 9,
+        "shotsOnTargetFaced": 14,
+        "goalsConceded": 5,
+        "xgFaced": 3.76,
+        "xgPrevented": -1.24,
+        "claimsPunches": 5,
+        "sweeperActions": 6,
+        "recoveries": 12,
+        "passesAttempted": 95,
+        "passesCompleted": 74,
+        "longPassesAttempted": 49,
+        "longPassesCompleted": 28
+      },
+      "percentiles": {
+        "savePct": 12,
+        "xgPrevented": 12,
+        "xgPreventedPer90": 12,
+        "savesPer90": 50,
+        "claimsPunchesPer90": 64,
+        "sweeperActionsPer90": 64,
+        "recoveriesPer90": 55,
+        "passPct": 55,
+        "longPassPct": 74,
+        "passesPer90": 45
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 12,
+          "posMedian": 50,
+          "rawValue": 64.3
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 12,
+          "posMedian": 50,
+          "rawValue": -0.38
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 64,
+          "posMedian": 50,
+          "rawValue": 1.55
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 64,
+          "posMedian": 50,
+          "rawValue": 1.86
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 55,
+          "posMedian": 50,
+          "rawValue": 77.9
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 74,
+          "posMedian": 50,
+          "rawValue": 57.1
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-22379",
+      "statsbombPlayerId": 22379,
+      "name": "Angus Gunn",
+      "team": "Scotland",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 3,
+      "minutes": 288,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 13,
+        "shotsOnTargetFaced": 20,
+        "savePct": 65.0,
+        "goalsConceded": 7,
+        "xgFaced": 3.84,
+        "xgPrevented": -3.16,
+        "xgPreventedPer90": -0.99,
+        "savesPer90": 4.06,
+        "claimsPunches": 3,
+        "claimsPunchesPer90": 0.94,
+        "sweeperActions": 13,
+        "sweeperActionsPer90": 4.06,
+        "recoveries": 13,
+        "recoveriesPer90": 4.06,
+        "passPct": 60.0,
+        "longPassPct": 40.3,
+        "passesPer90": 35.94
+      },
+      "totals": {
+        "saves": 13,
+        "shotsOnTargetFaced": 20,
+        "goalsConceded": 7,
+        "xgFaced": 3.84,
+        "xgPrevented": -3.16,
+        "claimsPunches": 3,
+        "sweeperActions": 13,
+        "recoveries": 13,
+        "passesAttempted": 115,
+        "passesCompleted": 69,
+        "longPassesAttempted": 77,
+        "longPassesCompleted": 31
+      },
+      "percentiles": {
+        "savePct": 17,
+        "xgPrevented": 2,
+        "xgPreventedPer90": 2,
+        "savesPer90": 93,
+        "claimsPunchesPer90": 33,
+        "sweeperActionsPer90": 98,
+        "recoveriesPer90": 60,
+        "passPct": 12,
+        "longPassPct": 12,
+        "passesPer90": 83
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 17,
+          "posMedian": 50,
+          "rawValue": 65.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 2,
+          "posMedian": 50,
+          "rawValue": -0.99
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 33,
+          "posMedian": 50,
+          "rawValue": 0.94
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 98,
+          "posMedian": 50,
+          "rawValue": 4.06
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 12,
+          "posMedian": 50,
+          "rawValue": 60.0
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 12,
+          "posMedian": 50,
+          "rawValue": 40.3
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-7789",
+      "statsbombPlayerId": 7789,
+      "name": "Thomas Strakosha",
+      "team": "Albania",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 3,
+      "minutes": 287,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 12,
+        "shotsOnTargetFaced": 16,
+        "savePct": 75.0,
+        "goalsConceded": 4,
+        "xgFaced": 4.26,
+        "xgPrevented": 0.26,
+        "xgPreventedPer90": 0.08,
+        "savesPer90": 3.76,
+        "claimsPunches": 6,
+        "claimsPunchesPer90": 1.88,
+        "sweeperActions": 3,
+        "sweeperActionsPer90": 0.94,
+        "recoveries": 9,
+        "recoveriesPer90": 2.82,
+        "passPct": 67.4,
+        "longPassPct": 50.0,
+        "passesPer90": 27.91
+      },
+      "totals": {
+        "saves": 12,
+        "shotsOnTargetFaced": 16,
+        "goalsConceded": 4,
+        "xgFaced": 4.26,
+        "xgPrevented": 0.26,
+        "claimsPunches": 6,
+        "sweeperActions": 3,
+        "recoveries": 9,
+        "passesAttempted": 89,
+        "passesCompleted": 60,
+        "longPassesAttempted": 58,
+        "longPassesCompleted": 29
+      },
+      "percentiles": {
+        "savePct": 40,
+        "xgPrevented": 36,
+        "xgPreventedPer90": 36,
+        "savesPer90": 88,
+        "claimsPunchesPer90": 79,
+        "sweeperActionsPer90": 17,
+        "recoveriesPer90": 7,
+        "passPct": 31,
+        "longPassPct": 52,
+        "passesPer90": 31
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 40,
+          "posMedian": 50,
+          "rawValue": 75.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 36,
+          "posMedian": 50,
+          "rawValue": 0.08
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 79,
+          "posMedian": 50,
+          "rawValue": 1.88
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 17,
+          "posMedian": 50,
+          "rawValue": 0.94
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 31,
+          "posMedian": 50,
+          "rawValue": 67.4
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 52,
+          "posMedian": 50,
+          "rawValue": 50.0
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-15731",
+      "statsbombPlayerId": 15731,
+      "name": "Predrag Rajković",
+      "team": "Serbia",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 3,
+      "minutes": 285,
+      "qualifiedMinutes": true,
+      "metrics": {
+        "saves": 8,
+        "shotsOnTargetFaced": 10,
+        "savePct": 80.0,
+        "goalsConceded": 2,
+        "xgFaced": 2.66,
+        "xgPrevented": 0.66,
+        "xgPreventedPer90": 0.21,
+        "savesPer90": 2.53,
+        "claimsPunches": 8,
+        "claimsPunchesPer90": 2.53,
+        "sweeperActions": 4,
+        "sweeperActionsPer90": 1.26,
+        "recoveries": 16,
+        "recoveriesPer90": 5.05,
+        "passPct": 69.2,
+        "longPassPct": 46.6,
+        "passesPer90": 32.84
+      },
+      "totals": {
+        "saves": 8,
+        "shotsOnTargetFaced": 10,
+        "goalsConceded": 2,
+        "xgFaced": 2.66,
+        "xgPrevented": 0.66,
+        "claimsPunches": 8,
+        "sweeperActions": 4,
+        "recoveries": 16,
+        "passesAttempted": 104,
+        "passesCompleted": 72,
+        "longPassesAttempted": 58,
+        "longPassesCompleted": 27
+      },
+      "percentiles": {
+        "savePct": 79,
+        "xgPrevented": 40,
+        "xgPreventedPer90": 60,
+        "savesPer90": 36,
+        "claimsPunchesPer90": 93,
+        "sweeperActionsPer90": 33,
+        "recoveriesPer90": 88,
+        "passPct": 36,
+        "longPassPct": 31,
+        "passesPer90": 60
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 79,
+          "posMedian": 50,
+          "rawValue": 80.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 60,
+          "posMedian": 50,
+          "rawValue": 0.21
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 93,
+          "posMedian": 50,
+          "rawValue": 2.53
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 33,
+          "posMedian": 50,
+          "rawValue": 1.26
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 36,
+          "posMedian": 50,
+          "rawValue": 69.2
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 31,
+          "posMedian": 50,
+          "rawValue": 46.6
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-28040",
+      "statsbombPlayerId": 28040,
+      "name": "Jindřich Staněk",
+      "team": "Czech Republic",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 3,
+      "minutes": 244,
+      "qualifiedMinutes": false,
+      "metrics": {
+        "saves": 9,
+        "shotsOnTargetFaced": 12,
+        "savePct": 75.0,
+        "goalsConceded": 3,
+        "xgFaced": 3.84,
+        "xgPrevented": 0.84,
+        "xgPreventedPer90": 0.31,
+        "savesPer90": 3.32,
+        "claimsPunches": 3,
+        "claimsPunchesPer90": 1.11,
+        "sweeperActions": 1,
+        "sweeperActionsPer90": 0.37,
+        "recoveries": 9,
+        "recoveriesPer90": 3.32,
+        "passPct": 63.5,
+        "longPassPct": 47.1,
+        "passesPer90": 27.3
+      },
+      "totals": {
+        "saves": 9,
+        "shotsOnTargetFaced": 12,
+        "goalsConceded": 3,
+        "xgFaced": 3.84,
+        "xgPrevented": 0.84,
+        "claimsPunches": 3,
+        "sweeperActions": 1,
+        "recoveries": 9,
+        "passesAttempted": 74,
+        "passesCompleted": 47,
+        "longPassesAttempted": 51,
+        "longPassesCompleted": 24
+      },
+      "percentiles": {
+        "savePct": 40,
+        "xgPrevented": 57,
+        "xgPreventedPer90": 76,
+        "savesPer90": 69,
+        "claimsPunchesPer90": 43,
+        "sweeperActionsPer90": 5,
+        "recoveriesPer90": 26,
+        "passPct": 19,
+        "longPassPct": 33,
+        "passesPer90": 24
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 40,
+          "posMedian": 50,
+          "rawValue": 75.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 76,
+          "posMedian": 50,
+          "rawValue": 0.31
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 43,
+          "posMedian": 50,
+          "rawValue": 1.11
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 5,
+          "posMedian": 50,
+          "rawValue": 0.37
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 19,
+          "posMedian": 50,
+          "rawValue": 63.5
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 33,
+          "posMedian": 50,
+          "rawValue": 47.1
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-37330",
+      "statsbombPlayerId": 37330,
+      "name": "Anatolii Trubin",
+      "team": "Ukraine",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 2,
+      "minutes": 189,
+      "qualifiedMinutes": false,
+      "metrics": {
+        "saves": 8,
+        "shotsOnTargetFaced": 9,
+        "savePct": 88.9,
+        "goalsConceded": 1,
+        "xgFaced": 1.38,
+        "xgPrevented": 0.38,
+        "xgPreventedPer90": 0.18,
+        "savesPer90": 3.81,
+        "claimsPunches": 1,
+        "claimsPunchesPer90": 0.48,
+        "sweeperActions": 3,
+        "sweeperActionsPer90": 1.43,
+        "recoveries": 8,
+        "recoveriesPer90": 3.81,
+        "passPct": 77.5,
+        "longPassPct": 42.9,
+        "passesPer90": 33.81
+      },
+      "totals": {
+        "saves": 8,
+        "shotsOnTargetFaced": 9,
+        "goalsConceded": 1,
+        "xgFaced": 1.38,
+        "xgPrevented": 0.38,
+        "claimsPunches": 1,
+        "sweeperActions": 3,
+        "recoveries": 8,
+        "passesAttempted": 71,
+        "passesCompleted": 55,
+        "longPassesAttempted": 28,
+        "longPassesCompleted": 12
+      },
+      "percentiles": {
+        "savePct": 95,
+        "xgPrevented": 38,
+        "xgPreventedPer90": 52,
+        "savesPer90": 90,
+        "claimsPunchesPer90": 12,
+        "sweeperActionsPer90": 38,
+        "recoveriesPer90": 57,
+        "passPct": 52,
+        "longPassPct": 24,
+        "passesPer90": 67
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 95,
+          "posMedian": 50,
+          "rawValue": 88.9
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 52,
+          "posMedian": 50,
+          "rawValue": 0.18
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 12,
+          "posMedian": 50,
+          "rawValue": 0.48
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 38,
+          "posMedian": 50,
+          "rawValue": 1.43
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 52,
+          "posMedian": 50,
+          "rawValue": 77.5
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 24,
+          "posMedian": 50,
+          "rawValue": 42.9
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-5669",
+      "statsbombPlayerId": 5669,
+      "name": "Wojciech Szczęsny",
+      "team": "Poland",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 2,
+      "minutes": 189,
+      "qualifiedMinutes": false,
+      "metrics": {
+        "saves": 8,
+        "shotsOnTargetFaced": 13,
+        "savePct": 61.5,
+        "goalsConceded": 5,
+        "xgFaced": 3.13,
+        "xgPrevented": -1.87,
+        "xgPreventedPer90": -0.89,
+        "savesPer90": 3.81,
+        "claimsPunches": 2,
+        "claimsPunchesPer90": 0.95,
+        "sweeperActions": 3,
+        "sweeperActionsPer90": 1.43,
+        "recoveries": 4,
+        "recoveriesPer90": 1.9,
+        "passPct": 63.1,
+        "longPassPct": 38.5,
+        "passesPer90": 30.95
+      },
+      "totals": {
+        "saves": 8,
+        "shotsOnTargetFaced": 13,
+        "goalsConceded": 5,
+        "xgFaced": 3.13,
+        "xgPrevented": -1.87,
+        "claimsPunches": 2,
+        "sweeperActions": 3,
+        "recoveries": 4,
+        "passesAttempted": 65,
+        "passesCompleted": 41,
+        "longPassesAttempted": 39,
+        "longPassesCompleted": 15
+      },
+      "percentiles": {
+        "savePct": 10,
+        "xgPrevented": 10,
+        "xgPreventedPer90": 5,
+        "savesPer90": 90,
+        "claimsPunchesPer90": 38,
+        "sweeperActionsPer90": 38,
+        "recoveriesPer90": 1,
+        "passPct": 19,
+        "longPassPct": 10,
+        "passesPer90": 57
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 10,
+          "posMedian": 50,
+          "rawValue": 61.5
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 5,
+          "posMedian": 50,
+          "rawValue": -0.89
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 38,
+          "posMedian": 50,
+          "rawValue": 0.95
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 38,
+          "posMedian": 50,
+          "rawValue": 1.43
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 19,
+          "posMedian": 50,
+          "rawValue": 63.1
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 10,
+          "posMedian": 50,
+          "rawValue": 38.5
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-11508",
+      "statsbombPlayerId": 11508,
+      "name": "Łukasz Skorupski",
+      "team": "Poland",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 1,
+      "minutes": 95,
+      "qualifiedMinutes": false,
+      "metrics": {
+        "saves": 7,
+        "shotsOnTargetFaced": 8,
+        "savePct": 87.5,
+        "goalsConceded": 1,
+        "xgFaced": 1.89,
+        "xgPrevented": 0.89,
+        "xgPreventedPer90": 0.84,
+        "savesPer90": 6.63,
+        "claimsPunches": 5,
+        "claimsPunchesPer90": 4.74,
+        "sweeperActions": 1,
+        "sweeperActionsPer90": 0.95,
+        "recoveries": 5,
+        "recoveriesPer90": 4.74,
+        "passPct": 79.3,
+        "longPassPct": 50.0,
+        "passesPer90": 27.47
+      },
+      "totals": {
+        "saves": 7,
+        "shotsOnTargetFaced": 8,
+        "goalsConceded": 1,
+        "xgFaced": 1.89,
+        "xgPrevented": 0.89,
+        "claimsPunches": 5,
+        "sweeperActions": 1,
+        "recoveries": 5,
+        "passesAttempted": 29,
+        "passesCompleted": 23,
+        "longPassesAttempted": 12,
+        "longPassesCompleted": 6
+      },
+      "percentiles": {
+        "savePct": 90,
+        "xgPrevented": 57,
+        "xgPreventedPer90": 99,
+        "savesPer90": 95,
+        "claimsPunchesPer90": 99,
+        "sweeperActionsPer90": 21,
+        "recoveriesPer90": 86,
+        "passPct": 57,
+        "longPassPct": 52,
+        "passesPer90": 29
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 90,
+          "posMedian": 50,
+          "rawValue": 87.5
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 99,
+          "posMedian": 50,
+          "rawValue": 0.84
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 99,
+          "posMedian": 50,
+          "rawValue": 4.74
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 21,
+          "posMedian": 50,
+          "rawValue": 0.95
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 57,
+          "posMedian": 50,
+          "rawValue": 79.3
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 52,
+          "posMedian": 50,
+          "rawValue": 50.0
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-30442",
+      "statsbombPlayerId": 30442,
+      "name": "Altay Bayındır",
+      "team": "Turkey",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 1,
+      "minutes": 95,
+      "qualifiedMinutes": false,
+      "metrics": {
+        "saves": 1,
+        "shotsOnTargetFaced": 3,
+        "savePct": 33.3,
+        "goalsConceded": 2,
+        "xgFaced": 1.9,
+        "xgPrevented": -0.1,
+        "xgPreventedPer90": -0.09,
+        "savesPer90": 0.95,
+        "claimsPunches": 1,
+        "claimsPunchesPer90": 0.95,
+        "sweeperActions": 0,
+        "sweeperActionsPer90": 0.0,
+        "recoveries": 6,
+        "recoveriesPer90": 5.68,
+        "passPct": 80.0,
+        "longPassPct": 53.3,
+        "passesPer90": 33.16
+      },
+      "totals": {
+        "saves": 1,
+        "shotsOnTargetFaced": 3,
+        "goalsConceded": 2,
+        "xgFaced": 1.9,
+        "xgPrevented": -0.1,
+        "claimsPunches": 1,
+        "sweeperActions": 0,
+        "recoveries": 6,
+        "passesAttempted": 35,
+        "passesCompleted": 28,
+        "longPassesAttempted": 15,
+        "longPassesCompleted": 8
+      },
+      "percentiles": {
+        "savePct": 1,
+        "xgPrevented": 24,
+        "xgPreventedPer90": 14,
+        "savesPer90": 1,
+        "claimsPunchesPer90": 38,
+        "sweeperActionsPer90": 1,
+        "recoveriesPer90": 95,
+        "passPct": 57,
+        "longPassPct": 62,
+        "passesPer90": 67
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 1,
+          "posMedian": 50,
+          "rawValue": 33.3
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 14,
+          "posMedian": 50,
+          "rawValue": -0.09
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 38,
+          "posMedian": 50,
+          "rawValue": 0.95
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 1,
+          "posMedian": 50,
+          "rawValue": 0.0
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 57,
+          "posMedian": 50,
+          "rawValue": 80.0
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 62,
+          "posMedian": 50,
+          "rawValue": 53.3
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-4127",
+      "statsbombPlayerId": 4127,
+      "name": "David Raya Martin",
+      "team": "Spain",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 1,
+      "minutes": 94,
+      "qualifiedMinutes": false,
+      "metrics": {
+        "saves": 4,
+        "shotsOnTargetFaced": 4,
+        "savePct": 100.0,
+        "goalsConceded": 0,
+        "xgFaced": 0.5,
+        "xgPrevented": 0.5,
+        "xgPreventedPer90": 0.48,
+        "savesPer90": 3.83,
+        "claimsPunches": 0,
+        "claimsPunchesPer90": 0.0,
+        "sweeperActions": 0,
+        "sweeperActionsPer90": 0.0,
+        "recoveries": 6,
+        "recoveriesPer90": 5.74,
+        "passPct": 85.4,
+        "longPassPct": 66.7,
+        "passesPer90": 39.26
+      },
+      "totals": {
+        "saves": 4,
+        "shotsOnTargetFaced": 4,
+        "goalsConceded": 0,
+        "xgFaced": 0.5,
+        "xgPrevented": 0.5,
+        "claimsPunches": 0,
+        "sweeperActions": 0,
+        "recoveries": 6,
+        "passesAttempted": 41,
+        "passesCompleted": 35,
+        "longPassesAttempted": 15,
+        "longPassesCompleted": 10
+      },
+      "percentiles": {
+        "savePct": 99,
+        "xgPrevented": 38,
+        "xgPreventedPer90": 81,
+        "savesPer90": 90,
+        "claimsPunchesPer90": 1,
+        "sweeperActionsPer90": 1,
+        "recoveriesPer90": 95,
+        "passPct": 90,
+        "longPassPct": 90,
+        "passesPer90": 99
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 99,
+          "posMedian": 50,
+          "rawValue": 100.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 81,
+          "posMedian": 50,
+          "rawValue": 0.48
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 1,
+          "posMedian": 50,
+          "rawValue": 0.0
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 1,
+          "posMedian": 50,
+          "rawValue": 0.0
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 90,
+          "posMedian": 50,
+          "rawValue": 85.4
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 90,
+          "posMedian": 50,
+          "rawValue": 66.7
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-21390",
+      "statsbombPlayerId": 21390,
+      "name": "Andriy Lunin",
+      "team": "Ukraine",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 1,
+      "minutes": 94,
+      "qualifiedMinutes": false,
+      "metrics": {
+        "saves": 2,
+        "shotsOnTargetFaced": 5,
+        "savePct": 40.0,
+        "goalsConceded": 3,
+        "xgFaced": 1.12,
+        "xgPrevented": -1.88,
+        "xgPreventedPer90": -1.8,
+        "savesPer90": 1.91,
+        "claimsPunches": 1,
+        "claimsPunchesPer90": 0.96,
+        "sweeperActions": 1,
+        "sweeperActionsPer90": 0.96,
+        "recoveries": 3,
+        "recoveriesPer90": 2.87,
+        "passPct": 95.8,
+        "longPassPct": 50.0,
+        "passesPer90": 22.98
+      },
+      "totals": {
+        "saves": 2,
+        "shotsOnTargetFaced": 5,
+        "goalsConceded": 3,
+        "xgFaced": 1.12,
+        "xgPrevented": -1.88,
+        "claimsPunches": 1,
+        "sweeperActions": 1,
+        "recoveries": 3,
+        "passesAttempted": 24,
+        "passesCompleted": 23,
+        "longPassesAttempted": 2,
+        "longPassesCompleted": 1
+      },
+      "percentiles": {
+        "savePct": 1,
+        "xgPrevented": 10,
+        "xgPreventedPer90": 1,
+        "savesPer90": 19,
+        "claimsPunchesPer90": 38,
+        "sweeperActionsPer90": 24,
+        "recoveriesPer90": 19,
+        "passPct": 99,
+        "longPassPct": 52,
+        "passesPer90": 1
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 1,
+          "posMedian": 50,
+          "rawValue": 40.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 1,
+          "posMedian": 50,
+          "rawValue": -1.8
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 38,
+          "posMedian": 50,
+          "rawValue": 0.96
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 24,
+          "posMedian": 50,
+          "rawValue": 0.96
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 99,
+          "posMedian": 50,
+          "rawValue": 95.8
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 52,
+          "posMedian": 50,
+          "rawValue": 50.0
+        }
+      ],
+      "peerPoolSize": 21,
+      "featured": false
+    },
+    {
+      "id": "SB-46046",
+      "statsbombPlayerId": 46046,
+      "name": "Matěj Kovář",
+      "team": "Czech Republic",
+      "position": "GK",
+      "exactRole": "Goalkeeper",
+      "matches": 1,
+      "minutes": 43,
+      "qualifiedMinutes": false,
+      "metrics": {
+        "saves": 1,
+        "shotsOnTargetFaced": 2,
+        "savePct": 50.0,
+        "goalsConceded": 1,
+        "xgFaced": 0.4,
+        "xgPrevented": -0.6,
+        "xgPreventedPer90": -1.26,
+        "savesPer90": 2.09,
+        "claimsPunches": 0,
+        "claimsPunchesPer90": 0.0,
+        "sweeperActions": 2,
+        "sweeperActionsPer90": 4.19,
+        "recoveries": 3,
+        "recoveriesPer90": 6.28,
+        "passPct": 44.4,
+        "longPassPct": 37.5,
+        "passesPer90": 37.67
+      },
+      "totals": {
+        "saves": 1,
+        "shotsOnTargetFaced": 2,
+        "goalsConceded": 1,
+        "xgFaced": 0.4,
+        "xgPrevented": -0.6,
+        "claimsPunches": 0,
+        "sweeperActions": 2,
+        "recoveries": 3,
+        "passesAttempted": 18,
+        "passesCompleted": 8,
+        "longPassesAttempted": 16,
+        "longPassesCompleted": 6
+      },
+      "percentiles": {
+        "savePct": 1,
+        "xgPrevented": 14,
+        "xgPreventedPer90": 1,
+        "savesPer90": 19,
+        "claimsPunchesPer90": 1,
+        "sweeperActionsPer90": 99,
+        "recoveriesPer90": 99,
+        "passPct": 1,
+        "longPassPct": 10,
+        "passesPer90": 95
+      },
+      "radar": [
+        {
+          "metric": "Save %",
+          "key": "savePct",
+          "percentile": 1,
+          "posMedian": 50,
+          "rawValue": 50.0
+        },
+        {
+          "metric": "xG Prevented/90",
+          "key": "xgPreventedPer90",
+          "percentile": 1,
+          "posMedian": 50,
+          "rawValue": -1.26
+        },
+        {
+          "metric": "Claims & Punches",
+          "key": "claimsPunchesPer90",
+          "percentile": 1,
+          "posMedian": 50,
+          "rawValue": 0.0
+        },
+        {
+          "metric": "Sweeper Actions",
+          "key": "sweeperActionsPer90",
+          "percentile": 99,
+          "posMedian": 50,
+          "rawValue": 4.19
+        },
+        {
+          "metric": "Pass Acc %",
+          "key": "passPct",
+          "percentile": 1,
+          "posMedian": 50,
+          "rawValue": 44.4
+        },
+        {
+          "metric": "Long Pass %",
+          "key": "longPassPct",
+          "percentile": 10,
+          "posMedian": 50,
+          "rawValue": 37.5
+        }
+      ],
+      "peerPoolSize": 21,
       "featured": false
     }
   ]

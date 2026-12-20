@@ -58,9 +58,12 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
     carries = [],
     passes = [],
     pressZones = [],
-    shots = []
+    shots = [],
+    gkActions = [],
+    sweeperActions = []
   } = eventData?.pitch || {};
   const avgPos = eventData?.avgPos || { x: 50, y: 34 };
+  const isGK = Boolean(eventData?.isGoalkeeper);
 
   const cellW = 560 / 6;
   const cellH = 340 / 4;
@@ -294,6 +297,189 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
         </g>
       )}
 
+      {/* GK Layer 1: Distribution Map (Long vs Short Passes) */}
+      {layer === 'distribution' && (
+        <g>
+          {passes.length === 0 ? (
+            <text
+              x="300"
+              y="195"
+              textAnchor="middle"
+              fill={darkMode ? '#868F9E' : '#5E6673'}
+              fontSize="11.5"
+              fontFamily="JetBrains Mono"
+            >
+              0 completed distribution passes logged in UEFA Euro 2024
+            </text>
+          ) : (
+            (() => {
+              const placedLabels = [];
+              return passes.map((p, i) => {
+                const isLong = Boolean(p.isLong);
+                const strokeColor = isLong ? accentHex : compareHex;
+                const mx = (sx(p.x1) + sx(p.x2)) / 2;
+                const my = (sy(p.y1) + sy(p.y2)) / 2 - (isLong ? 12 : 4);
+                let labelX = Math.max(95, Math.min(505, mx));
+                let labelY = Math.max(36, Math.min(350, my - 6));
+
+                if (isLong && i < 2) {
+                  for (const prev of placedLabels) {
+                    if (Math.abs(labelX - prev.x) < 175 && Math.abs(labelY - prev.y) < 20) {
+                      labelY = prev.y > 200 ? Math.max(36, prev.y - 22) : Math.min(350, prev.y + 24);
+                    }
+                  }
+                  placedLabels.push({ x: labelX, y: labelY });
+                }
+
+                return (
+                  <g key={`gk-pass-${i}`}>
+                    <path
+                      d={`M ${sx(p.x1)} ${sy(p.y1)} Q ${mx} ${my} ${sx(p.x2)} ${sy(p.y2)}`}
+                      fill="none"
+                      stroke={strokeColor}
+                      strokeWidth={isLong ? 2.2 : 1.7}
+                      strokeDasharray={isLong ? undefined : '4 3'}
+                      strokeOpacity={isLong ? 0.92 : 0.82}
+                      markerEnd={isLong ? 'url(#sbPrimaryArr)' : 'url(#sbPassArr)'}
+                    />
+                    <circle cx={sx(p.x1)} cy={sy(p.y1)} r="3" fill={strokeColor} />
+                    {isLong && i < 2 && (
+                      <text
+                        x={labelX}
+                        y={labelY}
+                        fill={darkMode ? '#CBEAD9' : '#15593D'}
+                        stroke={pitchFill}
+                        strokeWidth="3.5"
+                        strokeLinejoin="round"
+                        paintOrder="stroke"
+                        fontSize="8.5"
+                        fontFamily="JetBrains Mono"
+                        fontWeight="600"
+                        textAnchor="middle"
+                      >
+                        {p.label}
+                      </text>
+                    )}
+                  </g>
+                );
+              });
+            })()
+          )}
+        </g>
+      )}
+
+      {/* GK Layer 2: Goalkeeper Box Actions (Saves, Claims, Punches, Conceded) */}
+      {layer === 'gkActions' && (
+        <g>
+          {gkActions.length === 0 ? (
+            <text
+              x="300"
+              y="195"
+              textAnchor="middle"
+              fill={darkMode ? '#868F9E' : '#5E6673'}
+              fontSize="11.5"
+              fontFamily="JetBrains Mono"
+            >
+              0 shot-stopping or box claim actions logged in UEFA Euro 2024
+            </text>
+          ) : (
+            gkActions.map((a, i) => {
+              const color =
+                a.kind === 'save'
+                  ? accentHex
+                  : a.kind === 'claim'
+                    ? compareHex
+                    : a.kind === 'punch'
+                      ? '#D4A259'
+                      : '#E11D48';
+              const r = a.kind === 'conceded' ? 7 : a.kind === 'save' ? 6.5 : 5.5;
+              return (
+                <g key={`gk-act-${i}`}>
+                  <circle
+                    cx={sx(a.x)}
+                    cy={sy(a.y)}
+                    r={r}
+                    fill={color}
+                    fillOpacity={a.kind === 'conceded' ? 0.35 : 0.28}
+                    stroke={color}
+                    strokeWidth={a.kind === 'conceded' ? 2.1 : 1.5}
+                  />
+                  {a.kind === 'conceded' && (
+                    <path
+                      d={`M ${sx(a.x) - 3} ${sy(a.y) - 3} L ${sx(a.x) + 3} ${sy(a.y) + 3} M ${sx(a.x) + 3} ${sy(a.y) - 3} L ${sx(a.x) - 3} ${sy(a.y) + 3}`}
+                      stroke={color}
+                      strokeWidth="1.6"
+                    />
+                  )}
+                </g>
+              );
+            })
+          )}
+          {gkActions.length > 0 && (
+            <text
+              x="124"
+              y="40"
+              fill={darkMode ? '#CBEAD9' : '#15593D'}
+              fontSize="9"
+              fontFamily="JetBrains Mono"
+              fontWeight="600"
+            >
+              {gkActions.filter((a) => a.kind === 'save').length} Saves · {gkActions.filter((a) => a.kind === 'claim' || a.kind === 'punch').length} Claims/Punches · {gkActions.filter((a) => a.kind === 'conceded').length} Conceded
+            </text>
+          )}
+        </g>
+      )}
+
+      {/* GK Layer 3: Sweeper Actions (Outside Penalty Box) */}
+      {layer === 'sweeper' && (
+        <g>
+          {sweeperActions.length === 0 ? (
+            <text
+              x="300"
+              y="195"
+              textAnchor="middle"
+              fill={darkMode ? '#868F9E' : '#5E6673'}
+              fontSize="11.5"
+              fontFamily="JetBrains Mono"
+            >
+              0 outside-box sweeper actions logged in UEFA Euro 2024
+            </text>
+          ) : (
+            sweeperActions.map((s, i) => (
+              <g key={`gk-swp-${i}`}>
+                <circle
+                  cx={sx(s.x)}
+                  cy={sy(s.y)}
+                  r="11"
+                  fill={accentHex}
+                  fillOpacity="0.16"
+                  stroke={accentHex}
+                  strokeWidth="1.4"
+                  strokeDasharray="3 2"
+                />
+                <circle cx={sx(s.x)} cy={sy(s.y)} r="4" fill={accentHex} />
+                {i < 3 && (
+                  <text
+                    x={Math.min(500, sx(s.x) + 14)}
+                    y={Math.max(36, Math.min(350, sy(s.y) + 3 + (i === 1 ? 10 : 0)))}
+                    fill={darkMode ? '#CBEAD9' : '#15593D'}
+                    stroke={pitchFill}
+                    strokeWidth="3"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                    fontSize="8.5"
+                    fontFamily="JetBrains Mono"
+                    fontWeight="600"
+                  >
+                    {s.label}
+                  </text>
+                )}
+              </g>
+            ))
+          )}
+        </g>
+      )}
+
       {/* Mean Event Anchor */}
       <g>
         <circle
@@ -325,7 +511,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
         fontSize="8.5"
         fontFamily="JetBrains Mono"
       >
-        HUDL STATSBOMB OPEN DATA · UEFA EURO 2024 · ATTACK →
+        HUDL STATSBOMB OPEN DATA · UEFA EURO 2024 · {isGK ? 'GOALKEEPER DEFENDS LEFT · DISTRIBUTION →' : 'ATTACK →'}
       </text>
     </svg>
   );
@@ -335,7 +521,11 @@ export function PlayerScoutingStudio() {
   const { theme, darkMode, navigateTo, showToast } = usePerformance();
   const realPlayers = statsbombData.players;
   const screenerPlayers = statsbombData.screenerPlayers || [];
-  const allPlayers = screenerPlayers.length ? screenerPlayers : realPlayers;
+  const goalkeepers = statsbombData.goalkeepers || [];
+  const allPlayers = useMemo(
+    () => (screenerPlayers.length ? [...screenerPlayers, ...goalkeepers] : realPlayers),
+    [screenerPlayers, goalkeepers, realPlayers]
+  );
   const meta = statsbombData.metadata;
   const comparisonTopRef = useRef(null);
 
@@ -362,9 +552,28 @@ export function PlayerScoutingStudio() {
   const [eventRetryTick, setEventRetryTick] = useState(0);
 
   const primary = useMemo(
-    () => resolveComparisonPlayer(primaryId, realPlayers, screenerPlayers) || allPlayers[0],
-    [primaryId, realPlayers, screenerPlayers, allPlayers]
+    () => resolveComparisonPlayer(primaryId, realPlayers, screenerPlayers, goalkeepers) || allPlayers[0],
+    [primaryId, realPlayers, screenerPlayers, goalkeepers, allPlayers]
   );
+  const isPrimaryGK = primary?.position === 'GK';
+
+  const pickDefaultPeerGK = (excludeId) => {
+    const preferred = ['SB-11748', 'SB-3761', 'SB-102371', 'SB-3468'];
+    for (const id of preferred) {
+      if (id !== excludeId && goalkeepers.some((g) => g.id === id)) return id;
+    }
+    return goalkeepers.find((g) => g.id !== excludeId)?.id || excludeId;
+  };
+
+  useEffect(() => {
+    const gkLayers = ['distribution', 'gkActions', 'sweeper', 'heatmap'];
+    const outfieldLayers = ['progression', 'heatmap', 'pressing', 'shots'];
+    if (isPrimaryGK && !gkLayers.includes(pitchLayer)) {
+      setPitchLayer('distribution');
+    } else if (!isPrimaryGK && !outfieldLayers.includes(pitchLayer)) {
+      setPitchLayer('progression');
+    }
+  }, [isPrimaryGK, pitchLayer]);
 
   useEffect(() => {
     const targetId = primary?.id;
@@ -412,31 +621,48 @@ export function PlayerScoutingStudio() {
 
   const activeEventData = eventPitchState.data?.id === primary.id ? eventPitchState.data : null;
 
-  const compare = useMemo(
-    () => resolveComparisonPlayer(compareId, realPlayers, screenerPlayers) || allPlayers[1],
-    [compareId, realPlayers, screenerPlayers, allPlayers]
-  );
+  const compare = useMemo(() => {
+    const resolved = resolveComparisonPlayer(compareId, realPlayers, screenerPlayers, goalkeepers);
+    if (resolved && (resolved.position === 'GK') === isPrimaryGK) {
+      return resolved;
+    }
+    if (isPrimaryGK) {
+      const peerId = pickDefaultPeerGK(primary.id);
+      return resolveComparisonPlayer(peerId, realPlayers, screenerPlayers, goalkeepers) || goalkeepers[0] || primary;
+    }
+    return resolveComparisonPlayer(defaultCompareId, realPlayers, screenerPlayers, goalkeepers) || screenerPlayers[1] || allPlayers[1];
+  }, [compareId, realPlayers, screenerPlayers, goalkeepers, isPrimaryGK, primary, defaultCompareId, allPlayers]);
+
+  const activePool = isPrimaryGK ? goalkeepers : screenerPlayers;
 
   const defaultRolePreset = useMemo(
-    () => inferDefaultRolePreset(primary, screenerPlayers),
-    [primary, screenerPlayers]
+    () => inferDefaultRolePreset(primary, activePool),
+    [primary, activePool]
   );
-  const activeVerdictRoleId = verdictRoleId || defaultRolePreset.id;
+  const activeVerdictRoleId = isPrimaryGK ? defaultRolePreset.id : verdictRoleId || defaultRolePreset.id;
 
   const verdict = useMemo(
-    () => generateScoutingVerdict(primary, activeVerdictRoleId, screenerPlayers),
-    [primary, activeVerdictRoleId, screenerPlayers]
+    () => generateScoutingVerdict(primary, activeVerdictRoleId, activePool),
+    [primary, activeVerdictRoleId, activePool]
   );
   const similarPlayers = useMemo(
-    () => findSimilarPlayers(primary, screenerPlayers, 3, { scope: similarScope }),
-    [primary, screenerPlayers, similarScope]
+    () => findSimilarPlayers(primary, activePool, 3, { scope: isPrimaryGK ? 'same' : similarScope }),
+    [primary, activePool, isPrimaryGK, similarScope]
   );
 
-  const canSwap = compare.id !== primary.id;
+  const canSwap = compare.id !== primary.id && (compare.position === 'GK') === isPrimaryGK;
 
   const handleSelectPrimary = (nextId) => {
+    const nextPlayer = resolveComparisonPlayer(nextId, realPlayers, screenerPlayers, goalkeepers);
     setPrimaryId(nextId);
     setVerdictRoleId(null);
+    if (nextPlayer?.position === 'GK') {
+      if (compare.position !== 'GK' || compare.id === nextId) {
+        setCompareId(pickDefaultPeerGK(nextId));
+      }
+    } else if (compare.position === 'GK') {
+      setCompareId(defaultCompareId === nextId ? defaultPrimaryId : defaultCompareId);
+    }
   };
 
   const handleSwapPlayers = () => {
@@ -473,26 +699,47 @@ export function PlayerScoutingStudio() {
   };
 
   const primaryPosCohort = useMemo(
-    () => screenerPlayers.filter((p) => p.position === primary.position),
-    [screenerPlayers, primary.position]
+    () =>
+      isPrimaryGK
+        ? goalkeepers.filter((g) => g.qualifiedMinutes)
+        : screenerPlayers.filter((p) => p.position === primary.position),
+    [isPrimaryGK, goalkeepers, screenerPlayers, primary.position]
   );
   const poolPosAvg = useMemo(
-    () => computePositionAveragesFromPool(screenerPlayers, primary.position),
-    [screenerPlayers, primary.position]
+    () => (isPrimaryGK ? statsbombData.gkAverages || {} : computePositionAveragesFromPool(screenerPlayers, primary.position)),
+    [isPrimaryGK, screenerPlayers, primary.position]
   );
   const posAvg = useMemo(
-    () => ({
-      ...(statsbombData.positionAverages[primary.position] || statsbombData.positionAverages.CM),
-      ...poolPosAvg
-    }),
-    [primary.position, poolPosAvg]
+    () =>
+      isPrimaryGK
+        ? statsbombData.gkAverages || {}
+        : {
+            ...(statsbombData.positionAverages[primary.position] || statsbombData.positionAverages.CM),
+            ...poolPosAvg
+          },
+    [isPrimaryGK, primary.position, poolPosAvg]
   );
   const isCrossPosition = compare.position !== primary.position;
 
   const handleSendToComparison = (playerId) => {
-    setCompareId(playerId);
-    const chosen = resolveComparisonPlayer(playerId, realPlayers, screenerPlayers);
-    if (chosen) {
+    const chosen = resolveComparisonPlayer(playerId, realPlayers, screenerPlayers, goalkeepers);
+    if (!chosen) return;
+    if ((chosen.position === 'GK') !== isPrimaryGK) {
+      if (chosen.position === 'GK') {
+        const peerId = pickDefaultPeerGK(chosen.id);
+        setPrimaryId(chosen.id);
+        setCompareId(peerId);
+        setVerdictRoleId(null);
+        const peer = goalkeepers.find((g) => g.id === peerId);
+        showToast(`Switched to Goalkeeper view: ${chosen.name} vs ${peer?.name || 'GK peer'}.`, 'info');
+      } else {
+        setPrimaryId(defaultPrimaryId === chosen.id ? defaultCompareId : defaultPrimaryId);
+        setCompareId(chosen.id);
+        setVerdictRoleId(null);
+        showToast(`Switched to Outfield view with ${chosen.name} (${chosen.team}, ${chosen.position}).`, 'info');
+      }
+    } else {
+      setCompareId(playerId);
       showToast(`Comparing ${primary.name} vs ${chosen.name} (${chosen.team}, ${chosen.position}).`, 'info');
     }
     comparisonTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -535,22 +782,35 @@ export function PlayerScoutingStudio() {
   }, [primary, compare, isCrossPosition, primaryPosCohort]);
 
   const handleExportDossier = () => {
+    const fmtSign = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}`;
+    const profileLines = isPrimaryGK
+      ? [
+          `## Goalkeeper Event Profile (vs Euro 2024 GK Qualified Avg · n = ${primaryPosCohort.length})`,
+          `- Saves / Shots on Target Faced: ${primary.metrics.saves} / ${primary.metrics.shotsOnTargetFaced} (Save %: ${primary.metrics.savePct.toFixed(1)}% · GK Avg: ${(posAvg.savePct ?? 0).toFixed(1)}%)`,
+          `- Goals Conceded vs Pre-Shot xG Faced: ${primary.metrics.goalsConceded} vs ${primary.metrics.xgFaced.toFixed(2)} xG (xG Prevented: ${fmtSign(primary.metrics.xgPrevented)} · ${fmtSign(primary.metrics.xgPreventedPer90)}/90)`,
+          `- Command of Area: ${primary.metrics.claimsPunches} Claims/Punches (${primary.metrics.claimsPunchesPer90.toFixed(2)}/90) · ${primary.metrics.sweeperActions} Sweeper Actions (${primary.metrics.sweeperActionsPer90.toFixed(2)}/90) · ${primary.metrics.recoveries} Recoveries (${primary.metrics.recoveriesPer90.toFixed(2)}/90)`,
+          `- Distribution: Pass Completion ${primary.metrics.passPct.toFixed(1)}% · Long Pass Accuracy (≥30yd) ${primary.metrics.longPassPct.toFixed(1)}% · Passes Attempted/90 ${primary.metrics.passesPer90.toFixed(1)}`
+        ]
+      : [
+          `## Per-90 Event Profile (vs Euro 2024 ${primary.position} Avg)`,
+          `- Expected Threat (xT/90): ${primary.metrics.xTPer90} (Pos Avg: ${posAvg.xTPer90})`,
+          `- Progressive Passes/90: ${primary.metrics.progPassesPer90} (Pos Avg: ${posAvg.progPassesPer90})`,
+          `- Progressive Carries/90: ${primary.metrics.progCarriesPer90} (Pos Avg: ${posAvg.progCarriesPer90})`,
+          `- Box Entries/90: ${primary.metrics.boxEntriesPer90} (Pos Avg: ${posAvg.boxEntriesPer90})`,
+          `- Non-Penalty xG/90: ${primary.metrics.npXGPer90} | Goals: ${primary.totals.goals} | Total npXG: ${primary.totals.npXG}`,
+          `- Expected Assists (xA/90): ${primary.metrics.xAPer90} (Total xA: ${primary.totals.xA})`,
+          `- Pass Completion: ${primary.metrics.passPct}% | Under-Pressure Pass Retention: ${primary.metrics.pressResistPct}%`,
+          `- Pressures/90: ${primary.metrics.pressuresPer90} | Counter-Pressures/90: ${primary.metrics.counterpressPer90}`,
+          `- Tackles + Interceptions + Recoveries / 90: ${primary.metrics.defActionsPer90}`
+        ];
+
     const md = [
       `# Football Scouting Report — ${primary.name} (${primary.team})`,
       `Competition: ${meta.competition} (Real Public Event Data · ${primary.matches} matches · ${primary.minutes} min)`,
       `Position: ${primary.exactRole} (${primary.position}) | Peer Pool: n = ${primary.peerPoolSize} Euro 2024 ${primary.position} players (≥${meta.minMinutesFilter} min)`,
       `Data Attribution: ${meta.licenseNote} (${meta.repositoryUrl})`,
       '',
-      `## Per-90 Event Profile (vs Euro 2024 ${primary.position} Avg)`,
-      `- Expected Threat (xT/90): ${primary.metrics.xTPer90} (Pos Avg: ${posAvg.xTPer90})`,
-      `- Progressive Passes/90: ${primary.metrics.progPassesPer90} (Pos Avg: ${posAvg.progPassesPer90})`,
-      `- Progressive Carries/90: ${primary.metrics.progCarriesPer90} (Pos Avg: ${posAvg.progCarriesPer90})`,
-      `- Box Entries/90: ${primary.metrics.boxEntriesPer90} (Pos Avg: ${posAvg.boxEntriesPer90})`,
-      `- Non-Penalty xG/90: ${primary.metrics.npXGPer90} | Goals: ${primary.totals.goals} | Total npXG: ${primary.totals.npXG}`,
-      `- Expected Assists (xA/90): ${primary.metrics.xAPer90} (Total xA: ${primary.totals.xA})`,
-      `- Pass Completion: ${primary.metrics.passPct}% | Under-Pressure Pass Retention: ${primary.metrics.pressResistPct}%`,
-      `- Pressures/90: ${primary.metrics.pressuresPer90} | Counter-Pressures/90: ${primary.metrics.counterpressPer90}`,
-      `- Tackles + Interceptions + Recoveries / 90: ${primary.metrics.defActionsPer90}`,
+      ...profileLines,
       '',
       `## Scouting Verdict (${verdict.rolePreset.label} · ${verdict.roleFitScore}/100 Role Fit)`,
       `- Sample Confidence: ${verdict.sampleConfidence.level} (${verdict.sampleConfidence.minutes} min / ${verdict.sampleConfidence.nineties.toFixed(1)}×90)`,
@@ -558,7 +818,7 @@ export function PlayerScoutingStudio() {
       `- Watch-Out & Risk: ${verdict.watchOut}`,
       `- Tactical Fit: ${verdict.tacticalFit}`,
       '',
-      `## Top 3 Similar Euro 2024 Peers (${similarScope === 'same' ? `Same Position: ${primary.position}` : 'Tactically Adjacent Roles'})`,
+      `## Top 3 Similar Euro 2024 Peers (${isPrimaryGK ? 'Euro 2024 Goalkeepers Only' : similarScope === 'same' ? `Same Position: ${primary.position}` : 'Tactically Adjacent Roles'})`,
       ...similarPlayers.map(
         (s) => `- ${s.player.name} (${s.player.team}, ${s.player.position}) · ${s.similarityPct}% Match — ${s.sharedStrength.text}; ${s.biggestDifference.text}`
       )
@@ -574,20 +834,37 @@ export function PlayerScoutingStudio() {
     showToast(`Exported Scouting Report for ${primary.name}.`, 'success');
   };
 
-  const h2hRows = [
-    { label: 'Minutes (Matches)', a: `${primary.minutes}m (${primary.matches})`, b: `${compare.minutes}m (${compare.matches})`, avg: '≥270m' },
-    { label: 'Expected Threat (xT/90)', a: primary.metrics.xTPer90.toFixed(3), b: compare.metrics.xTPer90.toFixed(3), avg: posAvg.xTPer90.toFixed(3) },
-    { label: 'Progressive Passes/90', a: primary.metrics.progPassesPer90.toFixed(2), b: compare.metrics.progPassesPer90.toFixed(2), avg: posAvg.progPassesPer90.toFixed(2) },
-    { label: 'Progressive Carries/90', a: primary.metrics.progCarriesPer90.toFixed(2), b: compare.metrics.progCarriesPer90.toFixed(2), avg: posAvg.progCarriesPer90.toFixed(2) },
-    { label: 'Box Entries/90', a: primary.metrics.boxEntriesPer90.toFixed(2), b: compare.metrics.boxEntriesPer90.toFixed(2), avg: posAvg.boxEntriesPer90.toFixed(2) },
-    { label: 'Non-Penalty xG/90', a: primary.metrics.npXGPer90.toFixed(2), b: compare.metrics.npXGPer90.toFixed(2), avg: posAvg.npXGPer90.toFixed(2) },
-    { label: 'Expected Assists (xA/90)', a: primary.metrics.xAPer90.toFixed(2), b: compare.metrics.xAPer90.toFixed(2), avg: posAvg.xAPer90.toFixed(2) },
-    { label: 'Pass Completion %', a: `${primary.metrics.passPct.toFixed(1)}%`, b: `${compare.metrics.passPct.toFixed(1)}%`, avg: `${posAvg.passPct.toFixed(1)}%` },
-    { label: 'Under-Pressure Retention', a: `${primary.metrics.pressResistPct.toFixed(1)}%`, b: `${compare.metrics.pressResistPct.toFixed(1)}%`, avg: typeof posAvg.pressResistPct === 'number' ? `${posAvg.pressResistPct.toFixed(1)}%` : '—' },
-    { label: 'Pressures/90 (Counter)', a: `${primary.metrics.pressuresPer90.toFixed(1)} (${primary.metrics.counterpressPer90.toFixed(1)})`, b: `${compare.metrics.pressuresPer90.toFixed(1)} (${compare.metrics.counterpressPer90.toFixed(1)})`, avg: posAvg.pressuresPer90.toFixed(1) },
-    { label: 'Def. Actions/90 (T+I+R)', a: primary.metrics.defActionsPer90.toFixed(2), b: compare.metrics.defActionsPer90.toFixed(2), avg: posAvg.defActionsPer90.toFixed(2) },
-    { label: '1v1 Dribbles Won/90', a: primary.metrics.dribblesWonPer90.toFixed(2), b: compare.metrics.dribblesWonPer90.toFixed(2), avg: typeof posAvg.dribblesWonPer90 === 'number' ? posAvg.dribblesWonPer90.toFixed(2) : '—' }
-  ];
+  const fmtSigned = (v) => (typeof v === 'number' ? `${v >= 0 ? '+' : ''}${v.toFixed(2)}` : '—');
+  const h2hRows = isPrimaryGK
+    ? [
+        { label: 'Minutes (Matches)', a: `${primary.minutes}m (${primary.matches})`, b: `${compare.minutes}m (${compare.matches})`, avg: '≥270m' },
+        { label: 'Saves / SoT Faced', a: `${primary.metrics.saves} / ${primary.metrics.shotsOnTargetFaced}`, b: `${compare.metrics.saves} / ${compare.metrics.shotsOnTargetFaced}`, avg: `${(posAvg.savesPer90 ?? 0).toFixed(2)}/90` },
+        { label: 'Save %', a: `${primary.metrics.savePct.toFixed(1)}%`, b: `${compare.metrics.savePct.toFixed(1)}%`, avg: `${(posAvg.savePct ?? 0).toFixed(1)}%` },
+        { label: 'Goals Conceded', a: `${primary.metrics.goalsConceded}`, b: `${compare.metrics.goalsConceded}`, avg: '—' },
+        { label: 'xG Faced (Pre-Shot)', a: primary.metrics.xgFaced.toFixed(2), b: compare.metrics.xgFaced.toFixed(2), avg: '—' },
+        { label: 'xG Prevented (xG − GC)', a: fmtSigned(primary.metrics.xgPrevented), b: fmtSigned(compare.metrics.xgPrevented), avg: fmtSigned(posAvg.xgPrevented) },
+        { label: 'xG Prevented / 90', a: fmtSigned(primary.metrics.xgPreventedPer90), b: fmtSigned(compare.metrics.xgPreventedPer90), avg: fmtSigned(posAvg.xgPreventedPer90) },
+        { label: 'Claims & Punches / 90', a: primary.metrics.claimsPunchesPer90.toFixed(2), b: compare.metrics.claimsPunchesPer90.toFixed(2), avg: (posAvg.claimsPunchesPer90 ?? 0).toFixed(2) },
+        { label: 'Sweeper Actions / 90', a: primary.metrics.sweeperActionsPer90.toFixed(2), b: compare.metrics.sweeperActionsPer90.toFixed(2), avg: (posAvg.sweeperActionsPer90 ?? 0).toFixed(2) },
+        { label: 'Recoveries / 90', a: primary.metrics.recoveriesPer90.toFixed(2), b: compare.metrics.recoveriesPer90.toFixed(2), avg: (posAvg.recoveriesPer90 ?? 0).toFixed(2) },
+        { label: 'Pass Completion %', a: `${primary.metrics.passPct.toFixed(1)}%`, b: `${compare.metrics.passPct.toFixed(1)}%`, avg: `${(posAvg.passPct ?? 0).toFixed(1)}%` },
+        { label: 'Long Pass % (≥30yd)', a: `${primary.metrics.longPassPct.toFixed(1)}%`, b: `${compare.metrics.longPassPct.toFixed(1)}%`, avg: `${(posAvg.longPassPct ?? 0).toFixed(1)}%` },
+        { label: 'Passes Attempted / 90', a: primary.metrics.passesPer90.toFixed(1), b: compare.metrics.passesPer90.toFixed(1), avg: (posAvg.passesPer90 ?? 0).toFixed(1) }
+      ]
+    : [
+        { label: 'Minutes (Matches)', a: `${primary.minutes}m (${primary.matches})`, b: `${compare.minutes}m (${compare.matches})`, avg: '≥270m' },
+        { label: 'Expected Threat (xT/90)', a: primary.metrics.xTPer90.toFixed(3), b: compare.metrics.xTPer90.toFixed(3), avg: posAvg.xTPer90.toFixed(3) },
+        { label: 'Progressive Passes/90', a: primary.metrics.progPassesPer90.toFixed(2), b: compare.metrics.progPassesPer90.toFixed(2), avg: posAvg.progPassesPer90.toFixed(2) },
+        { label: 'Progressive Carries/90', a: primary.metrics.progCarriesPer90.toFixed(2), b: compare.metrics.progCarriesPer90.toFixed(2), avg: posAvg.progCarriesPer90.toFixed(2) },
+        { label: 'Box Entries/90', a: primary.metrics.boxEntriesPer90.toFixed(2), b: compare.metrics.boxEntriesPer90.toFixed(2), avg: posAvg.boxEntriesPer90.toFixed(2) },
+        { label: 'Non-Penalty xG/90', a: primary.metrics.npXGPer90.toFixed(2), b: compare.metrics.npXGPer90.toFixed(2), avg: posAvg.npXGPer90.toFixed(2) },
+        { label: 'Expected Assists (xA/90)', a: primary.metrics.xAPer90.toFixed(2), b: compare.metrics.xAPer90.toFixed(2), avg: posAvg.xAPer90.toFixed(2) },
+        { label: 'Pass Completion %', a: `${primary.metrics.passPct.toFixed(1)}%`, b: `${compare.metrics.passPct.toFixed(1)}%`, avg: `${posAvg.passPct.toFixed(1)}%` },
+        { label: 'Under-Pressure Retention', a: `${primary.metrics.pressResistPct.toFixed(1)}%`, b: `${compare.metrics.pressResistPct.toFixed(1)}%`, avg: typeof posAvg.pressResistPct === 'number' ? `${posAvg.pressResistPct.toFixed(1)}%` : '—' },
+        { label: 'Pressures/90 (Counter)', a: `${primary.metrics.pressuresPer90.toFixed(1)} (${primary.metrics.counterpressPer90.toFixed(1)})`, b: `${compare.metrics.pressuresPer90.toFixed(1)} (${compare.metrics.counterpressPer90.toFixed(1)})`, avg: posAvg.pressuresPer90.toFixed(1) },
+        { label: 'Def. Actions/90 (T+I+R)', a: primary.metrics.defActionsPer90.toFixed(2), b: compare.metrics.defActionsPer90.toFixed(2), avg: posAvg.defActionsPer90.toFixed(2) },
+        { label: '1v1 Dribbles Won/90', a: primary.metrics.dribblesWonPer90.toFixed(2), b: compare.metrics.dribblesWonPer90.toFixed(2), avg: typeof posAvg.dribblesWonPer90 === 'number' ? posAvg.dribblesWonPer90.toFixed(2) : '—' }
+      ];
 
   return (
     <div className="space-y-6">
@@ -605,7 +882,7 @@ export function PlayerScoutingStudio() {
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl mt-1.5">Player Scouting &amp; Comparison</h2>
           <p className={`text-sm mt-1.5 max-w-2xl ${theme.muted}`}>
-            Event-level pitch profiles, empirical positional rankings across {meta.qualifiedOutfieldPlayers} qualified outfield players, and physical role demands.
+            Event-level pitch profiles and isolated empirical rankings across {meta.qualifiedOutfieldPlayers} qualified outfield players and {goalkeepers.length} Euro 2024 goalkeepers.
           </p>
         </div>
 
@@ -684,8 +961,12 @@ export function PlayerScoutingStudio() {
               <p className={theme.muted}>Computed via standardized per-90 z-distance across the 166-player pool with tactical-line compatibility—preventing cross-position ranking distortions.</p>
             </div>
             <div>
+              <div className="font-mono font-semibold">Goalkeeper xG Prevented</div>
+              <p className={theme.muted}>Pre-shot StatsBomb xG faced minus goals conceded (excluding post-match penalty shootouts). Goalkeeper ranks are isolated strictly within the Euro 2024 GK cohort.</p>
+            </div>
+            <div>
               <div className="font-mono font-semibold">Sample Confidence</div>
-              <p className={theme.muted}>High (≥495 min / 5.5×90), Medium (360–494 min), Low (270–359 min). Always cross-check Low-sample tournament spikes against domestic club minutes.</p>
+              <p className={theme.muted}>High (≥495 min / 5.5×90), Medium (360–494 min), Low (270–359 min; &lt;270 min flagged for limited-minute GKs). Always cross-check Low-sample tournament spikes against domestic club minutes.</p>
             </div>
           </div>
         </section>
@@ -727,12 +1008,16 @@ export function PlayerScoutingStudio() {
 
         <div className="md:col-span-5">
           <PlayerSearchPicker
-            players={allPlayers}
+            players={isPrimaryGK ? goalkeepers : screenerPlayers}
             value={compare.id}
             onChange={setCompareId}
-            label={`Comparison Player (${allPlayers.length} Euro 2024 Pool)`}
+            label={
+              isPrimaryGK
+                ? `Comparison Goalkeeper (${goalkeepers.length} Euro 2024 GK Pool)`
+                : `Comparison Player (${screenerPlayers.length} Outfield Pool)`
+            }
             accentHex={theme.compareHex}
-            placeholder="Search comparison player..."
+            placeholder={isPrimaryGK ? 'Search Euro 2024 goalkeeper...' : 'Search comparison player...'}
             align="right"
             ariaLabel="Comparison Player"
           />
@@ -755,12 +1040,20 @@ export function PlayerScoutingStudio() {
               </div>
 
               <div className="flex flex-wrap gap-1">
-                {[
-                  { id: 'progression', label: 'Carries & Passes' },
-                  { id: 'heatmap', label: 'Touch Map' },
-                  { id: 'pressing', label: 'Pressures' },
-                  { id: 'shots', label: `Shots (${activeEventData ? activeEventData.pitch.shots.length : '…'})` }
-                ].map((b) => (
+                {(isPrimaryGK
+                  ? [
+                      { id: 'distribution', label: `Distribution (${activeEventData ? activeEventData.pitch.passes.length : '…'})` },
+                      { id: 'gkActions', label: `GK Actions (${activeEventData ? (activeEventData.pitch.gkActions || []).length : '…'})` },
+                      { id: 'sweeper', label: `Sweeper (${activeEventData ? (activeEventData.pitch.sweeperActions || []).length : '…'})` },
+                      { id: 'heatmap', label: 'Touch Map' }
+                    ]
+                  : [
+                      { id: 'progression', label: 'Carries & Passes' },
+                      { id: 'heatmap', label: 'Touch Map' },
+                      { id: 'pressing', label: 'Pressures' },
+                      { id: 'shots', label: `Shots (${activeEventData ? activeEventData.pitch.shots.length : '…'})` }
+                    ]
+                ).map((b) => (
                   <button
                     key={b.id}
                     onClick={() => setPitchLayer(b.id)}
@@ -812,47 +1105,93 @@ export function PlayerScoutingStudio() {
             )}
 
             <div className={`flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono ${theme.muted}`}>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-0.5 inline-block" style={{ backgroundColor: theme.accentHex }} />
-                  Top xT Carries / Primary Layer
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-0.5 inline-block border-t border-dashed" style={{ borderColor: theme.compareHex }} />
-                  Progressive Passes
-                </span>
-              </div>
+              {isPrimaryGK ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-0.5 inline-block" style={{ backgroundColor: theme.accentHex }} />
+                    Long Pass ≥30yd / Saves / Sweeper
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-0.5 inline-block border-t border-dashed" style={{ borderColor: theme.compareHex }} />
+                    Short Pass / Claims
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full inline-block bg-[#E11D48]" />
+                    Conceded
+                  </span>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-0.5 inline-block" style={{ backgroundColor: theme.accentHex }} />
+                    Top xT Carries / Primary Layer
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-0.5 inline-block border-t border-dashed" style={{ borderColor: theme.compareHex }} />
+                    Progressive Passes
+                  </span>
+                </div>
+              )}
               <span>105×68m Standardized Pitch</span>
             </div>
           </div>
 
           {/* Flat 4-Column Divided KPI Strip (No Card-in-Card) */}
-          <div className={`grid grid-cols-2 sm:grid-cols-4 border-t divide-y sm:divide-y-0 sm:divide-x ${theme.divider}`}>
-            <div className="px-4 py-3">
-              <div className={`text-[11px] ${theme.muted}`}>xT / 90</div>
-              <div className={`font-mono text-base font-semibold tabular-nums mt-0.5 ${theme.goldText}`}>
-                {primary.metrics.xTPer90.toFixed(3)}
+          {isPrimaryGK ? (
+            <div className={`grid grid-cols-2 sm:grid-cols-4 border-t divide-y sm:divide-y-0 sm:divide-x ${theme.divider}`}>
+              <div className="px-4 py-3">
+                <div className={`text-[11px] ${theme.muted}`}>Save % (Saves/SoT)</div>
+                <div className={`font-mono text-base font-semibold tabular-nums mt-0.5 ${theme.goldText}`}>
+                  {primary.metrics.savePct.toFixed(1)}% ({primary.metrics.saves}/{primary.metrics.shotsOnTargetFaced})
+                </div>
+              </div>
+              <div className="px-4 py-3">
+                <div className={`text-[11px] ${theme.muted}`}>xG Prevented (vs {primary.metrics.xgFaced.toFixed(2)} xG)</div>
+                <div className={`font-mono text-base font-semibold tabular-nums mt-0.5 ${primary.metrics.xgPrevented >= 0 ? theme.goldText : 'text-[#E11D48]'}`}>
+                  {fmtSigned(primary.metrics.xgPrevented)}
+                </div>
+              </div>
+              <div className="px-4 py-3">
+                <div className={`text-[11px] ${theme.muted}`}>Claims · Sweeper</div>
+                <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
+                  {primary.metrics.claimsPunches} · {primary.metrics.sweeperActions}
+                </div>
+              </div>
+              <div className="px-4 py-3">
+                <div className={`text-[11px] ${theme.muted}`}>Pass % (Long %)</div>
+                <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
+                  {primary.metrics.passPct.toFixed(1)}% ({primary.metrics.longPassPct.toFixed(1)}%)
+                </div>
               </div>
             </div>
-            <div className="px-4 py-3">
-              <div className={`text-[11px] ${theme.muted}`}>Goals (npXG)</div>
-              <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
-                {primary.totals.goals} ({primary.totals.npXG.toFixed(2)})
+          ) : (
+            <div className={`grid grid-cols-2 sm:grid-cols-4 border-t divide-y sm:divide-y-0 sm:divide-x ${theme.divider}`}>
+              <div className="px-4 py-3">
+                <div className={`text-[11px] ${theme.muted}`}>xT / 90</div>
+                <div className={`font-mono text-base font-semibold tabular-nums mt-0.5 ${theme.goldText}`}>
+                  {primary.metrics.xTPer90.toFixed(3)}
+                </div>
+              </div>
+              <div className="px-4 py-3">
+                <div className={`text-[11px] ${theme.muted}`}>Goals (npXG)</div>
+                <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
+                  {primary.totals.goals} ({primary.totals.npXG.toFixed(2)})
+                </div>
+              </div>
+              <div className="px-4 py-3">
+                <div className={`text-[11px] ${theme.muted}`}>Total xA</div>
+                <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
+                  {primary.totals.xA.toFixed(2)}
+                </div>
+              </div>
+              <div className="px-4 py-3">
+                <div className={`text-[11px] ${theme.muted}`}>Press Retention</div>
+                <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
+                  {primary.metrics.pressResistPct.toFixed(1)}%
+                </div>
               </div>
             </div>
-            <div className="px-4 py-3">
-              <div className={`text-[11px] ${theme.muted}`}>Total xA</div>
-              <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
-                {primary.totals.xA.toFixed(2)}
-              </div>
-            </div>
-            <div className="px-4 py-3">
-              <div className={`text-[11px] ${theme.muted}`}>Press Retention</div>
-              <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
-                {primary.metrics.pressResistPct.toFixed(1)}%
-              </div>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Right: Opta Percentile Bars / Radar + H2H Ledger */}
@@ -1047,18 +1386,20 @@ export function PlayerScoutingStudio() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
-            <select
-              value={activeVerdictRoleId}
-              onChange={(e) => setVerdictRoleId(e.target.value)}
-              aria-label="Test Role Fit Preset"
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
-            >
-              {ROLE_PRESETS.map((r) => (
-                <option key={r.id} value={r.id}>
-                  Role: {r.label}
-                </option>
-              ))}
-            </select>
+            {!isPrimaryGK && (
+              <select
+                value={activeVerdictRoleId}
+                onChange={(e) => setVerdictRoleId(e.target.value)}
+                aria-label="Test Role Fit Preset"
+                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
+              >
+                {ROLE_PRESETS.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    Role: {r.label}
+                  </option>
+                ))}
+              </select>
+            )}
             <button
               onClick={handleCopySummary}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium shrink-0 transition-colors ${
@@ -1101,30 +1442,36 @@ export function PlayerScoutingStudio() {
           <div className={`px-5 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${theme.divider} ${theme.surfaceSubtle}`}>
             <div>
               <span className="text-xs font-semibold">
-                Top 3 Similar Players in Euro 2024 Pool (n = {screenerPlayers.length})
+                {isPrimaryGK
+                  ? `Top 3 Similar Goalkeepers in Euro 2024 GK Pool (n = ${primaryPosCohort.length} ≥270m)`
+                  : `Top 3 Similar Players in Euro 2024 Pool (n = ${screenerPlayers.length})`}
               </span>
               <span className={`ml-2 text-[11px] font-mono ${theme.muted}`}>
-                Standardized per-90 z-distance · 1-click load to Player B
+                {isPrimaryGK
+                  ? 'Isolated GK-only z-distance · 1-click load to Comparison GK'
+                  : 'Standardized per-90 z-distance · 1-click load to Player B'}
               </span>
             </div>
-            <div className={`inline-flex p-0.5 rounded-md border no-print ${theme.surface}`}>
-              <button
-                onClick={() => setSimilarScope('same')}
-                className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
-                  similarScope === 'same' ? theme.goldButton : `${theme.muted} ${theme.hover}`
-                }`}
-              >
-                Same Pos ({primary.position})
-              </button>
-              <button
-                onClick={() => setSimilarScope('adjacent')}
-                className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
-                  similarScope === 'adjacent' ? theme.goldButton : `${theme.muted} ${theme.hover}`
-                }`}
-              >
-                Adjacent Roles
-              </button>
-            </div>
+            {!isPrimaryGK && (
+              <div className={`inline-flex p-0.5 rounded-md border no-print ${theme.surface}`}>
+                <button
+                  onClick={() => setSimilarScope('same')}
+                  className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
+                    similarScope === 'same' ? theme.goldButton : `${theme.muted} ${theme.hover}`
+                  }`}
+                >
+                  Same Pos ({primary.position})
+                </button>
+                <button
+                  onClick={() => setSimilarScope('adjacent')}
+                  className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
+                    similarScope === 'adjacent' ? theme.goldButton : `${theme.muted} ${theme.hover}`
+                  }`}
+                >
+                  Adjacent Roles
+                </button>
+              </div>
+            )}
           </div>
 
           <div className={`grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>
@@ -1180,10 +1527,11 @@ export function PlayerScoutingStudio() {
         </div>
       </section>
 
-      {/* Full 166-Player Euro 2024 Screener */}
+      {/* Full 166-Outfield + 29-Goalkeeper Euro 2024 Screener */}
       <div className="no-print">
         <TournamentScreener
           players={screenerPlayers}
+          goalkeepers={goalkeepers}
           activeCompareId={compare.id}
           activePrimaryId={primary.id}
           onSendToComparison={handleSendToComparison}

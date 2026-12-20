@@ -99,13 +99,56 @@ export const ROLE_PRESETS = [
   }
 ];
 
+export const GK_METRIC_LABELS = {
+  savePct: { label: 'Save %', short: 'Save %', format: (v) => `${Number(v).toFixed(1)}%` },
+  xgPrevented: { label: 'xG Prevented', short: 'xG Prev', format: (v) => `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(2)}` },
+  xgPreventedPer90: { label: 'xG Prevented / 90', short: 'xG Prev/90', format: (v) => `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(2)}` },
+  savesPer90: { label: 'Saves / 90', short: 'Saves/90', format: (v) => Number(v).toFixed(2) },
+  claimsPunchesPer90: { label: 'Claims & Punches / 90', short: 'Claims/90', format: (v) => Number(v).toFixed(2) },
+  sweeperActionsPer90: { label: 'Sweeper Actions / 90', short: 'Sweeper/90', format: (v) => Number(v).toFixed(2) },
+  recoveriesPer90: { label: 'Recoveries / 90', short: 'Recov/90', format: (v) => Number(v).toFixed(2) },
+  passPct: { label: 'Pass Completion %', short: 'Pass %', format: (v) => `${Number(v).toFixed(1)}%` },
+  longPassPct: { label: 'Long Pass %', short: 'Long Pass %', format: (v) => `${Number(v).toFixed(1)}%` },
+  passesPer90: { label: 'Passes Attempted / 90', short: 'Passes/90', format: (v) => Number(v).toFixed(1) }
+};
+
+export const GK_ROLE_PRESET = {
+  id: 'modern_goalkeeper',
+  label: 'Modern Goalkeeper',
+  shortLabel: 'Goalkeeper',
+  positions: ['GK'],
+  description: 'Shot-stopping efficiency (Save % & xG Prevented), area command, outside-box sweeping, and distribution accuracy.',
+  deployment: 'shot-stopping reliability, proactive box command, and composed distribution from the back',
+  weights: {
+    xgPreventedPer90: 0.28,
+    savePct: 0.24,
+    claimsPunchesPer90: 0.14,
+    sweeperActionsPer90: 0.14,
+    passPct: 0.10,
+    longPassPct: 0.10
+  }
+};
+
 export const ADJACENT_POSITIONS = {
+  GK: ['GK'],
   CB: ['CB', 'FB'],
   FB: ['FB', 'CB', 'CM', 'W'],
   CM: ['CM', 'FB', 'W'],
   W: ['W', 'ST', 'CM'],
   ST: ['ST', 'W']
 };
+
+const GK_SIMILARITY_KEYS = [
+  'savePct',
+  'xgPreventedPer90',
+  'savesPer90',
+  'claimsPunchesPer90',
+  'sweeperActionsPer90',
+  'recoveriesPer90',
+  'passPct',
+  'longPassPct',
+  'passesPer90'
+];
 
 const SIMILARITY_KEYS = [
   'xTPer90',
@@ -138,6 +181,9 @@ function extractPercentiles(player) {
 
 function resolveRolePreset(rolePresetOrId) {
   if (!rolePresetOrId) return null;
+  if (rolePresetOrId === 'modern_goalkeeper' || rolePresetOrId?.id === 'modern_goalkeeper') {
+    return GK_ROLE_PRESET;
+  }
   if (typeof rolePresetOrId === 'string') {
     return ROLE_PRESETS.find((r) => r.id === rolePresetOrId || r.label === rolePresetOrId) || null;
   }
@@ -343,6 +389,7 @@ export function computeRoleFitScore(player, rolePresetOrId, pool = null) {
  */
 export function inferDefaultRolePreset(player, pool = null) {
   if (!player) return ROLE_PRESETS[0];
+  if (player.position === 'GK') return GK_ROLE_PRESET;
   const posMatches = ROLE_PRESETS.filter((r) => r.positions.includes(player.position));
   const candidates = posMatches.length > 0 ? posMatches : ROLE_PRESETS;
 
@@ -390,26 +437,33 @@ export function findSimilarPlayers(target, players = [], limit = 3, options = {}
     return [];
   }
 
-  const scope = options.scope === 'same' ? 'same' : 'adjacent';
+  const isGK = target.position === 'GK';
+  const isolatedPool = isGK
+    ? players.filter((p) => p?.position === 'GK')
+    : players.filter((p) => p?.position !== 'GK');
+  const activeSimKeys = isGK ? GK_SIMILARITY_KEYS : SIMILARITY_KEYS;
+  const activeMetricLabels = isGK ? GK_METRIC_LABELS : METRIC_LABELS;
+
+  const scope = isGK ? 'same' : options.scope === 'same' ? 'same' : 'adjacent';
   const allowedPositions =
     scope === 'same'
       ? [target.position]
       : ADJACENT_POSITIONS[target.position] || [target.position];
 
-  const poolStats = buildPoolZStats(players, SIMILARITY_KEYS);
+  const poolStats = buildPoolZStats(isolatedPool, activeSimKeys);
   const useRawMetrics = Boolean(target.metrics && Object.keys(poolStats).length >= 4);
   const targetPcts = extractPercentiles(target);
 
   const scored = [];
 
-  for (const candidate of players) {
+  for (const candidate of isolatedPool) {
     if (!candidate || candidate.id === target.id) continue;
     if (target.position && candidate.position && !allowedPositions.includes(candidate.position)) {
       continue;
     }
 
     if (useRawMetrics && candidate.metrics) {
-      const sharedKeys = SIMILARITY_KEYS.filter(
+      const sharedKeys = activeSimKeys.filter(
         (k) =>
           poolStats[k] &&
           typeof target.metrics[k] === 'number' &&
@@ -437,8 +491,8 @@ export function findSimilarPlayers(target, players = [], limit = 3, options = {}
         if (!bestShared || sharedScore > bestShared.score) {
           bestShared = {
             key: k,
-            label: METRIC_LABELS[k]?.short || k,
-            format: METRIC_LABELS[k]?.format || ((v) => String(v)),
+            label: activeMetricLabels[k]?.short || k,
+            format: activeMetricLabels[k]?.format || ((v) => String(v)),
             targetRaw: tRaw,
             candidateRaw: cRaw,
             targetPct: Math.round(targetPcts[k] ?? 50),
@@ -450,8 +504,8 @@ export function findSimilarPlayers(target, players = [], limit = 3, options = {}
         if (!maxDiff || absDeltaZ > maxDiff.absDeltaZ) {
           maxDiff = {
             key: k,
-            label: METRIC_LABELS[k]?.short || k,
-            format: METRIC_LABELS[k]?.format || ((v) => String(v)),
+            label: activeMetricLabels[k]?.short || k,
+            format: activeMetricLabels[k]?.format || ((v) => String(v)),
             targetRaw: tRaw,
             candidateRaw: cRaw,
             deltaZ,
@@ -578,19 +632,28 @@ export function findSimilarPlayers(target, players = [], limit = 3, options = {}
  * copy-ready WhatsApp/email summary brief.
  */
 export function generateScoutingVerdict(player, rolePresetOrId = null, pool = null) {
+  const isGK = player?.position === 'GK';
+  const activeLabels = isGK ? GK_METRIC_LABELS : METRIC_LABELS;
   const sampleConfidence = getSampleConfidence(player?.minutes);
-  const rolePreset = resolveRolePreset(rolePresetOrId) || inferDefaultRolePreset(player, pool);
+  const rolePreset = isGK
+    ? GK_ROLE_PRESET
+    : resolveRolePreset(rolePresetOrId) || inferDefaultRolePreset(player, pool);
   const eligible = isRoleEligible(player, rolePreset);
-  const roleFitScore = computeRoleFitScore(player, rolePreset, pool) ?? 0;
+  const isolatedPool = Array.isArray(pool)
+    ? isGK
+      ? pool.filter((p) => p.position === 'GK')
+      : pool.filter((p) => p.position !== 'GK')
+    : null;
+  const roleFitScore = computeRoleFitScore(player, rolePreset, isolatedPool) ?? 0;
 
   const pcts = extractPercentiles(player);
   const posCohort =
-    Array.isArray(pool) && pool.length > 0
-      ? pool.filter((p) => p.position === player?.position)
+    Array.isArray(isolatedPool) && isolatedPool.length > 0
+      ? isolatedPool.filter((p) => p.position === player?.position)
       : [];
   const roleCohort =
-    Array.isArray(pool) && pool.length > 0
-      ? pool.filter((p) => rolePreset.positions.includes(p.position))
+    Array.isArray(isolatedPool) && isolatedPool.length > 0
+      ? isolatedPool.filter((p) => rolePreset.positions.includes(p.position))
       : [];
   const roleCohortPcts =
     roleCohort.length > 0 && player?.metrics
@@ -601,12 +664,12 @@ export function generateScoutingVerdict(player, rolePresetOrId = null, pool = nu
   const roleKeys = Object.keys(rolePreset.weights);
 
   const allEntries = Object.entries(pcts)
-    .filter(([k, v]) => METRIC_LABELS[k] && typeof v === 'number' && Number.isFinite(v))
+    .filter(([k, v]) => activeLabels[k] && typeof v === 'number' && Number.isFinite(v))
     .map(([key, pct]) => ({
       key,
       pct: Math.round(pct),
       rolePct: Math.round(roleCohortPcts[key] ?? pct),
-      meta: METRIC_LABELS[key],
+      meta: activeLabels[key],
       val: metrics[key],
       isRoleCore: roleKeys.includes(key)
     }));

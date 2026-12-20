@@ -64,6 +64,14 @@ export function filterAndSortScreener(players = [], rawFilters = {}) {
 }
 
 const RADAR_AXES_BY_POS = {
+  GK: [
+    { key: 'savePct', label: 'Save %' },
+    { key: 'xgPreventedPer90', label: 'xG Prevented/90' },
+    { key: 'claimsPunchesPer90', label: 'Claims & Punches' },
+    { key: 'sweeperActionsPer90', label: 'Sweeper Actions' },
+    { key: 'passPct', label: 'Pass Acc %' },
+    { key: 'longPassPct', label: 'Long Pass %' }
+  ],
   CB: [
     { key: 'progPassesPer90', label: 'Prog. Passes' },
     { key: 'passPct', label: 'Pass Acc %' },
@@ -128,7 +136,14 @@ export function buildPlayerRadarAxes(player) {
  * Resolves any player ID from the 166-player UEFA Euro 2024 pool
  * into a unified player object with guaranteed `metrics`, `percentiles`, and `radar`.
  */
-export function resolveComparisonPlayer(targetId, featuredPlayers = [], screenerPlayers = []) {
+export function resolveComparisonPlayer(targetId, featuredPlayers = [], screenerPlayers = [], goalkeepers = []) {
+  const fromGK = goalkeepers.find((p) => p.id === targetId);
+  if (fromGK) {
+    return {
+      ...fromGK,
+      radar: buildPlayerRadarAxes(fromGK)
+    };
+  }
   const fromScreener = screenerPlayers.find((p) => p.id === targetId);
   const fromFeatured = featuredPlayers.find((p) => p.id === targetId);
 

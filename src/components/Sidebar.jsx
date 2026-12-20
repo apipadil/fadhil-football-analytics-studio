@@ -54,7 +54,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
     {
       id: 'overview',
       label: 'Squad Overview',
-      sub: '5 Formations · 166 Real',
+      sub: '5 Formations · 195 Real',
       icon: Compass
     },
     {
@@ -162,7 +162,11 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-mono text-sm font-semibold truncate">{activePlayer?.shortName || activePlayer?.name || selectedAthleteId}</span>
               <span className={`font-mono text-xs tabular-nums shrink-0 ${theme.mutedStrong}`}>
-                {activePlayer?.metrics ? `${activePlayer.metrics.xTPer90.toFixed(3)} xT` : 'Local Lab'}
+                {activePlayer?.position === 'GK' && typeof activePlayer?.metrics?.savePct === 'number'
+                  ? `${activePlayer.metrics.savePct.toFixed(1)}% Sv`
+                  : typeof activePlayer?.metrics?.xTPer90 === 'number'
+                    ? `${activePlayer.metrics.xTPer90.toFixed(3)} xT`
+                    : 'Local Lab'}
               </span>
             </div>
             <div className={`text-[11px] truncate ${theme.muted}`}>

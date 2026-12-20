@@ -13,9 +13,9 @@ Football performance analytics and recruitment scouting application built by **F
 
 ## Core Capabilities
 
-### 1. UEFA Euro 2024 166-Player Screener & On-Demand Event Pitch
-- Built directly from **Hudl StatsBomb Open Data** (`competition_id=55`, `season_id=282`): **51 matches**, **187,924 events**, and all **166 qualified outfield players (`>= 270 minutes`)**.
-- Filter by position (`CB`, `FB`, `CM`, `W`, `ST`), nation (`24 teams`), minutes, `xT/90`, `npXG/90`, and under-pressure pass retention (`Press Res %`), with 1-click loading of **any of the 166 players** into Head-to-Head Comparison and 4-layer `105×68m` Event Pitch inspection (lazy-fetched per player from `public/data/events/<id>.json` with in-memory caching to keep the JS bundle lean).
+### 1. UEFA Euro 2024 166-Outfield + 29-Goalkeeper Screener & On-Demand Event Pitch
+- Built directly from **Hudl StatsBomb Open Data** (`competition_id=55`, `season_id=282`): **51 matches**, **187,924 events**, all **166 qualified outfield players (`>= 270 minutes`)**, and all **29 Euro 2024 Goalkeepers** (`21 >= 270 min`) with strictly isolated GK-vs-GK rankings (`Save %`, `Saves/SoT`, `xG Faced`, `xG Prevented`, `Claims/Punches`, `Sweeper Actions`, `Pass %`, `Long Pass %`).
+- Filter by position (`GK`, `CB`, `FB`, `CM`, `W`, `ST`), nation (`24 teams`), minutes, `xT/90`, `npXG/90`, and under-pressure pass retention (`Press Res %`), with 1-click loading of **any of the 195 players** into Head-to-Head Comparison and 4-layer `105×68m` Event Pitch inspection (dedicated GK layers: Distribution, GK Actions, Sweeper, Touch Map — lazy-fetched per player from `public/data/events/<id>.json` with in-memory caching).
 
 ### 2. Decision Intelligence Layer (`src/utils/scoutingIntelligence.js`)
 - **5 Role Fit Presets (`0–100` score):** `Ball-Playing CB`, `Press-Resistant #6`, `Box-to-Box Progressor`, `Inverted Winger`, and `Transition Striker` — explicit metric weights benchmarked empirically against each role-eligible Euro 2024 cohort (with 1-click toggle between eligible positions and out-of-position full-pool evaluation).
@@ -42,7 +42,7 @@ This application enforces a strict **100% Real-Data Policy (Zero Dummy / Zero Si
 
 | Application Tabs | Data Classification | Source & Scope |
 | :--- | :--- | :--- |
-| **Player Scouting, Squad Overview & A4 Brief** (`PlayerScoutingStudio`, `TournamentScreener`, `OverviewView`, `DossierView`) | **Real Public Event Data** | **Hudl StatsBomb Open Data** — UEFA Euro 2024 (`51 matches`, `187,924 events`, `166 qualified outfield players >= 270 min`), on-demand per-player Event Pitch JSONs (`public/data/events/<id>.json`), and dynamic 5-formation switcher (`4-3-3`, `4-2-3-1`, `3-5-2`, `3-4-3`, `4-4-2`), reproducible via `npm run etl:statsbomb`. |
+| **Player Scouting, Squad Overview & A4 Brief** (`PlayerScoutingStudio`, `TournamentScreener`, `OverviewView`, `DossierView`) | **Real Public Event Data** | **Hudl StatsBomb Open Data** — UEFA Euro 2024 (`51 matches`, `187,924 events`, `166 qualified outfield players >= 270 min` + `29 Goalkeepers` with isolated GK rankings), on-demand per-player Event Pitch JSONs (`195 files` in `public/data/events/<id>.json`), and dynamic 11-player 5-formation switcher (`4-3-3`, `4-2-3-1`, `3-5-2`, `3-4-3`, `4-4-2` incl. `GK` slot), reproducible via `npm run etl:statsbomb` & `npm run etl:statsbomb:gk`. |
 | **Physical & Off-Ball (SkillCorner) & Matchday Physical** (`SkillCornerLab`, `MatchdayLoadLab`) | **Real Public Tracking Data** | **SkillCorner Open Data** — Australia A-League Men 2024/25 (`406 player-role profiles`, `385 with Off-Ball Runs`, `13 clubs`), lazy-loaded from `public/data/skillcorner/aleague_2024_2025.json` (`PSV99`, `HSR`, `Sprint Distance`, `Total Distance`, `Off-Ball Runs/30m TIP`), reproducible via `npm run etl:skillcorner`. |
 | **Physical Testing Lab & NordBord Screening** (`TestingLab`, `MatchdayLoadLab`) | **100% User-Imported Real Lab Data** | Starts with a clean empty state (*"No recorded lab/NordBord data for this player"*). Supports client-side **CSV & JSON import** (`date,athlete_id,test,value,unit` and `date,athlete_id,left_n,right_n,mass_kg,notes`) plus local manual logging—zero dummy or fallback benchmark numbers. |
 

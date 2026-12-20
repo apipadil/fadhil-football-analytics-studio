@@ -25,6 +25,11 @@ import { PlayerSearchPicker } from './PlayerSearchPicker';
 export function DossierView() {
   const { theme, darkMode, showToast } = usePerformance();
   const screenerPlayers = statsbombData.screenerPlayers || [];
+  const goalkeepers = statsbombData.goalkeepers || [];
+  const allBriefPlayers = useMemo(
+    () => [...screenerPlayers, ...goalkeepers],
+    [screenerPlayers, goalkeepers]
+  );
   const defaultBriefId = useMemo(() => {
     const yamal = screenerPlayers.find((p) => p.name.includes('Lamine Yamal'));
     return yamal?.id || screenerPlayers[0]?.id || '';
@@ -34,18 +39,20 @@ export function DossierView() {
   const [copiedBrief, setCopiedBrief] = useState(false);
 
   const briefPlayer = useMemo(
-    () => screenerPlayers.find((p) => p.id === briefPlayerId) || screenerPlayers[0],
-    [screenerPlayers, briefPlayerId]
+    () => allBriefPlayers.find((p) => p.id === briefPlayerId) || screenerPlayers[0],
+    [allBriefPlayers, screenerPlayers, briefPlayerId]
   );
+  const isBriefGK = briefPlayer?.position === 'GK';
+  const briefPool = isBriefGK ? goalkeepers : screenerPlayers;
 
   const briefVerdict = useMemo(
-    () => (briefPlayer ? generateScoutingVerdict(briefPlayer, null, screenerPlayers) : null),
-    [briefPlayer, screenerPlayers]
+    () => (briefPlayer ? generateScoutingVerdict(briefPlayer, null, briefPool) : null),
+    [briefPlayer, briefPool]
   );
 
   const briefSimilar = useMemo(
-    () => (briefPlayer ? findSimilarPlayers(briefPlayer, screenerPlayers, 3) : []),
-    [briefPlayer, screenerPlayers]
+    () => (briefPlayer ? findSimilarPlayers(briefPlayer, briefPool, 3, { scope: isBriefGK ? 'same' : 'adjacent' }) : []),
+    [briefPlayer, briefPool, isBriefGK]
   );
 
   const handleCopyBrief = async () => {
@@ -154,12 +161,12 @@ export function DossierView() {
             <div className="flex flex-wrap items-center gap-2 no-print">
               <div className="w-60">
                 <PlayerSearchPicker
-                  players={screenerPlayers}
+                  players={allBriefPlayers}
                   value={briefPlayer.id}
                   onChange={setBriefPlayerId}
                   compact
                   align="right"
-                  placeholder="Search player for A4 brief..."
+                  placeholder="Search player or GK for A4 brief..."
                   ariaLabel="Select Euro 2024 player for A4 brief"
                 />
               </div>
@@ -195,20 +202,45 @@ export function DossierView() {
                 {briefVerdict.sampleConfidence.shortLabel} · {briefVerdict.sampleConfidence.nineties.toFixed(1)}×90
               </div>
             </div>
-            <div className="px-4 py-3">
-              <div className={`text-[11px] ${theme.muted}`}>xT / 90</div>
-              <div className="font-mono text-base font-semibold mt-0.5">{briefPlayer.metrics.xTPer90.toFixed(3)}</div>
-            </div>
-            <div className="px-4 py-3">
-              <div className={`text-[11px] ${theme.muted}`}>npXG + xA / 90</div>
-              <div className="font-mono text-base font-semibold mt-0.5">
-                {(briefPlayer.metrics.npXGPer90 + briefPlayer.metrics.xAPer90).toFixed(2)}
-              </div>
-            </div>
-            <div className="px-4 py-3">
-              <div className={`text-[11px] ${theme.muted}`}>Press Retention</div>
-              <div className="font-mono text-base font-semibold mt-0.5">{briefPlayer.metrics.pressResistPct.toFixed(1)}%</div>
-            </div>
+            {isBriefGK ? (
+              <>
+                <div className="px-4 py-3">
+                  <div className={`text-[11px] ${theme.muted}`}>Save % (Saves/SoT)</div>
+                  <div className="font-mono text-base font-semibold mt-0.5">
+                    {briefPlayer.metrics.savePct.toFixed(1)}% ({briefPlayer.metrics.saves}/{briefPlayer.metrics.shotsOnTargetFaced})
+                  </div>
+                </div>
+                <div className="px-4 py-3">
+                  <div className={`text-[11px] ${theme.muted}`}>xG Prevented</div>
+                  <div className="font-mono text-base font-semibold mt-0.5">
+                    {briefPlayer.metrics.xgPrevented >= 0 ? '+' : ''}{briefPlayer.metrics.xgPrevented.toFixed(2)}
+                  </div>
+                </div>
+                <div className="px-4 py-3">
+                  <div className={`text-[11px] ${theme.muted}`}>Pass % (Long %)</div>
+                  <div className="font-mono text-base font-semibold mt-0.5">
+                    {briefPlayer.metrics.passPct.toFixed(1)}% ({briefPlayer.metrics.longPassPct.toFixed(1)}%)
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="px-4 py-3">
+                  <div className={`text-[11px] ${theme.muted}`}>xT / 90</div>
+                  <div className="font-mono text-base font-semibold mt-0.5">{briefPlayer.metrics.xTPer90.toFixed(3)}</div>
+                </div>
+                <div className="px-4 py-3">
+                  <div className={`text-[11px] ${theme.muted}`}>npXG + xA / 90</div>
+                  <div className="font-mono text-base font-semibold mt-0.5">
+                    {(briefPlayer.metrics.npXGPer90 + briefPlayer.metrics.xAPer90).toFixed(2)}
+                  </div>
+                </div>
+                <div className="px-4 py-3">
+                  <div className={`text-[11px] ${theme.muted}`}>Press Retention</div>
+                  <div className="font-mono text-base font-semibold mt-0.5">{briefPlayer.metrics.pressResistPct.toFixed(1)}%</div>
+                </div>
+              </>
+            )}
           </div>
 
           <div className={`grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>
