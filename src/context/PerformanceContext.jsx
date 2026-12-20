@@ -6,6 +6,8 @@ import {
   parseTestingJSON,
   parseNordbordCSV,
   parseNordbordJSON,
+  parseCoachLabCSV,
+  parseCoachLabJSON,
   computeSeriesStats,
   computeBilateralAsymmetry,
   askFootballAnalyst
@@ -47,8 +49,8 @@ const DEFAULT_COPILOT_GREETING = {
 export function PerformanceProvider({ children }) {
   const [darkMode, setDarkMode] = useState(() => loadStorage('ffps_dark_mode_v3', false));
   const [focusMode, setFocusMode] = useState(false);
-  const [activeSection, setActiveSection] = useState('scouting'); // scouting | physical | overview | testing | load | dossier
-  const [loadTab, setLoadTab] = useState('matchday_events'); // matchday_events | matchday_physical | nordbord
+  const [activeSection, setActiveSection] = useState('scouting'); // scouting | overview | physical | dossier | coachlab
+  const [loadTab, setLoadTab] = useState('matchday_events');
 
   const [copilotOpen, setCopilotOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -359,6 +361,62 @@ export function PerformanceProvider({ children }) {
     showToast('Cleared all local NordBord records.', 'info');
   }, [showToast]);
 
+  const importCoachLabFile = useCallback(
+    (rawText, fileName = 'coach_lab.csv', merge = true) => {
+      try {
+        const isJson =
+          fileName.toLowerCase().endsWith('.json') ||
+          rawText.trim().startsWith('[') ||
+          rawText.trim().startsWith('{');
+        const { nordbord, tests } = isJson
+          ? parseCoachLabJSON(rawText)
+          : parseCoachLabCSV(rawText);
+
+        if (nordbord.length > 0) {
+          setNordbordRecords((prev) => {
+            if (!merge) return nordbord;
+            const map = new Map(prev.map((r) => [`${r.athlete_id}|${r.date}`, r]));
+            nordbord.forEach((r) => map.set(`${r.athlete_id}|${r.date}`, r));
+            return Array.from(map.values());
+          });
+          setNordbordSourceLabel(`Local Import · ${fileName} (${nordbord.length} rows)`);
+        }
+
+        if (tests.length > 0) {
+          setTestResults((prev) => {
+            if (!merge) return tests;
+            const map = new Map(prev.map((r) => [`${r.athlete_id}|${r.test}|${r.unit}|${r.date}`, r]));
+            tests.forEach((r) => map.set(`${r.athlete_id}|${r.test}|${r.unit}|${r.date}`, r));
+            return Array.from(map.values());
+          });
+          setTestSourceLabel(`Local Import · ${fileName} (${tests.length} rows)`);
+          setSelectedTestKey(`${tests[0].test}|${tests[0].unit}`);
+        }
+
+        const firstAthlete = nordbord[0]?.athlete_id || tests[0]?.athlete_id;
+        if (firstAthlete) setSelectedAthleteId(firstAthlete);
+
+        const parts = [];
+        if (nordbord.length) parts.push(`${nordbord.length} NordBord`);
+        if (tests.length) parts.push(`${tests.length} testing`);
+        showToast(`Imported ${parts.join(' + ')} real records from ${fileName} (100% local).`, 'success');
+        return true;
+      } catch (err) {
+        showToast(err.message || 'Coach Lab file validation failed.', 'error');
+        return false;
+      }
+    },
+    [showToast]
+  );
+
+  const clearCoachLabData = useCallback(() => {
+    setNordbordRecords([]);
+    setTestResults([]);
+    setNordbordSourceLabel('No local NordBord file imported yet');
+    setTestSourceLabel('No local lab file imported yet');
+    showToast('Cleared all local Coach Lab records.', 'info');
+  }, [showToast]);
+
   const liveContext = useMemo(() => {
     const latestNord = playerNordbordRecords[playerNordbordRecords.length - 1] || null;
     const nordAsym = latestNord
@@ -420,8 +478,9 @@ export function PerformanceProvider({ children }) {
   );
 
   const navigateTo = useCallback((section, subTab = null) => {
-    setActiveSection(section);
-    if (section === 'load' && subTab) setLoadTab(subTab);
+    const normalized = section === 'testing' || section === 'load' ? 'coachlab' : section;
+    setActiveSection(normalized);
+    if (subTab) setLoadTab(subTab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -476,6 +535,8 @@ export function PerformanceProvider({ children }) {
     nordbordSourceLabel,
     playerNordbordRecords,
     importNordbordFile,
+    importCoachLabFile,
+    clearCoachLabData,
     addNordbordRecord,
     deleteNordbordRecord,
     clearNordbordRecords,

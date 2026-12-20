@@ -16,17 +16,14 @@ const SettingsModal = lazy(() =>
 const OverviewView = lazy(() =>
   import('./components/OverviewView').then((m) => ({ default: m.OverviewView }))
 );
-const TestingLab = lazy(() =>
-  import('./components/TestingLab').then((m) => ({ default: m.TestingLab }))
-);
 const PlayerScoutingStudio = lazy(() =>
   import('./components/PlayerScoutingStudio').then((m) => ({ default: m.PlayerScoutingStudio }))
 );
 const SkillCornerLab = lazy(() =>
   import('./components/SkillCornerLab').then((m) => ({ default: m.SkillCornerLab }))
 );
-const MatchdayLoadLab = lazy(() =>
-  import('./components/MatchdayLoadLab').then((m) => ({ default: m.MatchdayLoadLab }))
+const CoachLab = lazy(() =>
+  import('./components/CoachLab').then((m) => ({ default: m.CoachLab }))
 );
 const DossierView = lazy(() =>
   import('./components/DossierView').then((m) => ({ default: m.DossierView }))
@@ -112,12 +109,11 @@ function StudioShell() {
         )}
 
         <Suspense fallback={<ModuleLoadingFallback theme={theme} />}>
-          {activeSection === 'overview' && <OverviewView />}
-          {activeSection === 'testing' && <TestingLab />}
           {activeSection === 'scouting' && <PlayerScoutingStudio />}
+          {activeSection === 'overview' && <OverviewView />}
           {activeSection === 'physical' && <SkillCornerLab />}
-          {activeSection === 'load' && <MatchdayLoadLab />}
           {activeSection === 'dossier' && <DossierView />}
+          {activeSection === 'coachlab' && <CoachLab />}
         </Suspense>
       </main>
 

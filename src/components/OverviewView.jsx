@@ -450,7 +450,7 @@ export function OverviewView() {
                 onClick={() => navigateTo('scouting')}
                 className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold ${theme.goldButton}`}
               >
-                <span>Open 166-Player Event Pitch</span>
+                <span>Open 195-Player Event Pitch</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
               <button
@@ -460,10 +460,10 @@ export function OverviewView() {
                 <span>SkillCorner Physical &amp; Off-Ball</span>
               </button>
               <button
-                onClick={() => navigateTo('load', 'matchday_events')}
+                onClick={() => navigateTo('coachlab')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
               >
-                <span>Matchday Output</span>
+                <span>Coach Lab (CSV Import)</span>
               </button>
             </div>
           </div>
@@ -489,7 +489,7 @@ export function OverviewView() {
         </button>
 
         <button
-          onClick={() => navigateTo('load', 'matchday_events')}
+          onClick={() => navigateTo('scouting')}
           className={`text-left p-5 transition-colors ${theme.hover}`}
         >
           <div className="flex items-center justify-between text-xs">

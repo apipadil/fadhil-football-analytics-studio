@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Plus, Download, Trash2, KeyRound, ShieldCheck } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { DATA_PROVENANCE_NOTICE } from '../data/footballData.js';
+import { COACH_LAB_CSV_TEMPLATE_HEADER } from '../services/footballAnalytics.js';
 
 export function AddTestModal() {
   const {
@@ -91,15 +92,15 @@ export function SettingsModal() {
   if (!settingsOpen) return null;
 
   const handleDownloadTemplate = () => {
-    const schemaOnly = 'date,athlete_id,test,value,unit\n';
+    const schemaOnly = `${COACH_LAB_CSV_TEMPLATE_HEADER}\n`;
     const blob = new Blob([schemaOnly], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'physical_testing_schema_template.csv';
+    a.download = 'coach_lab_csv_template.csv';
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Downloaded blank 5-column UTF-8 CSV schema (zero dummy rows).', 'success');
+    showToast('Downloaded blank Coach Lab CSV template (header only — zero dummy rows).', 'success');
   };
 
   return (

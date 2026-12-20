@@ -1556,10 +1556,10 @@ export function PlayerScoutingStudio() {
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
           <button
-            onClick={() => navigateTo('testing')}
+            onClick={() => navigateTo('coachlab')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
           >
-            <span>Import Local Lab CSV/JSON</span>
+            <span>Open Coach Lab (CSV Import)</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>

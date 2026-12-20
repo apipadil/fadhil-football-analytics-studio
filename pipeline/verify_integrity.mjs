@@ -3,10 +3,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as footballData from '../src/data/footballData.js';
 import {
+  COACH_LAB_CSV_TEMPLATE_HEADER,
   parseTestingCSV,
   parseTestingJSON,
   parseNordbordCSV,
   parseNordbordJSON,
+  parseCoachLabCSV,
+  parseCoachLabJSON,
+  computeCoachLabSummary,
   computeSeriesStats,
   computeBilateralAsymmetry
 } from '../src/services/footballAnalytics.js';
@@ -222,6 +226,32 @@ const nordJsonOk = parseNordbordJSON(JSON.stringify([{ date: '2026-12-11', athle
 const asymCheck = computeBilateralAsymmetry(410, 392);
 if (nordCsvOk.length !== 1 || nordJsonOk.length !== 1 || asymCheck.pct !== 4.4) {
   throw new Error(`NordBord parser/asymmetry check failed: ${JSON.stringify({ nordCsvOk, nordJsonOk, asymCheck })}`);
+}
+
+// 4b. Verify unified Coach Lab CSV/JSON parser + >15% asymmetry alert flag & squad summary
+const unifiedCsvSample = [
+  COACH_LAB_CSV_TEMPLATE_HEADER,
+  'Player Alpha,2026-12-18,420,400,,43.5,1.67,MD-4',
+  'Player Beta,2026-12-18,440,360,,39.5,1.72,Flagged >15%'
+].join('\n');
+const unifiedParsed = parseCoachLabCSV(unifiedCsvSample);
+if (unifiedParsed.nordbord.length !== 2 || unifiedParsed.tests.length !== 4) {
+  throw new Error(`Unified Coach Lab CSV parser mismatch: ${JSON.stringify(unifiedParsed)}`);
+}
+const unifiedJsonParsed = parseCoachLabJSON(
+  JSON.stringify([{ player_name: 'Player Gamma', date: '2026-12-18', left_hamstring_n: 410, right_hamstring_n: 395, cmj_cm: 41.0 }])
+);
+if (unifiedJsonParsed.nordbord.length !== 1 || unifiedJsonParsed.tests.length !== 1) {
+  throw new Error(`Unified Coach Lab JSON parser mismatch: ${JSON.stringify(unifiedJsonParsed)}`);
+}
+const labSummary = computeCoachLabSummary(unifiedParsed.nordbord, unifiedParsed.tests);
+if (
+  labSummary.athleteCount !== 2 ||
+  labSummary.flaggedAthletes.length !== 1 ||
+  labSummary.flaggedAthletes[0].athlete_id !== 'Player Beta' ||
+  labSummary.squadAvgCmjCm !== 41.5
+) {
+  throw new Error(`Coach Lab summary / >15% flag check failed: ${JSON.stringify(labSummary)}`);
 }
 
 // 5. Verify TournamentScreener & non-featured player resolution
