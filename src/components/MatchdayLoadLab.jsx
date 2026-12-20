@@ -84,7 +84,7 @@ export function MatchdayLoadLab() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className={`pb-5 border-b flex flex-col md:flex-row md:items-end justify-between gap-4 ${theme.divider}`}>
+      <div className={`pb-5 border-b-2 flex flex-col md:flex-row md:items-end justify-between gap-4 ${theme.isDark ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
@@ -277,6 +277,33 @@ export function MatchdayLoadLab() {
                   <div className={`text-[11px] text-center font-mono ${theme.muted}`}>
                     7d Planned: {projected?.weeklyTotal} AU · Monotony {projected?.monotony.toFixed(2)}
                   </div>
+                  {/* Live 7-Day Projected ACWR Micro-Bar Strip */}
+                  {Array.isArray(projected?.simSeries) && projected.simSeries.length > 0 && (
+                    <div className="pt-2">
+                      <div className="grid grid-cols-7 gap-1 items-end h-14 px-1">
+                        {projected.simSeries.map((pt) => {
+                          const hPct = Math.max(12, Math.min(100, Math.round((pt.acwr / 1.7) * 100)));
+                          const barColor =
+                            pt.acwr > 1.5
+                              ? '#E11D48'
+                              : pt.acwr > 1.3 || pt.acwr < 0.8
+                                ? '#D97706'
+                                : theme.positiveHex || '#059669';
+                          return (
+                            <div key={pt.mdTag} className="flex flex-col items-center gap-0.5 h-full justify-end" title={`${pt.mdTag}: ACWR ${pt.acwr.toFixed(2)} (${pt.load} AU)`}>
+                              <span className="text-[9px] font-mono tabular-nums opacity-80">{pt.acwr.toFixed(2)}</span>
+                              <div className="w-full rounded-xs transition-all" style={{ height: `${hPct}%`, backgroundColor: barColor }} />
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className={`grid grid-cols-7 gap-1 text-center text-[9px] font-mono mt-1 ${theme.muted}`}>
+                        {projected.simSeries.map((pt) => (
+                          <span key={`lbl-${pt.mdTag}`}>{pt.mdTag}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-3 gap-1.5">

@@ -135,7 +135,7 @@ export function DossierView() {
 
       {/* Print-Ready 1-Page A4 Euro 2024 Scouting Brief */}
       {briefPlayer && briefVerdict && (
-        <section className={`rounded-xl border overflow-hidden print-keep ${theme.surface}`}>
+        <section className={`rounded-xs border border-t-2 border-t-[#E11D48] overflow-hidden print-keep ${theme.surface}`}>
           <div className={`px-5 py-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${theme.divider}`}>
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -239,7 +239,7 @@ export function DossierView() {
       )}
 
       {/* Master Football Positional Benchmark Reference Table */}
-      <section className={`rounded-xl border overflow-hidden print-keep ${theme.surface}`}>
+      <section className={`rounded-xs border border-t-2 ${darkMode ? 'border-t-[#F4F2EC]/30' : 'border-t-[#111318]'} overflow-hidden print-keep ${theme.surface}`}>
         <div className={`px-5 py-4 border-b ${theme.divider}`}>
           <h3 className="font-serif text-lg">Position-by-Position Normative Reference Matrix (Senior Pro)</h3>
           <p className={`text-xs mt-0.5 ${theme.muted}`}>

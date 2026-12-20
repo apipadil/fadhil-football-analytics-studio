@@ -17,7 +17,8 @@ import {
   Copy,
   Check,
   Printer,
-  AlertTriangle
+  AlertTriangle,
+  HelpCircle
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import statsbombData from '../data/statsbombEuro2024.json';
@@ -37,15 +38,16 @@ import { TournamentScreener } from './TournamentScreener';
 function RealStatsBombPitch({ player, layer, darkMode, accentHex, compareHex }) {
   const sx = (x) => 20 + (x / 100) * 560;
   const sy = (y) => 20 + (y / 68) * 340;
-  const pitchFill = darkMode ? '#101514' : '#F1F5F2';
-  const lineStroke = darkMode ? 'rgba(255,255,255,0.16)' : 'rgba(20,23,28,0.22)';
+  const pitchFill = darkMode ? '#0F1513' : '#EEF3EE';
+  const pitchStripe = darkMode ? '#121A17' : '#E6EEE6';
+  const lineStroke = darkMode ? 'rgba(244,242,236,0.22)' : 'rgba(17,19,24,0.24)';
   const { heatmapNorm, heatmapRaw, carries, passes, pressZones, shots } = player.pitch;
 
   const cellW = 560 / 6;
   const cellH = 340 / 4;
 
   return (
-    <svg viewBox="0 0 600 380" className="w-full h-auto rounded-lg border border-black/10 dark:border-white/10">
+    <svg viewBox="0 0 600 380" className={`w-full h-auto rounded-xs border ${darkMode ? 'border-[#262C3C]' : 'border-[#D5D0C4]'}`}>
       <defs>
         <marker id="sbPrimaryArr" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 Z" fill={accentHex} />
@@ -56,6 +58,18 @@ function RealStatsBombPitch({ player, layer, darkMode, accentHex, compareHex }) 
       </defs>
 
       <rect x="0" y="0" width="600" height="380" fill={pitchFill} />
+      {/* Subtle Opta editorial turf stripes */}
+      {[0, 2, 4, 6, 8].map((idx) => (
+        <rect
+          key={`stripe-${idx}`}
+          x={20 + idx * 56}
+          y="20"
+          width="56"
+          height="340"
+          fill={pitchStripe}
+          fillOpacity="0.65"
+        />
+      ))}
 
       {/* Layer 1: Touch Heatmap */}
       {layer === 'heatmap' &&
@@ -311,6 +325,8 @@ export function PlayerScoutingStudio() {
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [verdictRoleId, setVerdictRoleId] = useState(null);
   const [similarScope, setSimilarScope] = useState('adjacent'); // 'adjacent' | 'same'
+  const [compareViz, setCompareViz] = useState('bars'); // 'bars' (Opta bars) | 'radar'
+  const [showGlossary, setShowGlossary] = useState(false);
 
   const primary = useMemo(
     () => realPlayers.find((p) => p.id === primaryId) || realPlayers[0],
@@ -516,43 +532,54 @@ export function PlayerScoutingStudio() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className={`pb-5 border-b flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${theme.divider}`}>
+      {/* Editorial Masthead Header */}
+      <div className={`pb-5 border-b-2 flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
+              <span className="w-2 h-2 bg-[#E11D48] inline-block" />
               UEFA Euro 2024 · Hudl StatsBomb Open Data
             </span>
             <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>
               {meta.matchesProcessed} matches · {meta.totalEventsProcessed.toLocaleString()} events
             </span>
           </div>
-          <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">Player Scouting &amp; Comparison</h2>
-          <p className={`text-sm mt-1 max-w-2xl ${theme.muted}`}>
+          <h2 className="font-serif text-3xl sm:text-4xl mt-1.5">Player Scouting &amp; Comparison</h2>
+          <p className={`text-sm mt-1.5 max-w-2xl ${theme.muted}`}>
             Event-level pitch profiles, empirical positional percentiles across {meta.qualifiedOutfieldPlayers} qualified outfield players, and physical role demands.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 no-print">
+          <button
+            type="button"
+            onClick={() => setShowGlossary((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xs border text-xs font-medium transition-colors ${
+              showGlossary ? theme.goldBg : `${theme.surface} ${theme.hover}`
+            }`}
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>Metric Guide</span>
+          </button>
           <a
             href={meta.repositoryUrl}
             target="_blank"
             rel="noreferrer"
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${theme.surface} ${theme.hover}`}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xs border text-xs font-medium ${theme.surface} ${theme.hover}`}
           >
             <span>StatsBomb Source</span>
             <ExternalLink className="w-3 h-3" />
           </a>
           <button
             onClick={() => window.print()}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${theme.surface} ${theme.hover}`}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xs border text-xs font-medium ${theme.surface} ${theme.hover}`}
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print A4 Brief</span>
           </button>
           <button
             onClick={handleExportDossier}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold ${theme.goldButton}`}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs text-xs font-semibold ${theme.goldButton}`}
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Export Report (.md)</span>
@@ -560,10 +587,55 @@ export function PlayerScoutingStudio() {
         </div>
       </div>
 
+      {/* Collapsible Coach Metric Glossary */}
+      {showGlossary && (
+        <section className={`rounded-xs border border-t-2 border-t-[#E11D48] p-5 space-y-3 no-print ${theme.surface}`}>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="opta-kicker text-[#E11D48]">Coach &amp; Analyst Reference</div>
+              <h3 className="font-serif text-lg mt-0.5">How to Read These Metrics</h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowGlossary(false)}
+              className={`px-2.5 py-1 rounded-xs border text-xs ${theme.surfaceSubtle} ${theme.hover}`}
+            >
+              Hide
+            </button>
+          </div>
+          <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t text-xs leading-relaxed ${theme.divider}`}>
+            <div>
+              <div className="font-mono font-semibold">xT / 90 (Expected Threat)</div>
+              <p className={theme.muted}>Measures how much a player&apos;s passes and carries increase their team&apos;s probability of scoring within the next few actions—captures danger even before a shot is taken.</p>
+            </div>
+            <div>
+              <div className="font-mono font-semibold">npXG &amp; xA / 90</div>
+              <p className={theme.muted}>Non-Penalty Expected Goals (quality of open-play/set-piece shots) and Expected Assists (quality of chances created for teammates), normalized per 90 minutes.</p>
+            </div>
+            <div>
+              <div className="font-mono font-semibold">Press Retention %</div>
+              <p className={theme.muted}>Pass completion rate specifically when pressured by an opponent—key indicator of composure in tight midfield or half-space zones.</p>
+            </div>
+            <div>
+              <div className="font-mono font-semibold">Role Fit (0–100)</div>
+              <p className={theme.muted}>Weighted composite score benchmarked empirically against Euro 2024 players eligible for that exact tactical role—so out-of-position players are judged on the target role&apos;s true scale.</p>
+            </div>
+            <div>
+              <div className="font-mono font-semibold">Similar Players (% Match)</div>
+              <p className={theme.muted}>Computed via standardized per-90 z-distance across the 166-player pool with tactical-line compatibility—preventing cross-position percentile distortions.</p>
+            </div>
+            <div>
+              <div className="font-mono font-semibold">Sample Confidence</div>
+              <p className={theme.muted}>High (≥495 min / 5.5×90), Medium (360–494 min), Low (270–359 min). Always cross-check Low-sample tournament spikes against domestic club minutes.</p>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Player A vs Player B Selector */}
       <div
         ref={comparisonTopRef}
-        className={`p-4 rounded-xl border grid grid-cols-1 md:grid-cols-12 gap-4 items-center scroll-mt-6 ${theme.surface}`}
+        className={`p-4 rounded-xs border grid grid-cols-1 md:grid-cols-12 gap-4 items-center scroll-mt-6 ${theme.surface}`}
       >
         <div className="md:col-span-5 space-y-1.5">
           <label className="flex items-center gap-2 text-xs font-medium">
@@ -619,15 +691,15 @@ export function PlayerScoutingStudio() {
         </div>
       </div>
 
-      {/* Main Workspace: 4-Layer Pitch + Radar & H2H Ledger */}
+      {/* Main Workspace: 4-Layer Pitch + Opta Bars / Radar & H2H Ledger */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Left: Pitch + Flat KPI Strip */}
-        <div className={`xl:col-span-7 rounded-xl border overflow-hidden flex flex-col justify-between ${theme.surface}`}>
+        <div className={`xl:col-span-7 rounded-xs border overflow-hidden flex flex-col justify-between ${theme.surface}`}>
           <div className="p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="font-serif text-lg">
-                  {primary.name} <span className={`font-normal text-sm ${theme.muted}`}>· {primary.team}</span>
+                <h3 className="font-serif text-xl">
+                  {primary.name} <span className={`font-sans font-normal text-sm ${theme.muted}`}>· {primary.team}</span>
                 </h3>
                 <p className={`text-xs font-mono tabular-nums mt-0.5 ${theme.muted}`}>
                   {primary.exactRole} ({primary.position}) · {primary.matches} matches · {primary.minutes} min
@@ -644,7 +716,7 @@ export function PlayerScoutingStudio() {
                   <button
                     key={b.id}
                     onClick={() => setPitchLayer(b.id)}
-                    className={`px-2.5 py-1.5 rounded-md border text-xs font-medium transition-colors ${
+                    className={`px-2.5 py-1.5 rounded-xs border text-xs font-medium transition-colors ${
                       pitchLayer === b.id ? theme.goldButton : `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
                     }`}
                   >
@@ -661,6 +733,20 @@ export function PlayerScoutingStudio() {
               accentHex={theme.accentHex}
               compareHex={theme.compareHex}
             />
+
+            <div className={`flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono ${theme.muted}`}>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3 h-0.5 inline-block" style={{ backgroundColor: theme.accentHex }} />
+                  Top xT Carries / Primary Layer
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3 h-0.5 inline-block border-t border-dashed" style={{ borderColor: theme.compareHex }} />
+                  Progressive Passes
+                </span>
+              </div>
+              <span>105×68m Standardized Pitch</span>
+            </div>
           </div>
 
           {/* Flat 4-Column Divided KPI Strip (No Card-in-Card) */}
@@ -692,18 +778,40 @@ export function PlayerScoutingStudio() {
           </div>
         </div>
 
-        {/* Right: Positional Percentile Radar + H2H Ledger */}
-        <div className={`xl:col-span-5 rounded-xl border p-5 space-y-4 ${theme.surface}`}>
+        {/* Right: Opta Percentile Bars / Radar + H2H Ledger */}
+        <div className={`xl:col-span-5 rounded-xs border p-5 space-y-4 ${theme.surface}`}>
           <div className={`pb-3 border-b space-y-2 ${theme.divider}`}>
-            <div>
-              <h3 className="font-serif text-lg">Head-to-Head Comparison</h3>
-              <p className={`text-xs font-mono tabular-nums mt-0.5 ${theme.muted}`}>
-                Empirical Euro 2024 percentiles · Standardized to {primary.position} cohort (n = {primary.peerPoolSize}, ≥270m)
-              </p>
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="font-serif text-xl">Head-to-Head Comparison</h3>
+                <p className={`text-xs font-mono tabular-nums mt-0.5 ${theme.muted}`}>
+                  Standardized to Euro 2024 {primary.position} cohort (n = {primary.peerPoolSize})
+                </p>
+              </div>
+              <div className={`inline-flex p-0.5 rounded-xs border shrink-0 no-print ${theme.surfaceSubtle}`}>
+                <button
+                  type="button"
+                  onClick={() => setCompareViz('bars')}
+                  className={`px-2 py-1 rounded-xs text-[11px] font-mono transition-colors ${
+                    compareViz === 'bars' ? theme.goldButton : `${theme.muted} ${theme.hover}`
+                  }`}
+                >
+                  Bars
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCompareViz('radar')}
+                  className={`px-2 py-1 rounded-xs text-[11px] font-mono transition-colors ${
+                    compareViz === 'radar' ? theme.goldButton : `${theme.muted} ${theme.hover}`
+                  }`}
+                >
+                  Radar
+                </button>
+              </div>
             </div>
             {isCrossPosition && (
               <div
-                className={`px-3 py-2 rounded-lg border text-[11px] leading-snug flex items-start gap-2 ${
+                className={`px-3 py-2 rounded-xs border text-[11px] leading-snug flex items-start gap-2 ${
                   darkMode
                     ? 'bg-[#251E12] border-[#594420] text-[#E6C07B]'
                     : 'bg-[#FAF4E8] border-[#DFC79A] text-[#7D5417]'
@@ -711,45 +819,90 @@ export function PlayerScoutingStudio() {
               >
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>
-                  Cross-position view ({primary.position} vs {compare.position}): {compare.name.split(' ')[0]}&apos;s radar percentiles are re-ranked empirically against the Euro 2024 {primary.position} cohort so scales remain apples-to-apples.
+                  Cross-position view ({primary.position} vs {compare.position}): {compare.name.split(' ')[0]}&apos;s percentiles are re-ranked empirically against the Euro 2024 {primary.position} cohort so scales remain apples-to-apples.
                 </span>
               </div>
             )}
           </div>
 
-          <div className="h-[245px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart data={radarData} outerRadius="72%">
-                <PolarGrid stroke={theme.gridStroke} />
-                <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10.5, fill: theme.tickColor }} />
-                <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: theme.tooltipBg,
-                    borderColor: theme.tooltipBorder,
-                    borderRadius: '8px',
-                    fontSize: '12px'
-                  }}
-                />
-                <Radar
-                  name={`${primary.name} (%ile)`}
-                  dataKey="primary"
-                  stroke={theme.accentHex}
-                  fill={theme.accentHex}
-                  fillOpacity={0.26}
-                  strokeWidth={2}
-                />
-                <Radar
-                  name={`${compare.name} (%ile)`}
-                  dataKey="compare"
-                  stroke={theme.compareHex}
-                  fill={theme.compareHex}
-                  fillOpacity={0.14}
-                  strokeWidth={1.8}
-                />
-              </RadarChart>
-            </ResponsiveContainer>
-          </div>
+          {compareViz === 'bars' ? (
+            <div className="space-y-3 py-1">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: theme.accentHex }}>
+                    <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: theme.accentHex }} />
+                    {primary.name.split(' ')[0]}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: theme.compareHex }}>
+                    <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: theme.compareHex }} />
+                    {compare.name.split(' ')[0]}
+                  </span>
+                </div>
+                <span className={theme.muted}>0–100 %ile (Dashed = 50th Median)</span>
+              </div>
+
+              <div className="space-y-2.5">
+                {radarData.map((row) => (
+                  <div key={row.metric} className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] tabular-nums">
+                      <span className={`font-medium ${theme.mutedStrong}`}>{row.metric}</span>
+                      <span className="font-mono">
+                        <strong style={{ color: theme.accentHex }}>{row.primary}</strong>
+                        <span className={`mx-1 ${theme.muted}`}>vs</span>
+                        <strong style={{ color: theme.compareHex }}>{row.compare}</strong>
+                      </span>
+                    </div>
+                    <div className={`relative space-y-1 py-0.5`}>
+                      <div
+                        className="absolute top-0 bottom-0 left-1/2 border-l border-dashed z-10 pointer-events-none"
+                        style={{ borderColor: darkMode ? 'rgba(244,242,236,0.35)' : 'rgba(17,19,24,0.35)' }}
+                      />
+                      <div className={`h-2 w-full ${darkMode ? 'bg-[#1F2634]' : 'bg-[#EAE6DC]'}`}>
+                        <div className="h-full transition-all" style={{ width: `${row.primary}%`, backgroundColor: theme.accentHex }} />
+                      </div>
+                      <div className={`h-1.5 w-full ${darkMode ? 'bg-[#1F2634]' : 'bg-[#EAE6DC]'}`}>
+                        <div className="h-full transition-all" style={{ width: `${row.compare}%`, backgroundColor: theme.compareHex }} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="h-[245px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart data={radarData} outerRadius="72%">
+                  <PolarGrid stroke={theme.gridStroke} />
+                  <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10.5, fill: theme.tickColor }} />
+                  <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: theme.tooltipBg,
+                      borderColor: theme.tooltipBorder,
+                      borderRadius: '4px',
+                      fontSize: '12px'
+                    }}
+                  />
+                  <Radar
+                    name={`${primary.name} (%ile)`}
+                    dataKey="primary"
+                    stroke={theme.accentHex}
+                    fill={theme.accentHex}
+                    fillOpacity={0.24}
+                    strokeWidth={2}
+                  />
+                  <Radar
+                    name={`${compare.name} (%ile)`}
+                    dataKey="compare"
+                    stroke={theme.compareHex}
+                    fill={theme.compareHex}
+                    fillOpacity={0.14}
+                    strokeWidth={1.8}
+                  />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
 
           <div className="overflow-x-auto max-h-[265px] overflow-y-auto pr-2.5">
             <table className="w-full min-w-[365px] text-xs tabular-nums">
@@ -783,7 +936,7 @@ export function PlayerScoutingStudio() {
       </div>
 
       {/* Decision Intelligence: Scouting Verdict & Top 3 Similar Players */}
-      <section className={`rounded-xl border overflow-hidden print-keep ${theme.surface}`}>
+      <section className={`rounded-xs border border-t-2 border-t-[#E11D48] overflow-hidden print-keep ${theme.surface}`}>
         <div className={`px-5 py-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${theme.divider}`}>
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -946,7 +1099,7 @@ export function PlayerScoutingStudio() {
       </div>
 
       {/* Physical Role Requirements (Clean Divided Grid, Zero Nested Card Spam) */}
-      <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
+      <section className={`rounded-xs border overflow-hidden ${theme.surface}`}>
         <div className={`px-5 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${theme.divider}`}>
           <div>
             <h3 className="font-serif text-lg">Physical Demands for {posSpec.label} ({primary.position})</h3>

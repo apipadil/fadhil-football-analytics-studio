@@ -129,7 +129,7 @@ export function OverviewView() {
       <input ref={fileInputRef} type="file" accept=".csv,text/csv" onChange={handleFileChange} className="hidden" />
 
       {/* Page Header */}
-      <div className={`pb-5 border-b flex flex-col md:flex-row md:items-end justify-between gap-4 ${theme.divider}`}>
+      <div className={`pb-5 border-b-2 flex flex-col md:flex-row md:items-end justify-between gap-4 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.goldBg}`}>
@@ -192,8 +192,8 @@ export function OverviewView() {
         </div>
       </div>
 
-      {/* Main Formation + Selected Role Brief (Flat Matte Panel) */}
-      <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
+      {/* Main Formation + Selected Role Brief (Editorial Plate) */}
+      <section className={`rounded-xs border border-t-2 border-t-[#E11D48] overflow-hidden ${theme.surface}`}>
         <div className={`grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x ${theme.divider}`}>
           <div className="xl:col-span-6 p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -292,8 +292,8 @@ export function OverviewView() {
         </div>
       </section>
 
-      {/* 4 Key Operational Metrics (Single Flat Divided Bar instead of 4 Bouncing Cards) */}
-      <section className={`rounded-xl border grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x ${theme.surface} ${theme.divider}`}>
+      {/* 4 Key Operational Metrics */}
+      <section className={`rounded-xs border grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x ${theme.surface} ${theme.divider}`}>
         <button
           onClick={() => navigateTo('testing')}
           className={`text-left p-5 transition-colors ${theme.hover}`}

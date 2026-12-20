@@ -44,9 +44,9 @@ const DEFAULT_COPILOT_GREETING = {
 };
 
 export function PerformanceProvider({ children }) {
-  const [darkMode, setDarkMode] = useState(() => loadStorage('ffps_dark_mode', true));
+  const [darkMode, setDarkMode] = useState(() => loadStorage('ffps_dark_mode_v3', false));
   const [focusMode, setFocusMode] = useState(false);
-  const [activeSection, setActiveSection] = useState('overview'); // overview | testing | scouting | load | dossier
+  const [activeSection, setActiveSection] = useState('scouting'); // scouting | overview | testing | load | dossier
   const [loadTab, setLoadTab] = useState('workload'); // workload | nordbord
   const [benchmarkTier, setBenchmarkTier] = useState('pro'); // pro | academy
 
@@ -83,7 +83,7 @@ export function PerformanceProvider({ children }) {
   const [syncStatus, setSyncStatus] = useState('local');
   const hydratingRef = useRef(false);
 
-  useEffect(() => saveStorage('ffps_dark_mode', darkMode), [darkMode]);
+  useEffect(() => saveStorage('ffps_dark_mode_v3', darkMode), [darkMode]);
   useEffect(() => saveStorage('ffps_gemini_key', apiKey), [apiKey]);
   useEffect(() => saveStorage('ffps_football_tests_v2', testResults), [testResults]);
   useEffect(() => saveStorage('ffps_dataset_source_v2', datasetSource), [datasetSource]);

@@ -138,7 +138,7 @@ export function TournamentScreener({
     Number(filters.minPressResist) > 0;
 
   return (
-    <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
+    <section className={`rounded-xs border border-t-2 ${darkMode ? 'border-t-[#F4F2EC]/30' : 'border-t-[#111318]'} overflow-hidden ${theme.surface}`}>
       {/* Header Bar */}
       <div className={`px-5 py-4 border-b flex flex-col md:flex-row md:items-center justify-between gap-3 ${theme.divider}`}>
         <div>
@@ -457,9 +457,22 @@ export function TournamentScreener({
                         </div>
                       </td>
                       {activePreset && (
-                        <td className={`py-2.5 px-2.5 text-right font-mono font-semibold tabular-nums ${theme.goldText}`}>
-                          {p._roleFitScore}
-                          <span className={`text-[10px] font-normal ${theme.muted}`}>/100</span>
+                        <td className="py-2.5 px-2.5 text-right font-mono tabular-nums whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2 justify-end">
+                            <div className={`hidden sm:block w-14 h-1.5 ${darkMode ? 'bg-[#222836]' : 'bg-[#E6E2D8]'}`}>
+                              <div
+                                className="h-full"
+                                style={{
+                                  width: `${p._roleFitScore}%`,
+                                  backgroundColor: p._roleFitScore >= 80 ? theme.accentHex : darkMode ? '#94A3B8' : '#111318'
+                                }}
+                              />
+                            </div>
+                            <span className={`font-semibold ${theme.goldText}`}>
+                              {p._roleFitScore}
+                              <span className={`text-[10px] font-normal ${theme.muted}`}>/100</span>
+                            </span>
+                          </div>
                         </td>
                       )}
                       <td className="py-2.5 px-2.5 text-right font-mono whitespace-nowrap" title={confidence.note}>

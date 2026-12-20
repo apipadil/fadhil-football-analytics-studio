@@ -50,7 +50,7 @@ This application enforces an explicit separation between **real public tournamen
 ## Architecture, Performance & Verification
 
 - **Frontend Stack:** React 19, Vite 6, Tailwind CSS 4, Recharts, `lucide-react`.
-- **Code-Splitting & Chunk Budget:** Route-level `React.lazy` (including deferred modals/drawer) plus `manualChunks` (`vite.config.js`) keeping the main entry chunk `< 90 KiB` (`81.83 KiB` verified) and every production JS chunk `< 500 KiB` (13 chunks, largest `418.27 KiB`), enforced automatically by `npm run verify:chunks`.
+- **Code-Splitting & Chunk Budget:** Route-level `React.lazy` (including deferred modals/drawer) plus `manualChunks` (`vite.config.js`) keeping the main entry chunk `< 90 KiB` (`82.00 KiB` verified) and every production JS chunk `< 500 KiB` (13 chunks, largest `418.27 KiB`), enforced automatically by `npm run verify:chunks`.
 - **Automated Integrity & Unit Tests (`npm run verify`):** Validates StatsBomb dataset schema (`51 matches`, `166 screenerPlayers`), deduplicated cohort `SWC`/`MDC95` math, gapless EWMA ACWR risk bands and peak-microcycle simulation, strict CSV duplicate/unit guards, screener filtering/sorting, role-eligible cohort scoring, cross-position similarity guards, and truthful percentile-banded verdicts.
 - **CI/CD Pipeline:** Every push to `main` runs `ci.yml` (integrity tests + production build + chunk budget gate) and deploys automatically to GitHub Pages via `deploy.yml`.
 

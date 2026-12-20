@@ -123,7 +123,7 @@ export function TestingLab() {
       <input ref={fileInputRef} type="file" accept=".csv,text/csv" onChange={handleCSVUpload} className="hidden" />
 
       {/* Page Header */}
-      <div className={`pb-5 border-b flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${theme.divider}`}>
+      <div className={`pb-5 border-b-2 flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
@@ -348,11 +348,16 @@ export function TestingLab() {
             </ResponsiveContainer>
           </div>
 
-          <div className={`pt-3 border-t flex items-start gap-2 text-xs leading-relaxed ${theme.divider} ${theme.muted}`}>
-            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-            <div>
-              <strong className={theme.mutedStrong}>Protocol ({seriesStats.meta.citation}):</strong> {seriesStats.meta.protocol}{' '}
-              {seriesStats.meta.decisionLimit}
+          <div className={`pt-3 border-t space-y-1.5 text-xs leading-relaxed ${theme.divider} ${theme.muted}`}>
+            <div className="flex items-start gap-2">
+              <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <div>
+                <strong className={theme.mutedStrong}>Protocol ({seriesStats.meta.citation}):</strong> {seriesStats.meta.protocol}{' '}
+                {seriesStats.meta.decisionLimit}
+              </div>
+            </div>
+            <div className={`text-[11px] font-mono ${theme.muted}`}>
+              Reliability Guide: TE = typical test error · SWC = 0.2× cohort SD (smallest practical squad shift) · MDC95 = 1.96×√2×TE (95% confident individual change).
             </div>
           </div>
         </div>

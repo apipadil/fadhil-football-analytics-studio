@@ -2,8 +2,8 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
   --font-editorial: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -27,20 +27,30 @@
   }
 }
 
-/* Crisp editorial display headings */
+/* Opta Analyst-inspired editorial serif display headings */
 .font-serif {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.024em;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-feature-settings: "lnum", "tnum";
 }
 
-/* Restrained editorial serif reserved for analytical briefs & scouting notes */
+/* Editorial prose reserved for scouting narratives & coaching briefs */
 .font-editorial {
   font-family: var(--font-editorial);
   font-optical-sizing: auto;
   font-weight: 400;
-  letter-spacing: -0.008em;
+  letter-spacing: -0.006em;
+}
+
+/* Editorial uppercase kicker */
+.opta-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .tabular-nums,
@@ -59,17 +69,17 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(134, 143, 158, 0.25);
-  border-radius: 4px;
+  background: rgba(100, 110, 128, 0.28);
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(134, 143, 158, 0.45);
+  background: rgba(100, 110, 128, 0.5);
 }
 
-/* Accent range sliders */
+/* Editorial crimson range sliders */
 input[type="range"] {
-  accent-color: #2DA46F;
+  accent-color: #E11D48;
 }
 
 @page {
@@ -88,7 +98,7 @@ input[type="range"] {
   html,
   body {
     background: #ffffff !important;
-    color: #111827 !important;
+    color: #111318 !important;
     font-size: 11px !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -106,7 +116,7 @@ input[type="range"] {
     break-inside: avoid;
     page-break-inside: avoid;
     background: #ffffff !important;
-    color: #111827 !important;
+    color: #111318 !important;
     border-color: #d1d5db !important;
   }
 

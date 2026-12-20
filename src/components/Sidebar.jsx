@@ -40,16 +40,16 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
 
   const navItems = [
     {
+      id: 'scouting',
+      label: 'Player Scouting',
+      sub: 'Euro 2024 · Real Data',
+      icon: Crosshair
+    },
+    {
       id: 'overview',
       label: 'Squad Overview',
       sub: '4-3-3 & FIFA GPS Norms',
       icon: Compass
-    },
-    {
-      id: 'scouting',
-      label: 'Player Scouting',
-      sub: 'Euro 2024 · 166 Players',
-      icon: Crosshair
     },
     {
       id: 'testing',
@@ -67,7 +67,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
     {
       id: 'dossier',
       label: 'Analyst Profile',
-      sub: 'Methods & Citations',
+      sub: 'A4 Brief & Citations',
       icon: Briefcase
     }
   ];
@@ -126,15 +126,15 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
         } ${theme.rail}`}
       >
         <div className="space-y-5">
-          {/* Flat Architectural Brand Header */}
-          <div className={`flex items-center justify-between pb-4 border-b ${theme.divider}`}>
+          {/* Opta Analyst-Style Editorial Brand Masthead */}
+          <div className={`flex items-center justify-between pb-4 border-b-2 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
             <div className="flex items-center gap-2.5">
-              <div className={`w-8 h-8 rounded-lg border flex items-center justify-center font-mono text-xs font-bold ${theme.surfaceElevated} ${theme.goldText}`}>
+              <div className="w-7 h-7 bg-[#E11D48] text-white flex items-center justify-center font-mono text-[11px] font-bold tracking-tight shrink-0">
                 FA
               </div>
               <div>
-                <h1 className="font-serif text-[14px] leading-tight">Fadhil Football</h1>
-                <p className={`text-[11px] ${theme.muted}`}>Performance & Scouting</p>
+                <h1 className="font-serif text-[16px] leading-none tracking-tight">The Pitch Lab</h1>
+                <p className={`opta-kicker mt-1 ${theme.muted}`}>Fadhil Analyst</p>
               </div>
             </div>
             <button
@@ -175,8 +175,10 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
                     navigateTo(item.id);
                     setMobileOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-left transition-colors border ${
-                    active ? `${theme.surfaceElevated}` : `border-transparent ${theme.hover}`
+                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-sm text-left transition-colors border-l-2 ${
+                    active
+                      ? `border-l-[#E11D48] ${theme.surface} border-y border-r ${theme.divider}`
+                      : `border-l-transparent ${theme.hover}`
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
