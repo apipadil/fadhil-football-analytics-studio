@@ -296,7 +296,7 @@ export function DossierView() {
             ))}
             <div className="p-5 space-y-1">
               <div className="text-sm font-semibold">
-                UPI (B.Sc. in Sport Physical Coaching, S.Or., GPA 3.90/4.00) · IISMA University of Twente (30 ECTS)
+                UPI (B.Sc. in Sport Physical Coaching, GPA 3.90/4.00) · IISMA University of Twente (30 ECTS)
               </div>
               <p className={`text-xs ${theme.muted}`}>
                 Grade A Undergraduate Thesis (rowing ergometer predictors of 2000m PELATDA performance) · Runner-Up (2nd Place), PILMAPRES 2022 FPOK UPI · GIS &amp; Earth Observation Science (Faculty of ITC).
