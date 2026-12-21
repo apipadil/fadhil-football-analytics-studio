@@ -81,7 +81,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
-              className={`p-2 rounded-lg border ${theme.surfaceSubtle}`}
+              className={`p-2 rounded-xs border ${theme.surfaceSubtle}`}
               aria-label="Open navigation"
             >
               <Menu className="w-4 h-4" />
@@ -97,14 +97,14 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setCopilotOpen(true)}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border ${theme.surfaceSubtle}`}
+              className={`px-2.5 py-1.5 rounded-xs text-xs font-medium flex items-center gap-1.5 border ${theme.surfaceSubtle}`}
             >
               <MessageSquare className={`w-3.5 h-3.5 ${theme.goldText}`} />
               <span>Notes</span>
             </button>
             <button
               onClick={() => setSettingsOpen(true)}
-              className={`p-2 rounded-lg border ${theme.surfaceSubtle}`}
+              className={`p-2 rounded-xs border ${theme.surfaceSubtle}`}
               aria-label="Settings"
             >
               <SlidersHorizontal className="w-4 h-4" />
@@ -139,17 +139,17 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
             </div>
             <button
               onClick={() => setMobileOpen(false)}
-              className={`lg:hidden p-1.5 rounded-lg ${theme.hover}`}
+              className={`lg:hidden p-1.5 rounded-xs ${theme.hover}`}
               aria-label="Close navigation"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Active Real Player Summary (100% Real Data) */}
+          {/* Selected Player Summary */}
           <div className={`pb-4 border-b space-y-1.5 ${theme.divider}`}>
             <div className="flex items-center justify-between text-[11px]">
-              <span className={theme.muted}>Active Real Player</span>
+              <span className={theme.muted}>Selected Player</span>
               <span className={`font-mono font-medium ${theme.goldText}`}>{activePlayer?.position || '—'}</span>
             </div>
             <div className="flex items-baseline justify-between gap-2">
@@ -257,12 +257,12 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
               setCopilotOpen(true);
               setMobileOpen(false);
             }}
-            className={`w-full py-2 px-3 rounded-lg border text-xs font-medium flex items-center justify-between transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+            className={`w-full py-2 px-3 rounded-xs border text-xs font-medium flex items-center justify-between transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
             title="Open Analyst Notes (Ctrl+K)"
           >
             <span className="inline-flex items-center gap-1.5">
               <MessageSquare className={`w-3.5 h-3.5 ${theme.goldText}`} />
-              <span>Analyst Notes</span>
+              <span>Method Notes</span>
             </span>
             <kbd className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${theme.tag}`}>Ctrl+K</kbd>
           </button>
@@ -270,7 +270,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
           <div className="grid grid-cols-3 gap-1.5">
             <button
               onClick={() => setDarkMode(!darkMode)}
-              className={`py-2 rounded-lg border flex items-center justify-center text-xs transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`py-2 rounded-xs border flex items-center justify-center text-xs transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
               title="Toggle Dark / Light Theme"
               aria-label="Toggle theme"
             >
@@ -278,7 +278,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
             </button>
             <button
               onClick={() => setFocusMode(!focusMode)}
-              className={`py-2 rounded-lg border flex items-center justify-center text-xs transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`py-2 rounded-xs border flex items-center justify-center text-xs transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
               title="Presentation Mode"
               aria-label="Presentation mode"
             >
@@ -286,7 +286,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
             </button>
             <button
               onClick={() => setSettingsOpen(true)}
-              className={`py-2 rounded-lg border flex items-center justify-center text-xs transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`py-2 rounded-xs border flex items-center justify-center text-xs transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
               title="Settings & Governance"
               aria-label="Settings"
             >
@@ -298,7 +298,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
             href={GITHUB_REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className={`w-full py-2 px-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-2 transition-colors ${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`}
+            className={`w-full py-2 px-3 rounded-xs border text-xs font-medium flex items-center justify-center gap-2 transition-colors ${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`}
           >
             <Github className="w-3.5 h-3.5" />
             <span>GitHub Repository</span>

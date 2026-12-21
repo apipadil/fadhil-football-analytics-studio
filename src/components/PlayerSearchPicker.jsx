@@ -116,7 +116,7 @@ export function PlayerSearchPicker({
         onClick={() => setOpen((prev) => !prev)}
         aria-label={ariaLabel || label || 'Select player'}
         aria-expanded={open}
-        className={`w-full flex items-center justify-between gap-2 text-left rounded-lg border transition-colors outline-none ${
+        className={`w-full flex items-center justify-between gap-2 text-left rounded-xs border transition-colors outline-none ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-xs'
         } ${theme.input} ${theme.hover}`}
       >
@@ -158,7 +158,7 @@ export function PlayerSearchPicker({
 
       {open && (
         <div
-          className={`absolute z-50 mt-1.5 w-full min-w-[300px] sm:min-w-[360px] max-w-[440px] rounded-lg border shadow-xl overflow-hidden ${
+          className={`absolute z-50 mt-1.5 w-full min-w-[300px] sm:min-w-[360px] max-w-[440px] rounded-xs border shadow-sm overflow-hidden ${
             align === 'right' ? 'right-0' : 'left-0'
           } ${theme.surface}`}
         >

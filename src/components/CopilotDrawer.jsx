@@ -27,9 +27,9 @@ export function CopilotDrawer() {
   if (!copilotOpen) return null;
 
   const quickPrompts = [
-    `Summarize real Euro 2024 metrics for ${activePlayer?.name || selectedAthleteId}`,
-    `Check local Physical Testing & NordBord records for ${activePlayer?.shortName || selectedAthleteId}`,
-    'Explain how to import real athlete CSV/JSON lab files'
+    `Plain-English summary for ${activePlayer?.name || selectedAthleteId}`,
+    `Explain Expected Threat (xT) and npXG in simple terms`,
+    'How to upload squad NordBord & CMJ CSV files in Coach Lab'
   ];
 
   const handleSubmit = (e) => {
@@ -47,23 +47,23 @@ export function CopilotDrawer() {
           <div className="flex items-center gap-2.5">
             <MessageSquare className={`w-4 h-4 ${theme.goldText}`} />
             <div>
-              <div className="font-serif text-sm leading-tight">Analyst Notes &amp; Q&amp;A</div>
+              <div className="font-serif text-sm leading-tight">Method &amp; Metric Notes</div>
               <div className={`text-[11px] font-mono ${theme.muted}`}>
-                {hasApiKey ? 'Gemini Live' : 'Local Real-Data Engine'} · {activePlayer?.shortName || selectedAthleteId} ({activePlayer?.position || '—'})
+                Local Reference · {activePlayer?.shortName || selectedAthleteId} ({activePlayer?.position || '—'})
               </div>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setCopilotMessages((prev) => prev.slice(0, 1))}
-              className={`p-1.5 rounded-lg border ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`p-1.5 rounded-xs border ${theme.surfaceSubtle} ${theme.hover}`}
               title="Reset notes"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setCopilotOpen(false)}
-              className={`p-1.5 rounded-lg border ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`p-1.5 rounded-xs border ${theme.surfaceSubtle} ${theme.hover}`}
               aria-label="Close panel"
             >
               <X className="w-4 h-4" />
@@ -75,7 +75,7 @@ export function CopilotDrawer() {
           {copilotMessages.map((msg) => (
             <div key={msg.id} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
               <div
-                className={`max-w-[92%] px-3.5 py-2.5 rounded-lg text-xs leading-relaxed whitespace-pre-line border ${
+                className={`max-w-[92%] px-3.5 py-2.5 rounded-xs text-xs leading-relaxed whitespace-pre-line border ${
                   msg.role === 'user' ? theme.goldBg : `${theme.surface} ${theme.mutedStrong}`
                 }`}
               >
@@ -95,7 +95,7 @@ export function CopilotDrawer() {
             <button
               key={p}
               onClick={() => sendCopilotQuestion(p)}
-              className={`text-[11px] px-2.5 py-1 rounded-md border transition-colors text-left ${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`}
+              className={`text-[11px] px-2.5 py-1 rounded-xs border transition-colors text-left ${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`}
             >
               {p}
             </button>
@@ -107,13 +107,13 @@ export function CopilotDrawer() {
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Ask about positional norms, COD deficit, or ACWR..."
-            className={`flex-1 px-3 py-2 rounded-lg border text-xs outline-none ${theme.input}`}
+            placeholder="Look up a metric, player read, or CSV format..."
+            className={`flex-1 px-3 py-2 rounded-xs border text-xs outline-none ${theme.input}`}
           />
           <button
             type="submit"
             disabled={copilotBusy || !draft.trim()}
-            className={`p-2 rounded-lg disabled:opacity-40 transition-colors ${theme.goldButton}`}
+            className={`p-2 rounded-xs disabled:opacity-40 transition-colors ${theme.goldButton}`}
           >
             <Send className="w-4 h-4" />
           </button>

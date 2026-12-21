@@ -31,12 +31,12 @@ const DossierView = lazy(() =>
 
 function ModuleLoadingFallback({ theme }) {
   return (
-    <div className={`p-6 rounded-xl border space-y-4 ${theme.surface}`}>
+    <div className={`p-6 rounded-xs border space-y-4 ${theme.surface}`}>
       <div className={`text-xs font-mono ${theme.muted}`}>Loading module...</div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className={`h-24 rounded-lg border ${theme.surfaceSubtle}`} />
-        <div className={`h-24 rounded-lg border ${theme.surfaceSubtle}`} />
-        <div className={`h-24 rounded-lg border ${theme.surfaceSubtle}`} />
+        <div className={`h-24 rounded-xs border ${theme.surfaceSubtle}`} />
+        <div className={`h-24 rounded-xs border ${theme.surfaceSubtle}`} />
+        <div className={`h-24 rounded-xs border ${theme.surfaceSubtle}`} />
       </div>
     </div>
   );
@@ -72,7 +72,7 @@ function StudioShell() {
     <div className={`min-h-screen w-full transition-colors duration-200 flex flex-col lg:flex-row overflow-x-hidden ${theme.page}`}>
       {toast && (
         <div
-          className={`fixed top-4 right-4 z-[60] max-w-sm flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-xs font-medium ${
+          className={`fixed top-4 right-4 z-[60] max-w-sm flex items-center gap-2.5 px-3.5 py-2.5 rounded-xs border text-xs font-medium ${
             toast.type === 'error'
               ? 'bg-[#261618] border-[#6E3036] text-[#F5D0D4]'
               : toast.type === 'info'
@@ -95,13 +95,13 @@ function StudioShell() {
 
       <main className="flex-1 min-w-0 px-4 py-6 sm:px-8 sm:py-7 lg:px-10 lg:pt-8 lg:pb-12 max-w-[1360px] mx-auto w-full space-y-6">
         {focusMode && (
-          <div className={`flex items-center justify-between px-4 py-2 rounded-lg border text-xs no-print ${theme.surfaceElevated}`}>
+          <div className={`flex items-center justify-between px-4 py-2 rounded-xs border text-xs no-print ${theme.surfaceElevated}`}>
             <span className={theme.mutedStrong}>
               Presentation mode active — sidebar hidden for screen-sharing.
             </span>
             <button
               onClick={() => setFocusMode(false)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
             >
               <Minimize2 className="w-3.5 h-3.5" /> Exit
             </button>

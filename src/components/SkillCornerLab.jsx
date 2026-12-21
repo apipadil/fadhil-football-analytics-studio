@@ -234,39 +234,62 @@ export function SkillCornerLab() {
 
   const kpiCards = [
     {
-      label: 'PSV99 Peak Velocity',
+      label: 'Top Sprint Speed (PSV99)',
       val: `${primary.physical.psv99.toFixed(2)} km/h`,
-      sub: `Top-5: ${primary.physical.psv99Top5 ?? '—'} km/h`,
+      sub: `Top-5 match peak: ${primary.physical.psv99Top5 ?? '—'} km/h`,
       rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'psv99'),
       accent: true
     },
     {
-      label: 'HSR Distance (>20 km/h)',
+      label: 'Fast Running (>20 km/h)',
       val: `${Math.round(primary.physical.hsrDistM)} m`,
-      sub: `TIP ${Math.round(primary.physical.hsrTipM ?? 0)}m · OTIP ${Math.round(primary.physical.hsrOtipM ?? 0)}m`,
+      sub: `In poss. ${Math.round(primary.physical.hsrTipM ?? 0)}m · Out of poss. ${Math.round(primary.physical.hsrOtipM ?? 0)}m`,
       rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'hsrDistM')
     },
     {
-      label: 'Sprint Distance (>25 km/h)',
+      label: 'All-Out Sprinting (>25 km/h)',
       val: `${Math.round(primary.physical.sprintDistM)} m`,
-      sub: `${primary.physical.sprintCount ?? '—'} sprints / match`,
+      sub: `${primary.physical.sprintCount ?? '—'} sprints per match`,
       rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'sprintDistM')
     },
     {
-      label: 'Total Distance / Match',
+      label: 'Total Ground Covered',
       val: `${(primary.physical.totalDistM / 1000).toFixed(2)} km`,
       sub: `${primary.physical.metersPerMin} m/min · ${primary.avgMinutes}m avg`,
       rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'totalDistM')
     },
     {
-      label: 'Off-Ball Runs / 30m TIP',
+      label: 'Off-Ball Runs / 30m',
       val: primary.offBall ? `${primary.offBall.runsP30Tip.toFixed(1)}` : 'N/A',
       sub: primary.offBall
-        ? `${primary.offBall.dangerousP30Tip} dangerous · ${primary.offBall.totalRuns} total`
-        : 'Not in OBR aggregate',
+        ? `${primary.offBall.dangerousP30Tip} threatening · per 30m in poss.`
+        : 'Not in off-ball run dataset',
       rank: primary.offBall ? computeRankInGroup(primary, primaryPosCohort, 'offBall', 'runsP30Tip') : null
     }
   ];
+
+  // Plain-English Physical & Off-Ball comparison summary for coaches & general readers
+  const physicalPlainRead = (() => {
+    const speedDiff = primary.physical.psv99 - compare.physical.psv99;
+    const hsrDiff = Math.round(primary.physical.hsrDistM - compare.physical.hsrDistM);
+    const speedPart =
+      Math.abs(speedDiff) < 0.35
+        ? `${primary.name} and ${compare.name} hit nearly the same top sprint speed (${primary.physical.psv99.toFixed(1)} vs ${compare.physical.psv99.toFixed(1)} km/h)`
+        : speedDiff > 0
+          ? `${primary.name} hits a higher top sprint speed than ${compare.name} (${primary.physical.psv99.toFixed(1)} vs ${compare.physical.psv99.toFixed(1)} km/h)`
+          : `${compare.name} reaches a higher top speed (${compare.physical.psv99.toFixed(1)} vs ${primary.physical.psv99.toFixed(1)} km/h)`;
+    const hsrPart =
+      Math.abs(hsrDiff) < 40
+        ? `with similar fast-running volume (${Math.round(primary.physical.hsrDistM)}m vs ${Math.round(compare.physical.hsrDistM)}m per match).`
+        : hsrDiff > 0
+          ? `and covers ${hsrDiff}m more fast running (>20 km/h) per match (${Math.round(primary.physical.hsrDistM)}m vs ${Math.round(compare.physical.hsrDistM)}m).`
+          : `while ${compare.name} covers ${Math.abs(hsrDiff)}m more fast running (>20 km/h) per match (${Math.round(compare.physical.hsrDistM)}m vs ${Math.round(primary.physical.hsrDistM)}m).`;
+    const obrPart =
+      primary.offBall && compare.offBall
+        ? ` Without the ball, ${primary.name} makes ${primary.offBall.runsP30Tip.toFixed(1)} runs per 30 minutes of team possession (${primary.offBall.dangerousP30Tip} threatening) versus ${compare.offBall.runsP30Tip.toFixed(1)} for ${compare.name}.`
+        : '';
+    return `${speedPart}, ${hsrPart}${obrPart}`;
+  })();
 
   const maxObrBar = Math.max(
     6,
@@ -290,9 +313,9 @@ export function SkillCornerLab() {
               {meta.playerProfiles} player-role profiles · {meta.teamsCount} clubs · Broadcast Tracking
             </span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl mt-1.5">Physical &amp; Off-Ball Intelligence</h2>
+          <h2 className="font-serif text-3xl sm:text-4xl mt-1.5">Physical &amp; Off-Ball Tracking</h2>
           <p className={`text-sm mt-1.5 max-w-2xl ${theme.muted}`}>
-            Real match-level optical tracking (PSV99, HSR, Sprint Distance, Total Distance) paired with tactical Off-Ball Run profiles per 30 minutes in possession.
+            Broadcast camera tracking of top sprint speed, fast running, and movement without the ball — showing the physical work event data cannot see.
           </p>
         </div>
 
@@ -326,7 +349,7 @@ export function SkillCornerLab() {
             type="button"
             onClick={handleSwap}
             disabled={primary.id === compare.id}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xs border text-xs font-medium transition-colors ${
               primary.id !== compare.id
                 ? `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
                 : `${theme.surfaceSubtle} opacity-45 cursor-not-allowed ${theme.muted}`
@@ -363,6 +386,14 @@ export function SkillCornerLab() {
             <div className={`text-[10px] font-mono ${theme.muted}`}>{c.sub}</div>
           </div>
         ))}
+      </section>
+
+      {/* Plain-English Physical & Off-Ball Read */}
+      <section className={`px-5 py-4 rounded-xs border border-l-2 border-l-[#E11D48] ${theme.surface}`}>
+        <div className="opta-kicker text-[#E11D48] mb-1">In Plain English</div>
+        <p className={`font-editorial text-[15px] leading-relaxed ${theme.mutedStrong}`}>
+          {physicalPlainRead}
+        </p>
       </section>
 
       {/* Main Comparison Workspace: Physical Bars + Off-Ball Runs */}
@@ -584,7 +615,7 @@ export function SkillCornerLab() {
                 value={tableQuery}
                 onChange={(e) => setTableQuery(e.target.value)}
                 placeholder="Search A-League player, club, or role..."
-                className={`w-full pl-8 pr-3 py-1.5 rounded-lg border text-xs outline-none ${theme.input}`}
+                className={`w-full pl-8 pr-3 py-1.5 rounded-xs border text-xs outline-none ${theme.input}`}
               />
             </div>
             <div className="lg:col-span-3 flex items-center gap-2 text-xs">
@@ -702,7 +733,7 @@ export function SkillCornerLab() {
             <button
               type="button"
               onClick={() => setShowAllRows((prev) => !prev)}
-              className={`px-3.5 py-1.5 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`px-3.5 py-1.5 rounded-xs border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
             >
               {showAllRows ? 'Show Top 20 Only' : `Show All ${filteredTable.length} Matching Profiles`}
             </button>
@@ -722,7 +753,7 @@ export function SkillCornerLab() {
           href={meta.repositoryUrl}
           target="_blank"
           rel="noreferrer"
-          className={`px-3.5 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 shrink-0 ${theme.surfaceSubtle} ${theme.hover}`}
+          className={`px-3.5 py-2 rounded-xs border text-xs font-medium inline-flex items-center gap-1.5 shrink-0 ${theme.surfaceSubtle} ${theme.hover}`}
         >
           <span>SkillCorner GitHub</span>
           <ExternalLink className="w-3.5 h-3.5" />

@@ -82,7 +82,7 @@ export function DossierView() {
   return (
     <div className="space-y-6">
       {/* Candidate Header */}
-      <section className={`rounded-xl border overflow-hidden ${theme.surface}`}>
+      <section className={`rounded-xs border overflow-hidden ${theme.surface}`}>
         <div className={`p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6 border-b ${theme.divider}`}>
           <div className="space-y-2 max-w-2xl">
             <p className={`text-xs font-mono ${theme.muted}`}>{CANDIDATE_PROFILE.title}</p>
@@ -96,7 +96,7 @@ export function DossierView() {
           <div className="flex flex-wrap lg:flex-col gap-2 shrink-0 no-print">
             <a
               href={`mailto:${CANDIDATE_PROFILE.email}`}
-              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold ${theme.goldButton}`}
+              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xs text-xs font-semibold ${theme.goldButton}`}
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{CANDIDATE_PROFILE.email}</span>
@@ -105,7 +105,7 @@ export function DossierView() {
               href={CANDIDATE_PROFILE.linkedin}
               target="_blank"
               rel="noreferrer"
-              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xs border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
             >
               <Linkedin className="w-3.5 h-3.5" />
               <span>linkedin.com/in/fadhil-afif</span>
@@ -114,14 +114,14 @@ export function DossierView() {
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noreferrer"
-              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xs border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
             >
               <Github className="w-3.5 h-3.5" />
               <span>GitHub Repository</span>
             </a>
             <button
               onClick={() => window.print()}
-              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xs border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print / Export PDF</span>
@@ -172,7 +172,7 @@ export function DossierView() {
               </div>
               <button
                 onClick={handleCopyBrief}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border text-xs font-medium transition-colors ${
                   copiedBrief ? theme.goldBg : `${theme.surfaceSubtle} ${theme.hover}`
                 }`}
               >
@@ -181,7 +181,7 @@ export function DossierView() {
               </button>
               <button
                 onClick={() => window.print()}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${theme.goldButton}`}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs text-xs font-semibold ${theme.goldButton}`}
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print / Export PDF</span>
@@ -243,6 +243,14 @@ export function DossierView() {
             )}
           </div>
 
+          {/* Plain-English Lead inside A4 Brief */}
+          <div className={`px-5 py-3.5 border-b ${theme.divider} ${theme.surfaceSubtle}`}>
+            <div className="opta-kicker text-[#E11D48] mb-0.5">Summary</div>
+            <p className={`font-editorial text-[14.5px] leading-relaxed ${theme.mutedStrong}`}>
+              {briefVerdict.plainSummary}
+            </p>
+          </div>
+
           <div className={`grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>
             <div className="p-4 space-y-1.5">
               <div className={`text-xs font-mono font-semibold ${theme.goldText}`}>Strengths</div>
@@ -271,7 +279,7 @@ export function DossierView() {
 
       {/* Experience + Official Citations */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 no-print">
-        <section className={`xl:col-span-6 rounded-xl border overflow-hidden ${theme.surface}`}>
+        <section className={`xl:col-span-6 rounded-xs border overflow-hidden ${theme.surface}`}>
           <div className={`px-5 py-4 border-b ${theme.divider}`}>
             <h3 className="font-serif text-lg">Experience &amp; Education</h3>
           </div>
@@ -297,7 +305,7 @@ export function DossierView() {
           </div>
         </section>
 
-        <section className={`xl:col-span-6 rounded-xl border overflow-hidden flex flex-col justify-between ${theme.surface}`}>
+        <section className={`xl:col-span-6 rounded-xs border overflow-hidden flex flex-col justify-between ${theme.surface}`}>
           <div>
             <div className={`px-5 py-4 border-b ${theme.divider}`}>
               <h3 className="font-serif text-lg">Official Sources &amp; Literature Citations</h3>

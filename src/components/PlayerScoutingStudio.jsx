@@ -120,7 +120,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
                   textAnchor="middle"
                   fill={darkMode ? '#ECEAE4' : '#14171C'}
                   fontSize="10"
-                  fontFamily="JetBrains Mono"
+                  fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
                   fontWeight="600"
                 >
                   {rawCount}
@@ -203,7 +203,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
                       strokeLinejoin="round"
                       paintOrder="stroke"
                       fontSize="8.5"
-                      fontFamily="JetBrains Mono"
+                      fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
                       fontWeight="600"
                       textAnchor="middle"
                     >
@@ -237,7 +237,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
               y={sy(z.y) - z.r * 3.4 - 5}
               fill={darkMode ? '#CBEAD9' : '#15593D'}
               fontSize="9"
-              fontFamily="JetBrains Mono"
+              fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
               fontWeight="600"
               textAnchor="middle"
             >
@@ -256,7 +256,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
               textAnchor="middle"
               fill={darkMode ? '#868F9E' : '#5E6673'}
               fontSize="11.5"
-              fontFamily="JetBrains Mono"
+              fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
             >
               0 non-penalty shots logged in UEFA Euro 2024
             </text>
@@ -284,7 +284,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
                       textAnchor="end"
                       fill={color}
                       fontSize="8.5"
-                      fontFamily="JetBrains Mono"
+                      fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
                       fontWeight="600"
                     >
                       {s.label}
@@ -307,7 +307,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
               textAnchor="middle"
               fill={darkMode ? '#868F9E' : '#5E6673'}
               fontSize="11.5"
-              fontFamily="JetBrains Mono"
+              fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
             >
               0 completed distribution passes logged in UEFA Euro 2024
             </text>
@@ -353,7 +353,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
                         strokeLinejoin="round"
                         paintOrder="stroke"
                         fontSize="8.5"
-                        fontFamily="JetBrains Mono"
+                        fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
                         fontWeight="600"
                         textAnchor="middle"
                       >
@@ -378,7 +378,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
               textAnchor="middle"
               fill={darkMode ? '#868F9E' : '#5E6673'}
               fontSize="11.5"
-              fontFamily="JetBrains Mono"
+              fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
             >
               0 shot-stopping or box claim actions logged in UEFA Euro 2024
             </text>
@@ -421,7 +421,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
               y="40"
               fill={darkMode ? '#CBEAD9' : '#15593D'}
               fontSize="9"
-              fontFamily="JetBrains Mono"
+              fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
               fontWeight="600"
             >
               {gkActions.filter((a) => a.kind === 'save').length} Saves · {gkActions.filter((a) => a.kind === 'claim' || a.kind === 'punch').length} Claims/Punches · {gkActions.filter((a) => a.kind === 'conceded').length} Conceded
@@ -440,7 +440,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
               textAnchor="middle"
               fill={darkMode ? '#868F9E' : '#5E6673'}
               fontSize="11.5"
-              fontFamily="JetBrains Mono"
+              fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
             >
               0 outside-box sweeper actions logged in UEFA Euro 2024
             </text>
@@ -468,7 +468,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
                     strokeLinejoin="round"
                     paintOrder="stroke"
                     fontSize="8.5"
-                    fontFamily="JetBrains Mono"
+                    fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
                     fontWeight="600"
                   >
                     {s.label}
@@ -496,7 +496,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
           textAnchor="middle"
           fill={darkMode ? '#ECEAE4' : '#14171C'}
           fontSize="8"
-          fontFamily="JetBrains Mono"
+          fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
           fontWeight="700"
         >
           AVG
@@ -509,7 +509,7 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
         textAnchor="end"
         fill={darkMode ? '#7B8496' : '#646C7A'}
         fontSize="8.5"
-        fontFamily="JetBrains Mono"
+        fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
       >
         HUDL STATSBOMB OPEN DATA · UEFA EURO 2024 · {isGK ? 'GOALKEEPER DEFENDS LEFT · DISTRIBUTION →' : 'ATTACK →'}
       </text>
@@ -995,7 +995,7 @@ export function PlayerScoutingStudio() {
             onClick={handleSwapPlayers}
             disabled={!canSwap}
             title={canSwap ? 'Swap Player A and Player B' : 'Select two different players to swap'}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xs border text-xs font-medium transition-colors ${
               canSwap
                 ? `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
                 : `${theme.surfaceSubtle} opacity-45 cursor-not-allowed ${theme.muted}`
@@ -1136,59 +1136,67 @@ export function PlayerScoutingStudio() {
             </div>
           </div>
 
-          {/* Flat 4-Column Divided KPI Strip (No Card-in-Card) */}
+          {/* Flat 4-Column Divided KPI Strip with Plain-English Subtitles */}
           {isPrimaryGK ? (
             <div className={`grid grid-cols-2 sm:grid-cols-4 border-t divide-y sm:divide-y-0 sm:divide-x ${theme.divider}`}>
               <div className="px-4 py-3">
-                <div className={`text-[11px] ${theme.muted}`}>Save % (Saves/SoT)</div>
-                <div className={`font-mono text-base font-semibold tabular-nums mt-0.5 ${theme.goldText}`}>
+                <div className={`text-[11px] font-medium ${theme.mutedStrong}`}>Save %</div>
+                <div className={`font-mono text-lg font-bold tabular-nums mt-0.5 ${theme.goldText}`}>
                   {primary.metrics.savePct.toFixed(1)}% ({primary.metrics.saves}/{primary.metrics.shotsOnTargetFaced})
                 </div>
+                <div className={`text-[10.5px] mt-0.5 ${theme.muted}`}>Shots on target stopped</div>
               </div>
               <div className="px-4 py-3">
-                <div className={`text-[11px] ${theme.muted}`}>xG Prevented (vs {primary.metrics.xgFaced.toFixed(2)} xG)</div>
-                <div className={`font-mono text-base font-semibold tabular-nums mt-0.5 ${primary.metrics.xgPrevented >= 0 ? theme.goldText : 'text-[#E11D48]'}`}>
+                <div className={`text-[11px] font-medium ${theme.mutedStrong}`}>xG Prevented</div>
+                <div className={`font-mono text-lg font-bold tabular-nums mt-0.5 ${primary.metrics.xgPrevented >= 0 ? theme.goldText : 'text-[#E11D48]'}`}>
                   {fmtSigned(primary.metrics.xgPrevented)}
                 </div>
+                <div className={`text-[10.5px] mt-0.5 ${theme.muted}`}>Goals saved vs {primary.metrics.xgFaced.toFixed(2)} xG</div>
               </div>
               <div className="px-4 py-3">
-                <div className={`text-[11px] ${theme.muted}`}>Claims · Sweeper</div>
-                <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
+                <div className={`text-[11px] font-medium ${theme.mutedStrong}`}>Claims · Sweeper</div>
+                <div className="font-mono text-lg font-bold tabular-nums mt-0.5">
                   {primary.metrics.claimsPunches} · {primary.metrics.sweeperActions}
                 </div>
+                <div className={`text-[10.5px] mt-0.5 ${theme.muted}`}>Box claims · outside-box sweeps</div>
               </div>
               <div className="px-4 py-3">
-                <div className={`text-[11px] ${theme.muted}`}>Pass % (Long %)</div>
-                <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
+                <div className={`text-[11px] font-medium ${theme.mutedStrong}`}>Pass % (Long %)</div>
+                <div className="font-mono text-lg font-bold tabular-nums mt-0.5">
                   {primary.metrics.passPct.toFixed(1)}% ({primary.metrics.longPassPct.toFixed(1)}%)
                 </div>
+                <div className={`text-[10.5px] mt-0.5 ${theme.muted}`}>Distribution accuracy</div>
               </div>
             </div>
           ) : (
             <div className={`grid grid-cols-2 sm:grid-cols-4 border-t divide-y sm:divide-y-0 sm:divide-x ${theme.divider}`}>
               <div className="px-4 py-3">
-                <div className={`text-[11px] ${theme.muted}`}>xT / 90</div>
-                <div className={`font-mono text-base font-semibold tabular-nums mt-0.5 ${theme.goldText}`}>
+                <div className={`text-[11px] font-medium ${theme.mutedStrong}`}>xT / 90</div>
+                <div className={`font-mono text-lg font-bold tabular-nums mt-0.5 ${theme.goldText}`}>
                   {primary.metrics.xTPer90.toFixed(3)}
                 </div>
+                <div className={`text-[10.5px] mt-0.5 ${theme.muted}`}>Ball-progression danger</div>
               </div>
               <div className="px-4 py-3">
-                <div className={`text-[11px] ${theme.muted}`}>Goals (npXG)</div>
-                <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
+                <div className={`text-[11px] font-medium ${theme.mutedStrong}`}>Open-Play Goals (npXG)</div>
+                <div className="font-mono text-lg font-bold tabular-nums mt-0.5">
                   {primary.totals.goals} ({primary.totals.npXG.toFixed(2)})
                 </div>
+                <div className={`text-[10.5px] mt-0.5 ${theme.muted}`}>Scored vs expected quality</div>
               </div>
               <div className="px-4 py-3">
-                <div className={`text-[11px] ${theme.muted}`}>Total xA</div>
-                <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
+                <div className={`text-[11px] font-medium ${theme.mutedStrong}`}>Total xA</div>
+                <div className="font-mono text-lg font-bold tabular-nums mt-0.5">
                   {primary.totals.xA.toFixed(2)}
                 </div>
+                <div className={`text-[10.5px] mt-0.5 ${theme.muted}`}>Chances created for teammates</div>
               </div>
               <div className="px-4 py-3">
-                <div className={`text-[11px] ${theme.muted}`}>Press Retention</div>
-                <div className="font-mono text-base font-semibold tabular-nums mt-0.5">
+                <div className={`text-[11px] font-medium ${theme.mutedStrong}`}>Press Retention</div>
+                <div className="font-mono text-lg font-bold tabular-nums mt-0.5">
                   {primary.metrics.pressResistPct.toFixed(1)}%
                 </div>
+                <div className={`text-[10.5px] mt-0.5 ${theme.muted}`}>Passes kept under pressure</div>
               </div>
             </div>
           )}
@@ -1367,21 +1375,21 @@ export function PlayerScoutingStudio() {
         </div>
       </div>
 
-      {/* Decision Intelligence: Scouting Verdict & Top 3 Similar Players */}
+      {/* Scouting Verdict & Top 3 Similar Players */}
       <section className={`rounded-xs border border-t-2 border-t-[#E11D48] overflow-hidden print-keep ${theme.surface}`}>
         <div className={`px-5 py-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${theme.divider}`}>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-serif text-lg">Scouting Verdict · {primary.name}</h3>
-              <span className={`px-2 py-0.5 rounded border text-[11px] font-mono tabular-nums ${theme.tag}`}>
+              <h3 className="font-serif text-xl">Scouting Read · {primary.name}</h3>
+              <span className={`px-2 py-0.5 rounded-xs border text-[11px] font-mono font-semibold tabular-nums ${theme.tag}`}>
                 {verdict.rolePreset.label} · {verdict.roleFitScore}/100
               </span>
               <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>
-                Sample: {verdict.sampleConfidence.level} ({verdict.sampleConfidence.nineties.toFixed(1)}×90)
+                {verdict.sampleConfidence.nineties.toFixed(1)} full matches ({verdict.sampleConfidence.level} sample)
               </span>
             </div>
             <p className={`text-xs mt-0.5 ${theme.muted}`}>
-              Deterministic synthesis benchmarked against Euro 2024 {verdict.rolePreset.positions.join('/')} cohort — ready to brief coaches or recruitment staff.
+              How {primary.name.split(' ')[0]} compares against Euro 2024 {verdict.rolePreset.positions.join('/')} peers — written for coaches, analysts, and general readers.
             </p>
           </div>
 
@@ -1391,7 +1399,7 @@ export function PlayerScoutingStudio() {
                 value={activeVerdictRoleId}
                 onChange={(e) => setVerdictRoleId(e.target.value)}
                 aria-label="Test Role Fit Preset"
-                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium outline-none ${theme.input}`}
+                className={`px-2.5 py-1.5 rounded-xs border text-xs font-medium outline-none ${theme.input}`}
               >
                 {ROLE_PRESETS.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -1402,7 +1410,7 @@ export function PlayerScoutingStudio() {
             )}
             <button
               onClick={handleCopySummary}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium shrink-0 transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border text-xs font-medium shrink-0 transition-colors ${
                 copiedSummary ? theme.goldBg : `${theme.surfaceSubtle} ${theme.hover}`
               }`}
             >
@@ -1410,6 +1418,14 @@ export function PlayerScoutingStudio() {
               <span>{copiedSummary ? 'Copied' : 'Copy Summary'}</span>
             </button>
           </div>
+        </div>
+
+        {/* Plain-English Editorial Lead (The Athletic Style) */}
+        <div className={`px-5 py-4 border-b ${theme.divider} ${theme.surfaceSubtle}`}>
+          <div className="opta-kicker text-[#E11D48] mb-1">In Plain English</div>
+          <p className={`font-editorial text-[15.5px] leading-relaxed max-w-4xl ${theme.mutedStrong}`}>
+            {verdict.plainSummary}
+          </p>
         </div>
 
         <div className={`grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>
@@ -1453,10 +1469,10 @@ export function PlayerScoutingStudio() {
               </span>
             </div>
             {!isPrimaryGK && (
-              <div className={`inline-flex p-0.5 rounded-md border no-print ${theme.surface}`}>
+              <div className={`inline-flex p-0.5 rounded-xs border no-print ${theme.surface}`}>
                 <button
                   onClick={() => setSimilarScope('same')}
-                  className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
+                  className={`px-2 py-0.5 rounded-xs text-[11px] font-mono transition-colors ${
                     similarScope === 'same' ? theme.goldButton : `${theme.muted} ${theme.hover}`
                   }`}
                 >
@@ -1464,7 +1480,7 @@ export function PlayerScoutingStudio() {
                 </button>
                 <button
                   onClick={() => setSimilarScope('adjacent')}
-                  className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
+                  className={`px-2 py-0.5 rounded-xs text-[11px] font-mono transition-colors ${
                     similarScope === 'adjacent' ? theme.goldButton : `${theme.muted} ${theme.hover}`
                   }`}
                 >
@@ -1510,7 +1526,7 @@ export function PlayerScoutingStudio() {
                   <div className="pt-1 flex justify-end no-print">
                     <button
                       onClick={() => handleSendToComparison(sim.player.id)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border text-xs font-medium transition-colors ${
                         isActiveCompare
                           ? 'border-[#5E90D8]/60 text-[#5E90D8] bg-[#5E90D8]/10'
                           : `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
@@ -1539,25 +1555,25 @@ export function PlayerScoutingStudio() {
         />
       </div>
 
-      {/* Cross-Dataset Navigation Strip (100% Real Data Policy) */}
+      {/* Cross-Dataset Navigation Strip */}
       <section className={`p-5 rounded-xs border flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print ${theme.surface}`}>
         <div className="space-y-1">
-          <div className="text-xs font-semibold">Need Real Matchday Optical Tracking or Local Lab Testing?</div>
+          <div className="text-xs font-semibold">Want Physical Tracking or Your Own Squad Lab Screening?</div>
           <p className={`text-xs ${theme.muted}`}>
-            Private club force-plate/GPS values are never imputed onto Euro 2024 players. Explore real broadcast tracking in <strong>Physical &amp; Off-Ball (SkillCorner)</strong> or import your own real CSV/JSON lab tests.
+            Public Euro 2024 event streams do not include club GPS or force-plate tests. Explore broadcast running speeds in <strong>Physical &amp; Off-Ball</strong> or upload your squad&apos;s CSV in <strong>Coach Lab</strong>.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             onClick={() => navigateTo('physical')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${theme.goldButton}`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs text-xs font-semibold ${theme.goldButton}`}
           >
-            <span>Open SkillCorner Tracking</span>
+            <span>Open Physical &amp; Off-Ball</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => navigateTo('coachlab')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
           >
             <span>Open Coach Lab (CSV Import)</span>
             <ArrowUpRight className="w-3.5 h-3.5" />

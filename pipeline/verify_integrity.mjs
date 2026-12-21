@@ -301,13 +301,28 @@ for (const fk of requiredFormations) {
   }
 }
 
-// 7. Verify Scouting Intelligence engine + zero "%ile" jargon across all 166 players
+// 7. Verify Scouting Intelligence engine + zero "%ile" jargon + plain-English coach summary & finishing variance across all 166 players
 const c495 = getSampleConfidence(495);
-if (c495.level !== 'High' || c495.nineties !== 5.5) {
-  throw new Error(`Sample confidence check failed: ${JSON.stringify(c495)}`);
+const c180 = getSampleConfidence(180);
+if (c495.level !== 'High' || c495.nineties !== 5.5 || c180.level !== 'Very Low') {
+  throw new Error(`Sample confidence check failed: ${JSON.stringify({ c495, c180 })}`);
 }
 const invertedWinger = ROLE_PRESETS.find((r) => r.label === 'Inverted Winger');
 const yamal = sb.screenerPlayers.find((p) => p.name.includes('Lamine Yamal')) || sb.screenerPlayers[0];
+const havertz = sb.screenerPlayers.find((p) => p.name.includes('Kai Havertz'));
+const gakpo = sb.screenerPlayers.find((p) => p.name.includes('Gakpo'));
+if (havertz) {
+  const hv = generateScoutingVerdict(havertz, null, sb.screenerPlayers);
+  if (!hv.finishingNote || !hv.plainSummary) {
+    throw new Error('Expected plainSummary and cold-finishing context note for Kai Havertz (0 goals vs 2.21 npXG)');
+  }
+}
+if (gakpo) {
+  const gv = generateScoutingVerdict(gakpo, null, sb.screenerPlayers);
+  if (!gv.finishingNote || !gv.plainSummary) {
+    throw new Error('Expected plainSummary and hot-finishing context note for Cody Gakpo (3 goals vs 0.88 npXG)');
+  }
+}
 const similar = findSimilarPlayers(yamal, sb.screenerPlayers, 3);
 if (similar.length !== 3 || similar.some((s) => s.player.position === 'CB')) {
   throw new Error('Similar player guard failed');
@@ -318,7 +333,10 @@ for (const sp of sb.screenerPlayers) {
     throw new Error(`Invalid Role Fit score for ${sp.name}`);
   }
   const v = generateScoutingVerdict(sp, null, sb.screenerPlayers);
-  const allCopy = [...v.strengths, v.watchOut, v.tacticalFit, v.summaryText].join(' ');
+  if (!v.plainSummary || v.plainSummary.length < 40) {
+    throw new Error(`Missing plainSummary for ${sp.name}`);
+  }
+  const allCopy = [v.plainSummary, ...v.strengths, v.watchOut, v.tacticalFit, v.summaryText].join(' ');
   if (/%ile|percentile/i.test(allCopy)) {
     throw new Error(`Found "%ile" jargon in verdict for ${sp.name}`);
   }

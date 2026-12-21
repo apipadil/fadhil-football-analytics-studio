@@ -109,7 +109,7 @@ function FormationPitchSelector({
         textAnchor="end"
         fill={darkMode ? '#7B8496' : '#646C7A'}
         fontSize="8.2"
-        fontFamily="JetBrains Mono"
+        fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
       >
         CLICK ANY SLOT TO INSPECT OR SWAP · {formation.label} ATTACK →
       </text>
@@ -257,7 +257,7 @@ export function OverviewView() {
         <div className="flex flex-wrap items-center gap-2 no-print">
           <button
             onClick={() => window.print()}
-            className={`px-3 py-2 rounded-lg border text-xs font-medium flex items-center gap-1.5 ${theme.surface} ${theme.hover}`}
+            className={`px-3 py-2 rounded-xs border text-xs font-medium flex items-center gap-1.5 ${theme.surface} ${theme.hover}`}
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print</span>
@@ -268,7 +268,7 @@ export function OverviewView() {
                 `Summarize real UEFA Euro 2024 metrics for ${slotPlayer.name} (${slotPlayer.exactRole}).`
               )
             }
-            className={`px-3 py-2 rounded-lg border text-xs font-medium flex items-center gap-1.5 ${theme.surface} ${theme.hover}`}
+            className={`px-3 py-2 rounded-xs border text-xs font-medium flex items-center gap-1.5 ${theme.surface} ${theme.hover}`}
           >
             <MessageSquare className={`w-3.5 h-3.5 ${theme.goldText}`} />
             <span>Analyst Notes</span>
@@ -445,29 +445,54 @@ export function OverviewView() {
               </div>
             )}
 
+            {/* Plain-English Slot Read */}
+            <p className={`font-editorial text-[14.5px] leading-relaxed pt-3 border-t ${theme.divider} ${theme.mutedStrong}`}>
+              {slotVerdict.plainSummary}
+            </p>
+
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 onClick={() => navigateTo('scouting')}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold ${theme.goldButton}`}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xs text-xs font-semibold ${theme.goldButton}`}
               >
                 <span>Open 195-Player Event Pitch</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => navigateTo('physical')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
               >
                 <span>SkillCorner Physical &amp; Off-Ball</span>
               </button>
               <button
                 onClick={() => navigateTo('coachlab')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
               >
                 <span>Coach Lab (CSV Import)</span>
               </button>
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Head Coach Collective XI Tactical Read */}
+      <section className={`px-5 py-3.5 rounded-xs border border-l-2 border-l-[#E11D48] ${theme.surface}`}>
+        <div className="opta-kicker text-[#E11D48] mb-0.5">Head Coach XI Read · {activeFormation.label}</div>
+        <p className={`font-editorial text-[14.5px] leading-relaxed ${theme.mutedStrong}`}>
+          This {activeFormation.label} lineup averages{' '}
+          <strong>{xiAggregates.avgPressures.toFixed(1)} pressures/90</strong> (
+          {xiAggregates.avgPressures >= 16
+            ? 'high-pressing setup'
+            : xiAggregates.avgPressures >= 13
+              ? 'balanced mid-to-high press'
+              : 'measured mid-block'}
+          ),{' '}
+          <strong>{xiAggregates.avgXT.toFixed(3)} Expected Threat/90</strong>, and{' '}
+          <strong>{xiAggregates.avgPressRes.toFixed(1)}%</strong> pass retention under pressure
+          {xiAggregates.gkMember?.metrics
+            ? ` — backed in goal by ${xiAggregates.gkMember.name} (${xiAggregates.gkMember.metrics.savePct.toFixed(1)}% save rate, ${xiAggregates.gkMember.metrics.xgPrevented >= 0 ? '+' : ''}${xiAggregates.gkMember.metrics.xgPrevented.toFixed(2)} goals saved vs expected).`
+            : '.'}
+        </p>
       </section>
 
       {/* 4 Live Real Aggregated XI Metrics (Computed Directly from the 10 Players on the Pitch) */}
@@ -546,7 +571,7 @@ export function OverviewView() {
         <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
           <button
             onClick={() => navigateTo('dossier')}
-            className={`px-3.5 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
+            className={`px-3.5 py-2 rounded-xs border text-xs font-medium inline-flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
           >
             <span>Reference Library</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -555,7 +580,7 @@ export function OverviewView() {
             href={GITHUB_REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className={`px-3.5 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
+            className={`px-3.5 py-2 rounded-xs border text-xs font-medium inline-flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
           >
             <span>GitHub Repo</span>
             <ArrowUpRight className="w-3.5 h-3.5" />

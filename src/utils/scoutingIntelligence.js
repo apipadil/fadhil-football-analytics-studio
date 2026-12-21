@@ -5,20 +5,20 @@
  */
 
 export const METRIC_LABELS = {
-  xTPer90: { label: 'Expected Threat (xT/90)', short: 'xT/90', format: (v) => Number(v).toFixed(3) },
-  progPassesPer90: { label: 'Progressive Passes/90', short: 'Prog Pass', format: (v) => Number(v).toFixed(2) },
-  progCarriesPer90: { label: 'Progressive Carries/90', short: 'Prog Carry', format: (v) => Number(v).toFixed(2) },
-  boxEntriesPer90: { label: 'Penalty-Box Entries/90', short: 'Box Entries', format: (v) => Number(v).toFixed(2) },
-  npXGPer90: { label: 'Non-Penalty xG/90', short: 'npXG/90', format: (v) => Number(v).toFixed(2) },
-  xAPer90: { label: 'Expected Assists (xA/90)', short: 'xA/90', format: (v) => Number(v).toFixed(2) },
-  keyPassesPer90: { label: 'Key Passes/90', short: 'Key Pass', format: (v) => Number(v).toFixed(2) },
-  pressuresPer90: { label: 'Pressures/90', short: 'Pressures', format: (v) => Number(v).toFixed(1) },
-  counterpressPer90: { label: 'Counter-Pressures/90', short: 'Counter-Press', format: (v) => Number(v).toFixed(1) },
-  defActionsPer90: { label: 'Defensive Actions/90', short: 'Def Actions', format: (v) => Number(v).toFixed(2) },
-  dribblesWonPer90: { label: '1v1 Dribbles Won/90', short: 'Dribbles Won', format: (v) => Number(v).toFixed(2) },
-  passPct: { label: 'Pass Completion %', short: 'Pass %', format: (v) => `${Number(v).toFixed(1)}%` },
-  pressResistPct: { label: 'Under-Pressure Retention', short: 'Press Res %', format: (v) => `${Number(v).toFixed(1)}%` },
-  dribblePct: { label: 'Dribble Success %', short: 'Dribble %', format: (v) => `${Number(v).toFixed(1)}%` }
+  xTPer90: { label: 'Expected Threat (xT/90)', short: 'xT/90', plain: 'ball-progression danger', format: (v) => Number(v).toFixed(3) },
+  progPassesPer90: { label: 'Progressive Passes/90', short: 'Prog Pass', plain: 'line-breaking forward passes', format: (v) => Number(v).toFixed(2) },
+  progCarriesPer90: { label: 'Progressive Carries/90', short: 'Prog Carry', plain: 'forward runs with the ball', format: (v) => Number(v).toFixed(2) },
+  boxEntriesPer90: { label: 'Penalty-Box Entries/90', short: 'Box Entries', plain: 'getting the ball into the penalty box', format: (v) => Number(v).toFixed(2) },
+  npXGPer90: { label: 'Non-Penalty xG/90', short: 'npXG/90', plain: 'getting on the end of open-play chances', format: (v) => Number(v).toFixed(2) },
+  xAPer90: { label: 'Expected Assists (xA/90)', short: 'xA/90', plain: 'creating clear shots for teammates', format: (v) => Number(v).toFixed(2) },
+  keyPassesPer90: { label: 'Key Passes/90', short: 'Key Pass', plain: 'passes that directly set up a shot', format: (v) => Number(v).toFixed(2) },
+  pressuresPer90: { label: 'Pressures/90', short: 'Pressures', plain: 'closing down opponents without the ball', format: (v) => Number(v).toFixed(1) },
+  counterpressPer90: { label: 'Counter-Pressures/90', short: 'Counter-Press', plain: 'winning the ball back immediately after losing it', format: (v) => Number(v).toFixed(1) },
+  defActionsPer90: { label: 'Defensive Actions/90', short: 'Def Actions', plain: 'tackles, interceptions, and loose-ball recoveries', format: (v) => Number(v).toFixed(2) },
+  dribblesWonPer90: { label: '1v1 Dribbles Won/90', short: 'Dribbles Won', plain: 'beating defenders 1v1', format: (v) => Number(v).toFixed(2) },
+  passPct: { label: 'Pass Completion %', short: 'Pass %', plain: 'overall passing accuracy', format: (v) => `${Number(v).toFixed(1)}%` },
+  pressResistPct: { label: 'Under-Pressure Retention', short: 'Press Res %', plain: 'keeping the ball under tight pressing', format: (v) => `${Number(v).toFixed(1)}%` },
+  dribblePct: { label: 'Dribble Success %', short: 'Dribble %', plain: '1v1 take-on reliability', format: (v) => `${Number(v).toFixed(1)}%` }
 };
 
 export const ROLE_PRESETS = [
@@ -100,16 +100,16 @@ export const ROLE_PRESETS = [
 ];
 
 export const GK_METRIC_LABELS = {
-  savePct: { label: 'Save %', short: 'Save %', format: (v) => `${Number(v).toFixed(1)}%` },
-  xgPrevented: { label: 'xG Prevented', short: 'xG Prev', format: (v) => `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(2)}` },
-  xgPreventedPer90: { label: 'xG Prevented / 90', short: 'xG Prev/90', format: (v) => `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(2)}` },
-  savesPer90: { label: 'Saves / 90', short: 'Saves/90', format: (v) => Number(v).toFixed(2) },
-  claimsPunchesPer90: { label: 'Claims & Punches / 90', short: 'Claims/90', format: (v) => Number(v).toFixed(2) },
-  sweeperActionsPer90: { label: 'Sweeper Actions / 90', short: 'Sweeper/90', format: (v) => Number(v).toFixed(2) },
-  recoveriesPer90: { label: 'Recoveries / 90', short: 'Recov/90', format: (v) => Number(v).toFixed(2) },
-  passPct: { label: 'Pass Completion %', short: 'Pass %', format: (v) => `${Number(v).toFixed(1)}%` },
-  longPassPct: { label: 'Long Pass %', short: 'Long Pass %', format: (v) => `${Number(v).toFixed(1)}%` },
-  passesPer90: { label: 'Passes Attempted / 90', short: 'Passes/90', format: (v) => Number(v).toFixed(1) }
+  savePct: { label: 'Save %', short: 'Save %', plain: 'stopping shots on target', format: (v) => `${Number(v).toFixed(1)}%` },
+  xgPrevented: { label: 'xG Prevented', short: 'xG Prev', plain: 'goals saved above average expectation', format: (v) => `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(2)}` },
+  xgPreventedPer90: { label: 'xG Prevented / 90', short: 'xG Prev/90', plain: 'shot-stopping value per match', format: (v) => `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(2)}` },
+  savesPer90: { label: 'Saves / 90', short: 'Saves/90', plain: 'saves made per match', format: (v) => Number(v).toFixed(2) },
+  claimsPunchesPer90: { label: 'Claims & Punches / 90', short: 'Claims/90', plain: 'commanding crosses in the box', format: (v) => Number(v).toFixed(2) },
+  sweeperActionsPer90: { label: 'Sweeper Actions / 90', short: 'Sweeper/90', plain: 'sweeping danger outside the penalty box', format: (v) => Number(v).toFixed(2) },
+  recoveriesPer90: { label: 'Recoveries / 90', short: 'Recov/90', plain: 'collecting loose balls in the area', format: (v) => Number(v).toFixed(2) },
+  passPct: { label: 'Pass Completion %', short: 'Pass %', plain: 'overall passing accuracy from the back', format: (v) => `${Number(v).toFixed(1)}%` },
+  longPassPct: { label: 'Long Pass %', short: 'Long Pass %', plain: 'accuracy on long kicks over 30 yards', format: (v) => `${Number(v).toFixed(1)}%` },
+  passesPer90: { label: 'Passes Attempted / 90', short: 'Passes/90', plain: 'involvement in build-up play', format: (v) => Number(v).toFixed(1) }
 };
 
 export const GK_ROLE_PRESET = {
@@ -326,7 +326,7 @@ export function getSampleConfidence(minutes) {
       shortLabel: 'High',
       minutes: safeMinutes,
       nineties,
-      note: `Strong tournament sample (${nineties.toFixed(1)}×90).`
+      note: `Reliable tournament sample (${nineties.toFixed(1)} full matches).`
     };
   }
   if (safeMinutes >= 360) {
@@ -335,15 +335,24 @@ export function getSampleConfidence(minutes) {
       shortLabel: 'Med',
       minutes: safeMinutes,
       nineties,
-      note: `Moderate sample (${nineties.toFixed(1)}×90); cross-check with club minutes.`
+      note: `Moderate sample (${nineties.toFixed(1)} full matches); cross-check with club minutes.`
+    };
+  }
+  if (safeMinutes >= 270) {
+    return {
+      level: 'Low',
+      shortLabel: 'Low',
+      minutes: safeMinutes,
+      nineties,
+      note: `Small tournament sample (${nineties.toFixed(1)} full matches); per-90 rates carry higher variance.`
     };
   }
   return {
-    level: 'Low',
-    shortLabel: 'Low',
+    level: 'Very Low',
+    shortLabel: '<3m',
     minutes: safeMinutes,
     nineties,
-    note: `Small tournament sample (${nineties.toFixed(1)}×90); higher per-90 variance risk.`
+    note: `Very small sample (${nineties.toFixed(1)} full matches, under 270 min); treat per-90 numbers with caution.`
   };
 }
 
@@ -708,37 +717,79 @@ export function generateScoutingVerdict(player, rolePresetOrId = null, pool = nu
     const weakRankLabel = formatPlainRankLabel(cmpPct, weakRank, refLabel);
 
     if (cmpPct < 40) {
-      watchOut = `${weakestCore.meta.label} trails ${refLabel} peer median (${weakVal}, ${weakRankLabel}) — primary development focus.`;
+      watchOut = `${weakestCore.meta.label} trails the ${refLabel} average (${weakVal}, ${weakRankLabel}) — main area to watch.`;
     } else if (cmpPct < 50) {
-      watchOut = `${weakestCore.meta.label} sits just below ${refLabel} median (${weakVal}, ${weakRankLabel}) — key marginal gain area.`;
+      watchOut = `${weakestCore.meta.label} sits just below the ${refLabel} midpoint (${weakVal}, ${weakRankLabel}).`;
     } else if (weakestSecondary && weakestSecondary.pct < 45) {
       const secVal = typeof weakestSecondary.val === 'number' ? weakestSecondary.meta.format(weakestSecondary.val) : '—';
       const secRank = computeMetricRankInPool(player, posCohort, weakestSecondary.key);
       const secRankLabel = formatPlainRankLabel(weakestSecondary.pct, secRank, player.position);
-      watchOut = `All core role metrics exceed ${refLabel} median; secondary tactical trade-off is ${weakestSecondary.meta.label} (${secVal}, ${secRankLabel}).`;
+      watchOut = `Solid across core role numbers; the main trade-off is ${weakestSecondary.meta.label} (${secVal}, ${secRankLabel}).`;
     } else {
-      watchOut = `No acute peer deficit — all core role metrics exceed ${refLabel} median (lowest core metric: ${weakestCore.meta.label} — ${weakVal}, ${weakRankLabel}).`;
+      watchOut = `No clear gap against ${refLabel} peers — every core role metric sits above the midpoint (lowest: ${weakestCore.meta.label} at ${weakVal}, ${weakRankLabel}).`;
     }
   }
 
-  if (sampleConfidence.level === 'Low') {
-    watchOut += ` Sample caution: ${sampleConfidence.minutes} min (${sampleConfidence.nineties.toFixed(1)}×90) — cross-check against domestic club minutes.`;
+  // Non-penalty finishing variance context (Head Coach & Data Analyst check)
+  let finishingNote = null;
+  if (!isGK && player?.totals && typeof player.totals.npXG === 'number' && typeof player.totals.goals === 'number') {
+    const npXG = player.totals.npXG;
+    const npGoals = player.totals.goals;
+    const diff = Number((npGoals - npXG).toFixed(2));
+    if (npXG >= 0.8 && diff <= -1.0) {
+      finishingNote = `Getting into good scoring spots (${npXG.toFixed(2)} non-penalty xG) with ${npGoals} open-play goals so far — repeatable movement usually outlasts a cold tournament streak.`;
+    } else if (npXG >= 0.5 && diff >= 1.0) {
+      finishingNote = `Hot finishing run (${npGoals} non-penalty goals from ${npXG.toFixed(2)} xG) — check club data to see if shot volume supports that rate over a full season.`;
+    }
+  }
+
+  if (sampleConfidence.level === 'Low' || sampleConfidence.level === 'Very Low') {
+    watchOut += ` Sample note: ${sampleConfidence.minutes} min (${sampleConfidence.nineties.toFixed(1)} full matches) — confirm against a full club season.`;
   }
 
   const fitBand =
-    roleFitScore >= 75 ? 'Strong fit' : roleFitScore >= 58 ? 'Viable fit' : 'Developmental / situational fit';
+    roleFitScore >= 75 ? 'Strong fit' : roleFitScore >= 58 ? 'Viable fit' : 'Situational / developmental fit';
   const posNote = eligible
     ? ''
-    : ` (out-of-position evaluation benchmarked against Euro 2024 ${rolePreset.positions.join('/')} cohort)`;
-  const tacticalFit = `${fitBand} as ${rolePreset.label} (${roleFitScore}/100 Role Fit)${posNote} — best deployed for ${rolePreset.deployment}.`;
+    : ` (compared against Euro 2024 ${rolePreset.positions.join('/')} players)`;
+  const tacticalFit = `${fitBand} as ${rolePreset.label} (${roleFitScore}/100)${posNote} — best used for ${rolePreset.deployment}.`;
+
+  // Plain-English 2-sentence takeaway readable by head coaches and casual fans alike
+  let plainSummary = '';
+  if (isGK) {
+    const m = metrics;
+    const xgSign = (m.xgPrevented ?? 0) >= 0 ? `+${Number(m.xgPrevented ?? 0).toFixed(2)}` : Number(m.xgPrevented ?? 0).toFixed(2);
+    const styleLine =
+      (m.sweeperActionsPer90 ?? 0) >= 1.3 && (m.passPct ?? 0) >= 75
+        ? 'Plays proactively off the line as a sweeper-distributor suited to a higher defensive line.'
+        : (m.claimsPunchesPer90 ?? 0) >= 1.5 || (m.savesPer90 ?? 0) >= 3.0
+          ? 'Built around heavy shot-stopping and box command, with fewer outside-box sweeps or short build-up passes.'
+          : 'Balanced shot-stopper with steady area command and measured distribution from the back.';
+    plainSummary = `${player.name} played ${player.matches} matches (${sampleConfidence.nineties.toFixed(1)} full games) for ${player.team}, stopping ${m.saves} of ${m.shotsOnTargetFaced} shots on target (${Number(m.savePct ?? 0).toFixed(1)}% save rate, ${xgSign} goals saved vs expected). ${styleLine}`;
+  } else {
+    const top1 = chosenStrengths[0]?.meta?.plain || 'all-round involvement';
+    const top2 = chosenStrengths[1]?.meta?.plain || null;
+    const leadTraits = top2 ? `${top1} and ${top2}` : top1;
+    const secondSentence = finishingNote
+      ? finishingNote
+      : weakestCore && (eligible ? weakestCore.pct : weakestCore.rolePct) < 45
+        ? `Compared to other Euro 2024 ${refLabel} players, the main watch-out is ${weakestCore.meta.plain}.`
+        : `Across the tournament, the profile held up above the ${refLabel} average in every core ${rolePreset.shortLabel.toLowerCase()} area.`;
+    plainSummary = `Across ${player.matches} matches (${sampleConfidence.nineties.toFixed(1)} full games) for ${player.team}, ${player.name} stood out most for ${leadTraits}. ${secondSentence}`;
+  }
+
+  const cohortSourceLine = isGK
+    ? `Source: UEFA Euro 2024 · Hudl StatsBomb Open Data (21 qualified goalkeepers >=270 min)`
+    : `Source: UEFA Euro 2024 · Hudl StatsBomb Open Data (166 outfield players >=270 min)`;
 
   const summaryText = [
     `SCOUTING BRIEF: ${player.name} (${player.team} · ${player.exactRole}, ${player.position})`,
-    `Sample: ${sampleConfidence.minutes} min (${sampleConfidence.nineties.toFixed(1)}x90 · ${sampleConfidence.level} Confidence) | Role Fit: ${roleFitScore}/100 (${rolePreset.label})`,
+    `In Plain English: ${plainSummary}`,
+    `Sample: ${sampleConfidence.minutes} min (${sampleConfidence.nineties.toFixed(1)} matches · ${sampleConfidence.level} Confidence) | Role Fit: ${roleFitScore}/100 (${rolePreset.label})`,
     `Strengths: ${strengths.slice(0, 2).join('; ')}`,
     `Watch-out: ${watchOut}`,
     `Tactical Fit: ${tacticalFit}`,
-    `Source: UEFA Euro 2024 · Hudl StatsBomb Open Data (n=166 outfield players, >=270 min)`
+    cohortSourceLine
   ].join('\n');
 
   return {
@@ -746,6 +797,8 @@ export function generateScoutingVerdict(player, rolePresetOrId = null, pool = nu
     roleFitScore,
     isRoleEligible: eligible,
     sampleConfidence,
+    plainSummary,
+    finishingNote,
     strengths,
     watchOut,
     tacticalFit,
