@@ -633,7 +633,7 @@ export async function askFootballAnalyst(question, liveContext, apiKey = '') {
   if (apiKey && apiKey.trim().length > 10) {
     try {
       const systemPrompt = [
-        'You are an Applied Football Performance Analyst inside Fadhil Afif’s Football Analytics Studio.',
+        'You are an Applied Football Performance Analyst inside FASE Lab (Fadhil · Analytics · Science · Edge).',
         'STRICT POLICY: Report ONLY real measured figures present in LIVE FOOTBALL CONTEXT (StatsBomb Open Data, SkillCorner Open Data, or user-imported lab records). Never invent or assume missing lab/medical numbers.',
         `LIVE FOOTBALL CONTEXT: ${JSON.stringify(liveContext)}`
       ].join('\n');

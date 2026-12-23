@@ -1,11 +1,11 @@
 {
-  "name": "Fadhil Performance Studio",
-  "short_name": "Perf Studio",
-  "description": "Applied Sports Science & Performance Analytics Portfolio",
+  "name": "FASE Lab — Football Analytics & Sports Science",
+  "short_name": "FASE Lab",
+  "description": "FASE Lab (Fadhil · Analytics · Science · Edge) — Applied Sports Science, Euro 2024 Scouting & Athlete Testing",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#090A0E",
-  "theme_color": "#090A0E",
+  "background_color": "#0F1115",
+  "theme_color": "#0F1115",
   "icons": [
     {
       "src": "./app-icon.svg",

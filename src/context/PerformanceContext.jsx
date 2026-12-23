@@ -43,7 +43,7 @@ const DEFAULT_COPILOT_GREETING = {
   engine: 'Local Real-Data Engine',
   timestamp: new Date().toISOString(),
   text:
-    'Welcome to Fadhil Football Analytics Studio (100% Real-Data Mode). All numbers shown come strictly from Hudl StatsBomb Open Data (UEFA Euro 2024), SkillCorner Open Data (A-League 2024/25), or your own imported CSV/JSON athlete lab files—zero dummy or simulated values.'
+    'Welcome to FASE Lab (100% Real-Data Mode). All numbers shown come strictly from Hudl StatsBomb Open Data (UEFA Euro 2024), SkillCorner Open Data (A-League 2024/25), or your own imported CSV/JSON athlete lab files—zero dummy or simulated values.'
 };
 
 export function PerformanceProvider({ children }) {

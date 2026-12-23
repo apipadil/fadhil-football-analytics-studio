@@ -86,10 +86,13 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
             >
               <Menu className="w-4 h-4" />
             </button>
-            <div className="min-w-0">
-              <div className="font-serif text-sm leading-none truncate">Fadhil Football Analytics</div>
-              <div className={`text-[11px] font-mono tabular-nums mt-0.5 ${theme.muted}`}>
-                {activePlayer?.shortName || selectedAthleteId} ({activePlayer?.position || '—'})
+            <div className="flex items-center gap-2 min-w-0">
+              <img src="./fase-lab-logo.svg" alt="FASE Lab Logo" className="w-6 h-6 rounded-xs shrink-0" />
+              <div className="min-w-0">
+                <div className="font-serif text-sm leading-none truncate">FASE Lab</div>
+                <div className={`text-[11px] font-mono tabular-nums mt-0.5 ${theme.muted}`}>
+                  {activePlayer?.shortName || selectedAthleteId} ({activePlayer?.position || '—'})
+                </div>
               </div>
             </div>
           </div>
@@ -126,15 +129,17 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
         } ${theme.rail}`}
       >
         <div className="space-y-5">
-          {/* Opta Analyst-Style Editorial Brand Masthead */}
+          {/* FASE Lab Editorial Brand Masthead */}
           <div className={`flex items-center justify-between pb-4 border-b-2 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 bg-[#E11D48] text-white flex items-center justify-center font-mono text-[11px] font-bold tracking-tight shrink-0">
-                FA
-              </div>
+              <img
+                src="./fase-lab-logo.svg"
+                alt="FASE Lab"
+                className="w-8 h-8 rounded-[3px] shrink-0 border border-black/10"
+              />
               <div>
-                <h1 className="font-serif text-[16px] leading-none tracking-tight">The Pitch Lab</h1>
-                <p className={`opta-kicker mt-1 ${theme.muted}`}>Fadhil Analyst</p>
+                <h1 className="font-serif text-[17px] leading-none tracking-tight">FASE Lab</h1>
+                <p className={`opta-kicker mt-1 text-[9px] tracking-[0.14em] ${theme.muted}`}>Fadhil · Analytics · Science · Edge</p>
               </div>
             </div>
             <button

@@ -1,4 +1,6 @@
-# Fadhil Football Analytics Studio
+# FASE Lab — Football Analytics & Sports Science
+
+*Fadhil · Analytics · Science · Edge* (formerly Fadhil Football Analytics Studio)
 
 **Live Demo:** https://apipadil.github.io/fadhil-football-analytics-studio/
 

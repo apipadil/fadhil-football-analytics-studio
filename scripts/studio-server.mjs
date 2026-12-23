@@ -143,5 +143,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Fadhil Performance Studio ready on http://${HOST}:${PORT}/`);
+  console.log(`FASE Lab ready on http://${HOST}:${PORT}/`);
 });
