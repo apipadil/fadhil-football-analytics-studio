@@ -21,11 +21,22 @@ export const METRIC_LABELS = {
   dribblePct: { label: 'Dribble Success %', short: 'Dribble %', plain: '1v1 take-on reliability', format: (v) => `${Number(v).toFixed(1)}%` }
 };
 
+export const POSITION_GROUP_META = {
+  GK: 'Goalkeeper (GK)',
+  CB: 'Center-Back (CB)',
+  FB: 'Full-Back / Wing-Back (FB)',
+  CM: 'Central Midfield (CM)',
+  W: 'Winger & Attacking Mid (W)',
+  ST: 'Striker (ST)'
+};
+
 export const ROLE_PRESETS = [
+  // Center-Back (CB)
   {
     id: 'ball_playing_cb',
     label: 'Ball-Playing CB',
     shortLabel: 'Ball-Playing CB',
+    positionGroup: 'CB',
     positions: ['CB'],
     description: 'Line-breaking first-phase progression, secure circulation, and defensive duel reliability.',
     deployment: 'first-phase build-up against a high press with progressive distribution out of the back line',
@@ -38,9 +49,78 @@ export const ROLE_PRESETS = [
     }
   },
   {
+    id: 'stopper_cb',
+    label: 'Stopper / Ball-Winning CB',
+    shortLabel: 'Stopper CB',
+    positionGroup: 'CB',
+    positions: ['CB'],
+    description: 'Front-foot defensive duels, aggressive pressing interventions, recovery volume, and low-risk circulation.',
+    deployment: 'front-foot defending, duel dominance, and aggressive transition shutdown',
+    weights: {
+      defActionsPer90: 0.34,
+      pressuresPer90: 0.22,
+      counterpressPer90: 0.18,
+      passPct: 0.14,
+      pressResistPct: 0.12
+    }
+  },
+
+  // Full-Back / Wing-Back (FB)
+  {
+    id: 'attacking_wingback',
+    label: 'Attacking Wing-Back',
+    shortLabel: 'Attacking WB',
+    positionGroup: 'FB',
+    positions: ['FB'],
+    description: 'Touchline overlapping carries, high expected threat, penalty-box entries, and final-third chance creation.',
+    deployment: 'high-width overlapping runs, progressive flank carrying, and final-third delivery',
+    weights: {
+      xTPer90: 0.26,
+      progCarriesPer90: 0.22,
+      boxEntriesPer90: 0.20,
+      xAPer90: 0.18,
+      keyPassesPer90: 0.14
+    }
+  },
+  {
+    id: 'inverted_fullback',
+    label: 'Inverted Full-Back',
+    shortLabel: 'Inverted FB',
+    positionGroup: 'FB',
+    positions: ['FB'],
+    description: 'Tucking into midfield under pressure, progressive interior passing, secure retention, and rest-defense counter-pressing.',
+    deployment: 'inverting into midfield build-up, press-resistant progression, and rest-defense control',
+    weights: {
+      pressResistPct: 0.26,
+      progPassesPer90: 0.24,
+      passPct: 0.20,
+      defActionsPer90: 0.16,
+      counterpressPer90: 0.14
+    }
+  },
+  {
+    id: 'lockdown_fullback',
+    label: 'Lockdown Full-Back',
+    shortLabel: 'Lockdown FB',
+    positionGroup: 'FB',
+    positions: ['FB'],
+    description: 'Shutting down wide 1v1 attackers through high defensive volume, relentless pressing, and safe ball retention.',
+    deployment: 'defensive flank security, wide-zone pressing, and transition protection behind attacking wingers',
+    weights: {
+      defActionsPer90: 0.34,
+      pressuresPer90: 0.22,
+      counterpressPer90: 0.18,
+      pressResistPct: 0.14,
+      passPct: 0.12
+    }
+  },
+
+  // Central Midfield (CM)
+  {
     id: 'press_resistant_6',
     label: 'Press-Resistant #6',
     shortLabel: 'Press-Resistant #6',
+    positionGroup: 'CM',
     positions: ['CM'],
     description: 'Receiving under pressure, controlling tempo, advancing play vertically, and counter-pressing.',
     deployment: 'single or double-pivot build-up anchor under tight central pressing',
@@ -53,12 +133,29 @@ export const ROLE_PRESETS = [
     }
   },
   {
+    id: 'ball_winning_6',
+    label: 'Ball-Winning #6 (Destroyer)',
+    shortLabel: 'Ball-Winning #6',
+    positionGroup: 'CM',
+    positions: ['CM'],
+    description: 'Disrupting opposition build-up with high tackle/interception volume, aggressive pressing, and immediate counter-pressing.',
+    deployment: 'screening the back line, winning second balls, and shutting down central transitions',
+    weights: {
+      defActionsPer90: 0.32,
+      pressuresPer90: 0.24,
+      counterpressPer90: 0.22,
+      pressResistPct: 0.12,
+      passPct: 0.10
+    }
+  },
+  {
     id: 'box_to_box_progressor',
-    label: 'Box-to-Box Progressor',
-    shortLabel: 'Box-to-Box Progressor',
-    positions: ['CM', 'FB'],
-    description: 'Two-way ball carrying, progressive passing volume, box arrival, and pressing output.',
-    deployment: 'high-tempo #8 or progressive wide-channel connector bridging middle and final thirds',
+    label: 'Box-to-Box #8',
+    shortLabel: 'Box-to-Box #8',
+    positionGroup: 'CM',
+    positions: ['CM'],
+    description: 'Two-way midfield engine combining ball carrying, progressive passing volume, box arrival, and pressing output.',
+    deployment: 'high-tempo #8 connecting middle and final thirds with two-way pressing and late box arrivals',
     weights: {
       xTPer90: 0.24,
       progCarriesPer90: 0.22,
@@ -67,13 +164,32 @@ export const ROLE_PRESETS = [
       boxEntriesPer90: 0.16
     }
   },
+
+  // Winger & Attacking Midfielder (W)
+  {
+    id: 'advanced_playmaker',
+    label: 'Advanced Playmaker (#10)',
+    shortLabel: 'Playmaker #10',
+    positionGroup: 'W',
+    positions: ['W'],
+    description: 'Between-the-lines chance creation (xA & key passes), final-third incision, progressive passing, and tight-space composure.',
+    deployment: 'central or half-space #10 unlocking low blocks with final passes and tight-space retention',
+    weights: {
+      xAPer90: 0.26,
+      keyPassesPer90: 0.24,
+      progPassesPer90: 0.20,
+      xTPer90: 0.18,
+      pressResistPct: 0.12
+    }
+  },
   {
     id: 'inverted_winger',
     label: 'Inverted Winger',
     shortLabel: 'Inverted Winger',
+    positionGroup: 'W',
     positions: ['W'],
-    description: '1v1 isolation threat, progressive carries into half-spaces, box entries, and final-third xT.',
-    deployment: 'half-space isolation, 1v1 ball carrying, and final-third chance creation',
+    description: 'Cutting inside from wide zones with 1v1 isolation threat, progressive carries into half-spaces, box entries, and open-play shot quality.',
+    deployment: 'half-space isolation, 1v1 ball carrying into the box, and direct goal threat',
     weights: {
       xTPer90: 0.26,
       boxEntriesPer90: 0.22,
@@ -83,18 +199,68 @@ export const ROLE_PRESETS = [
     }
   },
   {
-    id: 'transition_striker',
-    label: 'Transition Striker',
-    shortLabel: 'Transition Striker',
-    positions: ['ST', 'W'],
-    description: 'Non-penalty shot quality, penalty-box occupation, direct threat creation, and counter-pressing.',
-    deployment: 'direct channel attacks, penalty-box finishing, and first-line counter-pressing',
+    id: 'wide_creator_winger',
+    label: 'Wide Creator / 1v1 Winger',
+    shortLabel: 'Wide Creator',
+    positionGroup: 'W',
+    positions: ['W'],
+    description: 'High-efficiency 1v1 isolation dribbling paired with final-third chance creation (xA) and consistent penalty-box supply.',
+    deployment: 'touchline 1v1 isolation, beating full-backs, and creating high-value cutbacks and crosses',
     weights: {
-      npXGPer90: 0.34,
-      boxEntriesPer90: 0.24,
-      xTPer90: 0.16,
-      counterpressPer90: 0.14,
-      xAPer90: 0.12
+      xAPer90: 0.24,
+      dribblesWonPer90: 0.22,
+      xTPer90: 0.20,
+      boxEntriesPer90: 0.18,
+      dribblePct: 0.16
+    }
+  },
+
+  // Striker (ST)
+  {
+    id: 'box_finisher_9',
+    label: 'Box Finisher / Poacher (#9)',
+    shortLabel: 'Box Finisher #9',
+    positionGroup: 'ST',
+    positions: ['ST'],
+    description: 'Elite non-penalty shot quality, high-value penalty-box occupation, and decisive final-third threat conversion.',
+    deployment: 'occupying center-backs in the box and finishing high-probability open-play chances',
+    weights: {
+      npXGPer90: 0.38,
+      boxEntriesPer90: 0.28,
+      xTPer90: 0.18,
+      xAPer90: 0.16
+    }
+  },
+  {
+    id: 'complete_linkup_striker',
+    label: 'Complete / Link-Up Striker',
+    shortLabel: 'Link-Up Striker',
+    positionGroup: 'ST',
+    positions: ['ST'],
+    description: 'Combining open-play goal threat with hold-up composure under pressure, wall passes, and chance creation for runners.',
+    deployment: 'linking midfield and wingers under pressure while maintaining primary box goal threat',
+    weights: {
+      npXGPer90: 0.26,
+      xAPer90: 0.22,
+      keyPassesPer90: 0.18,
+      pressResistPct: 0.18,
+      boxEntriesPer90: 0.16
+    }
+  },
+  {
+    id: 'transition_striker',
+    label: 'Pressing / Transition Striker',
+    shortLabel: 'Pressing Striker',
+    positionGroup: 'ST',
+    positions: ['ST'],
+    description: 'Relentless first-line pressing and counter-pressing paired with direct channel carrying and non-penalty shot threat.',
+    deployment: 'leading the high press, attacking space in transition, and direct channel runs',
+    weights: {
+      npXGPer90: 0.28,
+      pressuresPer90: 0.22,
+      counterpressPer90: 0.20,
+      boxEntriesPer90: 0.16,
+      progCarriesPer90: 0.14
     }
   }
 ];
@@ -112,22 +278,75 @@ export const GK_METRIC_LABELS = {
   passesPer90: { label: 'Passes Attempted / 90', short: 'Passes/90', plain: 'involvement in build-up play', format: (v) => Number(v).toFixed(1) }
 };
 
-export const GK_ROLE_PRESET = {
-  id: 'modern_goalkeeper',
-  label: 'Modern Goalkeeper',
-  shortLabel: 'Goalkeeper',
-  positions: ['GK'],
-  description: 'Shot-stopping efficiency (Save % & xG Prevented), area command, outside-box sweeping, and distribution accuracy.',
-  deployment: 'shot-stopping reliability, proactive box command, and composed distribution from the back',
-  weights: {
-    xgPreventedPer90: 0.28,
-    savePct: 0.24,
-    claimsPunchesPer90: 0.14,
-    sweeperActionsPer90: 0.14,
-    passPct: 0.10,
-    longPassPct: 0.10
+export const GK_ROLE_PRESETS = [
+  {
+    id: 'shot_stopper_gk',
+    label: 'Shot-Stopper GK',
+    shortLabel: 'Shot-Stopper GK',
+    positionGroup: 'GK',
+    positions: ['GK'],
+    description: 'High-leverage shot-stopping (xG Prevented/90 & Save %), workload resilience, and box command on crosses.',
+    deployment: 'shot-stopping dominance, penalty-area command, and protecting a compact or mid-block defense',
+    weights: {
+      xgPreventedPer90: 0.35,
+      savePct: 0.30,
+      savesPer90: 0.20,
+      claimsPunchesPer90: 0.15
+    }
+  },
+  {
+    id: 'sweeper_keeper',
+    label: 'Sweeper-Keeper',
+    shortLabel: 'Sweeper-Keeper',
+    positionGroup: 'GK',
+    positions: ['GK'],
+    description: 'Proactive outside-box sweeping behind a high defensive line, loose-ball recovery, and calm short circulation.',
+    deployment: 'high defensive line sweeping, space coverage behind center-backs, and calm first-phase circulation',
+    weights: {
+      sweeperActionsPer90: 0.30,
+      passPct: 0.22,
+      xgPreventedPer90: 0.20,
+      recoveriesPer90: 0.14,
+      passesPer90: 0.14
+    }
+  },
+  {
+    id: 'ball_playing_gk',
+    label: 'Ball-Playing GK',
+    shortLabel: 'Ball-Playing GK',
+    positionGroup: 'GK',
+    positions: ['GK'],
+    description: 'High-volume build-up involvement, short and long distribution accuracy, backed by reliable shot-stopping.',
+    deployment: 'possession build-up from the back with accurate line-breaking long distribution',
+    weights: {
+      passPct: 0.26,
+      longPassPct: 0.24,
+      passesPer90: 0.20,
+      xgPreventedPer90: 0.18,
+      savePct: 0.12
+    }
   }
-};
+];
+
+// Backward-compatible alias for legacy callers
+export const GK_ROLE_PRESET = GK_ROLE_PRESETS[0];
+
+export const ALL_ROLE_PRESETS = [...GK_ROLE_PRESETS, ...ROLE_PRESETS];
+
+export function getRolePresetsForPosition(position) {
+  if (!position || position === 'ALL') return ROLE_PRESETS;
+  if (position === 'GK') return GK_ROLE_PRESETS;
+  return ROLE_PRESETS.filter((r) => r.positions.includes(position));
+}
+
+export function getRolePresetGroups(includeGK = false) {
+  const order = includeGK ? ['GK', 'CB', 'FB', 'CM', 'W', 'ST'] : ['CB', 'FB', 'CM', 'W', 'ST'];
+  return order.map((pos) => ({
+    position: pos,
+    label: POSITION_GROUP_META[pos] || pos,
+    presets: pos === 'GK' ? GK_ROLE_PRESETS : ROLE_PRESETS.filter((r) => r.positionGroup === pos)
+  }));
+}
 
 export const ADJACENT_POSITIONS = {
   GK: ['GK'],
@@ -185,12 +404,23 @@ function resolveRolePreset(rolePresetOrId) {
     return GK_ROLE_PRESET;
   }
   if (typeof rolePresetOrId === 'string') {
-    return ROLE_PRESETS.find((r) => r.id === rolePresetOrId || r.label === rolePresetOrId) || null;
+    return ALL_ROLE_PRESETS.find((r) => r.id === rolePresetOrId || r.label === rolePresetOrId) || null;
   }
   if (typeof rolePresetOrId === 'object' && rolePresetOrId.weights) {
     return rolePresetOrId;
   }
   return null;
+}
+
+function getBenchmarkCohort(pool, positions) {
+  if (!Array.isArray(pool) || pool.length === 0) return [];
+  const isGK = positions.includes('GK');
+  const matched = pool.filter((p) => p && positions.includes(p.position) && p.metrics);
+  if (isGK) {
+    const qualified = matched.filter((p) => p.qualifiedMinutes !== false);
+    return qualified.length > 0 ? qualified : matched;
+  }
+  return matched;
 }
 
 /**
@@ -371,7 +601,7 @@ export function computeRoleFitScore(player, rolePresetOrId, pool = null) {
   let pcts;
 
   if (Array.isArray(pool) && pool.length > 0 && player.metrics) {
-    const roleCohort = pool.filter((p) => p && preset.positions.includes(p.position) && p.metrics);
+    const roleCohort = getBenchmarkCohort(pool, preset.positions);
     const refCohort = roleCohort.length > 0 ? roleCohort : pool;
     pcts = computeEmpiricalPercentilesAgainstPool(player, refCohort, weightKeys);
   } else {
@@ -398,9 +628,13 @@ export function computeRoleFitScore(player, rolePresetOrId, pool = null) {
  */
 export function inferDefaultRolePreset(player, pool = null) {
   if (!player) return ROLE_PRESETS[0];
-  if (player.position === 'GK') return GK_ROLE_PRESET;
-  const posMatches = ROLE_PRESETS.filter((r) => r.positions.includes(player.position));
-  const candidates = posMatches.length > 0 ? posMatches : ROLE_PRESETS;
+  const candidates =
+    player.position === 'GK'
+      ? GK_ROLE_PRESETS
+      : (() => {
+          const posMatches = ROLE_PRESETS.filter((r) => r.positions.includes(player.position));
+          return posMatches.length > 0 ? posMatches : ROLE_PRESETS;
+        })();
 
   let best = candidates[0];
   let bestScore = -1;
@@ -644,25 +878,30 @@ export function generateScoutingVerdict(player, rolePresetOrId = null, pool = nu
   const isGK = player?.position === 'GK';
   const activeLabels = isGK ? GK_METRIC_LABELS : METRIC_LABELS;
   const sampleConfidence = getSampleConfidence(player?.minutes);
-  const rolePreset = isGK
-    ? GK_ROLE_PRESET
-    : resolveRolePreset(rolePresetOrId) || inferDefaultRolePreset(player, pool);
-  const eligible = isRoleEligible(player, rolePreset);
   const isolatedPool = Array.isArray(pool)
     ? isGK
       ? pool.filter((p) => p.position === 'GK')
       : pool.filter((p) => p.position !== 'GK')
     : null;
+  const resolved = resolveRolePreset(rolePresetOrId);
+  const rolePreset = isGK
+    ? resolved && resolved.positions.includes('GK')
+      ? resolved
+      : inferDefaultRolePreset(player, isolatedPool)
+    : resolved && !resolved.positions.includes('GK')
+      ? resolved
+      : inferDefaultRolePreset(player, isolatedPool);
+  const eligible = isRoleEligible(player, rolePreset);
   const roleFitScore = computeRoleFitScore(player, rolePreset, isolatedPool) ?? 0;
 
   const pcts = extractPercentiles(player);
   const posCohort =
     Array.isArray(isolatedPool) && isolatedPool.length > 0
-      ? isolatedPool.filter((p) => p.position === player?.position)
+      ? getBenchmarkCohort(isolatedPool, [player?.position])
       : [];
   const roleCohort =
     Array.isArray(isolatedPool) && isolatedPool.length > 0
-      ? isolatedPool.filter((p) => rolePreset.positions.includes(p.position))
+      ? getBenchmarkCohort(isolatedPool, rolePreset.positions)
       : [];
   const roleCohortPcts =
     roleCohort.length > 0 && player?.metrics
@@ -778,9 +1017,10 @@ export function generateScoutingVerdict(player, rolePresetOrId = null, pool = nu
     plainSummary = `Across ${player.matches} matches (${sampleConfidence.nineties.toFixed(1)} full games) for ${player.team}, ${player.name} stood out most for ${leadTraits}. ${secondSentence}`;
   }
 
+  const qualifiedGkCount = isGK ? posCohort.length || 21 : 21;
   const cohortSourceLine = isGK
-    ? `Source: UEFA Euro 2024 · Hudl StatsBomb Open Data (21 qualified goalkeepers >=270 min)`
-    : `Source: UEFA Euro 2024 · Hudl StatsBomb Open Data (166 outfield players >=270 min)`;
+    ? `Source: UEFA Euro 2024 · Hudl StatsBomb Open Data (${qualifiedGkCount} qualified goalkeepers >=270 min)`
+    : `Source: UEFA Euro 2024 · Hudl StatsBomb Open Data (${isolatedPool?.length || 166} outfield players >=270 min)`;
 
   const summaryText = [
     `SCOUTING BRIEF: ${player.name} (${player.team} · ${player.exactRole}, ${player.position})`,

@@ -20,6 +20,9 @@ import {
 } from '../src/services/screenerUtils.js';
 import {
   ROLE_PRESETS,
+  GK_ROLE_PRESETS,
+  ALL_ROLE_PRESETS,
+  getRolePresetsForPosition,
   getSampleConfidence,
   computeRoleFitScore,
   isRoleEligible,
@@ -308,6 +311,34 @@ if (c495.level !== 'High' || c495.nineties !== 5.5 || c180.level !== 'Very Low')
   throw new Error(`Sample confidence check failed: ${JSON.stringify({ c495, c180 })}`);
 }
 const invertedWinger = ROLE_PRESETS.find((r) => r.label === 'Inverted Winger');
+if (ALL_ROLE_PRESETS.length !== 17 || GK_ROLE_PRESETS.length !== 3 || ROLE_PRESETS.length !== 14) {
+  throw new Error(
+    `Expected 17 complete role presets (3 GK + 14 Outfield), got ${ALL_ROLE_PRESETS.length} (${GK_ROLE_PRESETS.length} GK + ${ROLE_PRESETS.length} Outfield)`
+  );
+}
+for (const pos of ['GK', 'CB', 'FB', 'CM', 'W', 'ST']) {
+  const posRoles = getRolePresetsForPosition(pos);
+  if (posRoles.length < 2) {
+    throw new Error(`Expected >= 2 tactical role presets for position ${pos}, got ${posRoles.length}`);
+  }
+  for (const preset of posRoles) {
+    const wSum = Object.values(preset.weights).reduce((a, b) => a + b, 0);
+    if (Math.abs(wSum - 1) > 0.001) {
+      throw new Error(`Role preset "${preset.label}" weights sum to ${wSum}, expected 1.00`);
+    }
+    if (preset.positions.length !== 1 || preset.positions[0] !== pos) {
+      throw new Error(`Role preset "${preset.label}" should benchmark against pure ${pos} cohort, got ${preset.positions.join('/')}`);
+    }
+  }
+}
+for (const gk of sb.goalkeepers) {
+  for (const gkPreset of GK_ROLE_PRESETS) {
+    const score = computeRoleFitScore(gk, gkPreset, sb.goalkeepers);
+    if (typeof score !== 'number' || score < 0 || score > 100) {
+      throw new Error(`Invalid GK Role Fit score (${gkPreset.label}) for ${gk.name}: ${score}`);
+    }
+  }
+}
 const yamal = sb.screenerPlayers.find((p) => p.name.includes('Lamine Yamal')) || sb.screenerPlayers[0];
 const havertz = sb.screenerPlayers.find((p) => p.name.includes('Kai Havertz'));
 const gakpo = sb.screenerPlayers.find((p) => p.name.includes('Gakpo'));

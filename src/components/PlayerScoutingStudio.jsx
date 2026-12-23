@@ -26,6 +26,8 @@ import statsbombData from '../data/statsbombEuro2024.json';
 import { resolveComparisonPlayer } from '../services/screenerUtils.js';
 import {
   ROLE_PRESETS,
+  GK_ROLE_PRESETS,
+  getRolePresetGroups,
   computeEmpiricalPercentilesAgainstPool,
   computeMetricRankInPool,
   computePositionAveragesFromPool,
@@ -639,7 +641,7 @@ export function PlayerScoutingStudio() {
     () => inferDefaultRolePreset(primary, activePool),
     [primary, activePool]
   );
-  const activeVerdictRoleId = isPrimaryGK ? defaultRolePreset.id : verdictRoleId || defaultRolePreset.id;
+  const activeVerdictRoleId = verdictRoleId || defaultRolePreset.id;
 
   const verdict = useMemo(
     () => generateScoutingVerdict(primary, activeVerdictRoleId, activePool),
@@ -663,6 +665,32 @@ export function PlayerScoutingStudio() {
     } else if (compare.position === 'GK') {
       setCompareId(defaultCompareId === nextId ? defaultPrimaryId : defaultCompareId);
     }
+  };
+
+  const handleSelectCompare = (nextId) => {
+    const chosen = resolveComparisonPlayer(nextId, realPlayers, screenerPlayers, goalkeepers);
+    if (!chosen) {
+      setCompareId(nextId);
+      return;
+    }
+    if ((chosen.position === 'GK') !== isPrimaryGK) {
+      if (chosen.position === 'GK') {
+        const peerId = pickDefaultPeerGK(chosen.id);
+        setPrimaryId(peerId);
+        setCompareId(chosen.id);
+        setVerdictRoleId(null);
+        const peer = goalkeepers.find((g) => g.id === peerId);
+        showToast(`Switched to Goalkeeper comparison: ${peer?.name || 'GK peer'} vs ${chosen.name}.`, 'info');
+      } else {
+        const nextPrimaryId = defaultPrimaryId === chosen.id ? defaultCompareId : defaultPrimaryId;
+        setPrimaryId(nextPrimaryId);
+        setCompareId(chosen.id);
+        setVerdictRoleId(null);
+        showToast(`Switched to Outfield comparison with ${chosen.name} (${chosen.team}, ${chosen.position}).`, 'info');
+      }
+      return;
+    }
+    setCompareId(nextId);
   };
 
   const handleSwapPlayers = () => {
@@ -1008,16 +1036,12 @@ export function PlayerScoutingStudio() {
 
         <div className="md:col-span-5">
           <PlayerSearchPicker
-            players={isPrimaryGK ? goalkeepers : screenerPlayers}
+            players={allPlayers}
             value={compare.id}
-            onChange={setCompareId}
-            label={
-              isPrimaryGK
-                ? `Comparison Goalkeeper (${goalkeepers.length} Euro 2024 GK Pool)`
-                : `Comparison Player (${screenerPlayers.length} Outfield Pool)`
-            }
+            onChange={handleSelectCompare}
+            label={`Comparison Player (${allPlayers.length} Euro 2024 Pool)`}
             accentHex={theme.compareHex}
-            placeholder={isPrimaryGK ? 'Search Euro 2024 goalkeeper...' : 'Search comparison player...'}
+            placeholder="Search player, nation, or role..."
             align="right"
             ariaLabel="Comparison Player"
           />
@@ -1394,20 +1418,28 @@ export function PlayerScoutingStudio() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
-            {!isPrimaryGK && (
-              <select
-                value={activeVerdictRoleId}
-                onChange={(e) => setVerdictRoleId(e.target.value)}
-                aria-label="Test Role Fit Preset"
-                className={`px-2.5 py-1.5 rounded-xs border text-xs font-medium outline-none ${theme.input}`}
-              >
-                {ROLE_PRESETS.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    Role: {r.label}
-                  </option>
-                ))}
-              </select>
-            )}
+            <select
+              value={activeVerdictRoleId}
+              onChange={(e) => setVerdictRoleId(e.target.value)}
+              aria-label="Test Role Fit Preset"
+              className={`px-2.5 py-1.5 rounded-xs border text-xs font-medium outline-none ${theme.input}`}
+            >
+              {isPrimaryGK
+                ? GK_ROLE_PRESETS.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      GK Role: {r.label}
+                    </option>
+                  ))
+                : getRolePresetGroups(false).map((group) => (
+                    <optgroup key={group.position} label={group.label}>
+                      {group.presets.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+            </select>
             <button
               onClick={handleCopySummary}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border text-xs font-medium shrink-0 transition-colors ${

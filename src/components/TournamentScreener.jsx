@@ -14,7 +14,10 @@ import {
 } from '../services/screenerUtils.js';
 import {
   ROLE_PRESETS,
+  GK_ROLE_PRESETS,
   METRIC_LABELS,
+  GK_METRIC_LABELS,
+  getRolePresetGroups,
   computeRoleFitScore,
   isRoleEligible,
   getSampleConfidence
@@ -59,14 +62,25 @@ export function TournamentScreener({
   const [filters, setFilters] = useState(DEFAULT_SCREENER_FILTERS);
   const [activeRoleId, setActiveRoleId] = useState('ALL');
   const [roleScope, setRoleScope] = useState('eligible'); // 'eligible' | 'all'
+  const [showAllRoles, setShowAllRoles] = useState(false);
   const [showAllRows, setShowAllRows] = useState(false);
 
   const isGKMode = filters.position === 'GK';
   const [gkSort, setGkSort] = useState({ key: 'xgPrevented', dir: 'desc' });
 
+  const outfieldRoleGroups = useMemo(() => getRolePresetGroups(false), []);
+
   const activePreset = useMemo(
-    () => (isGKMode ? null : ROLE_PRESETS.find((r) => r.id === activeRoleId) || null),
+    () =>
+      isGKMode
+        ? GK_ROLE_PRESETS.find((r) => r.id === activeRoleId) || null
+        : ROLE_PRESETS.find((r) => r.id === activeRoleId) || null,
     [activeRoleId, isGKMode]
+  );
+
+  const qualifiedGkCount = useMemo(
+    () => goalkeepers.filter((g) => g.qualifiedMinutes !== false).length || goalkeepers.length,
+    [goalkeepers]
   );
 
   const teams = useMemo(() => {
@@ -86,8 +100,22 @@ export function TournamentScreener({
         }
         return true;
       });
+      const enrichedGKs = activePreset
+        ? filteredGKs.map((g) => ({
+            ...g,
+            _roleFitScore: computeRoleFitScore(g, activePreset, goalkeepers) ?? 0,
+            _roleEligible: true
+          }))
+        : filteredGKs;
+
       const dir = gkSort.dir === 'asc' ? 1 : -1;
-      return [...filteredGKs].sort((a, b) => {
+      return [...enrichedGKs].sort((a, b) => {
+        if (gkSort.key === 'roleFit' && activePreset) {
+          if (a._roleFitScore !== b._roleFitScore) {
+            return (a._roleFitScore - b._roleFitScore) * dir;
+          }
+          return b.minutes - a.minutes;
+        }
         const va = gkSort.key === 'minutes' ? a.minutes : a.metrics?.[gkSort.key] ?? -Infinity;
         const vb = gkSort.key === 'minutes' ? b.minutes : b.metrics?.[gkSort.key] ?? -Infinity;
         if (va !== vb) return (va - vb) * dir;
@@ -125,6 +153,15 @@ export function TournamentScreener({
 
   const handleSelectRolePreset = (roleId) => {
     setActiveRoleId(roleId);
+    if (isGKMode) {
+      if (roleId === 'ALL') {
+        setGkSort((prev) => (prev.key === 'roleFit' ? { key: 'xgPrevented', dir: 'desc' } : prev));
+      } else {
+        setGkSort({ key: 'roleFit', dir: 'desc' });
+      }
+      return;
+    }
+
     setShowAllRows(false);
     if (roleId === 'ALL') {
       setFilters((prev) => ({
@@ -133,23 +170,46 @@ export function TournamentScreener({
         sortDir: 'desc'
       }));
     } else {
+      const chosenPreset = ROLE_PRESETS.find((r) => r.id === roleId);
       setRoleScope('eligible');
-      setFilters((prev) => ({
-        ...prev,
-        position: 'ALL',
-        sortKey: 'roleFit',
-        sortDir: 'desc'
-      }));
+      setFilters((prev) => {
+        const keepPos =
+          prev.position !== 'ALL' && chosenPreset && chosenPreset.positions.includes(prev.position);
+        return {
+          ...prev,
+          position: keepPos ? prev.position : 'ALL',
+          sortKey: 'roleFit',
+          sortDir: 'desc'
+        };
+      });
     }
   };
 
   const handlePositionClick = (pos) => {
-    setFilters((prev) => ({ ...prev, position: pos, team: 'ALL' }));
-    if (pos === 'GK') {
+    const leavingGK = isGKMode && pos !== 'GK';
+    const enteringGK = !isGKMode && pos === 'GK';
+    setFilters((prev) => ({
+      ...prev,
+      position: pos,
+      team: 'ALL',
+      sortKey: leavingGK && prev.sortKey === 'roleFit' ? 'xTPer90' : prev.sortKey
+    }));
+    setShowAllRoles(false);
+    if (enteringGK) {
       setActiveRoleId('ALL');
+      setGkSort((prev) => (prev.key === 'roleFit' ? { key: 'xgPrevented', dir: 'desc' } : prev));
       setShowAllRows(true);
+    } else if (leavingGK) {
+      setActiveRoleId('ALL');
+      setShowAllRows(false);
     } else if (activePreset && pos !== 'ALL' && !activePreset.positions.includes(pos)) {
-      setRoleScope('all');
+      setActiveRoleId('ALL');
+      setFilters((prev) => ({
+        ...prev,
+        position: pos,
+        team: 'ALL',
+        sortKey: prev.sortKey === 'roleFit' ? 'xTPer90' : prev.sortKey
+      }));
     }
   };
 
@@ -172,7 +232,9 @@ export function TournamentScreener({
     setFilters(DEFAULT_SCREENER_FILTERS);
     setActiveRoleId('ALL');
     setRoleScope('eligible');
+    setShowAllRoles(false);
     setShowAllRows(false);
+    setGkSort({ key: 'xgPrevented', dir: 'desc' });
   };
 
   const isFiltered =
@@ -218,34 +280,67 @@ export function TournamentScreener({
 
       {/* Controls Strip */}
       <div className={`px-5 py-4 border-b space-y-4 ${theme.divider} ${theme.surfaceSubtle}`}>
-        {/* 1-Click Role Fit Preset Strip (Outfield only; hidden in isolated GK mode) */}
-        {!isGKMode && (
+        {/* 1-Click Role Fit Preset Strip (All 6 Positions: 3 GK + 14 Outfield) */}
         <div className={`pb-3 border-b space-y-2.5 ${theme.divider}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className={`text-[11px] font-mono mr-1 ${theme.muted}`}>Role Fit Preset:</span>
+              <span className={`text-[11px] font-mono mr-1 ${theme.muted}`}>
+                {isGKMode ? 'GK Role Fit Preset:' : 'Role Fit Preset:'}
+              </span>
               <button
                 onClick={() => handleSelectRolePreset('ALL')}
                 className={`px-2.5 py-1 rounded-xs border text-xs font-medium transition-colors whitespace-nowrap ${
                   activeRoleId === 'ALL' ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
                 }`}
               >
-                All Roles
+                {isGKMode ? 'All GK Roles' : 'All Roles'}
               </button>
-              {ROLE_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  onClick={() => handleSelectRolePreset(preset.id)}
-                  className={`px-2.5 py-1 rounded-xs border text-xs font-medium transition-colors whitespace-nowrap ${
-                    activeRoleId === preset.id ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              ))}
+
+              {isGKMode ? (
+                GK_ROLE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    onClick={() => handleSelectRolePreset(preset.id)}
+                    className={`px-2.5 py-1 rounded-xs border text-xs font-medium transition-colors whitespace-nowrap ${
+                      activeRoleId === preset.id ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))
+              ) : filters.position !== 'ALL' && !showAllRoles ? (
+                <>
+                  {ROLE_PRESETS.filter((r) => r.positionGroup === filters.position).map((preset) => (
+                    <button
+                      key={preset.id}
+                      onClick={() => handleSelectRolePreset(preset.id)}
+                      className={`px-2.5 py-1 rounded-xs border text-xs font-medium transition-colors whitespace-nowrap ${
+                        activeRoleId === preset.id ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => setShowAllRoles(true)}
+                    className={`px-2 py-1 rounded-xs border text-[11px] font-mono transition-colors whitespace-nowrap ${theme.surfaceSubtle} ${theme.hover} ${theme.muted}`}
+                  >
+                    + All 14 Outfield Roles
+                  </button>
+                </>
+              ) : (
+                filters.position !== 'ALL' && (
+                  <button
+                    onClick={() => setShowAllRoles(false)}
+                    className={`px-2 py-1 rounded-xs border text-[11px] font-mono transition-colors whitespace-nowrap ${theme.surfaceSubtle} ${theme.hover} ${theme.muted}`}
+                  >
+                    {filters.position} Roles Only
+                  </button>
+                )
+              )}
             </div>
 
-            {activePreset && filters.position === 'ALL' && (
+            {!isGKMode && activePreset && filters.position === 'ALL' && (
               <div className={`inline-flex p-0.5 rounded-xs border ${theme.surface}`}>
                 <button
                   onClick={() => setRoleScope('eligible')}
@@ -267,28 +362,66 @@ export function TournamentScreener({
             )}
           </div>
 
+          {!isGKMode && (filters.position === 'ALL' || showAllRoles) && (
+            <div className="space-y-1.5 pt-0.5">
+              {outfieldRoleGroups.map((group) => (
+                <div key={group.position} className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={`w-8 text-center py-0.5 rounded text-[10px] font-mono font-semibold shrink-0 ${
+                      darkMode ? 'bg-[#1B212E] text-[#CBD5E1]' : 'bg-[#EAE6DC] text-[#262B36]'
+                    }`}
+                  >
+                    {group.position}
+                  </span>
+                  {group.presets.map((preset) => (
+                    <button
+                      key={preset.id}
+                      onClick={() => handleSelectRolePreset(preset.id)}
+                      className={`px-2.5 py-1 rounded-xs border text-xs font-medium transition-colors whitespace-nowrap ${
+                        activeRoleId === preset.id ? theme.goldButton : `${theme.surface} ${theme.hover} ${theme.mutedStrong}`
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+
           {activePreset && (
             <div className="space-y-1.5">
               <p className={`text-[11px] ${theme.muted}`}>
                 <span className={`font-medium ${theme.mutedStrong}`}>{activePreset.label}:</span> {activePreset.description}{' '}
-                Raw per-90 metrics benchmarked empirically against Euro 2024{' '}
-                <strong className={theme.mutedStrong}>{activePreset.positions.join('/')}</strong> cohort.
+                {isGKMode ? (
+                  <>
+                    Raw per-90 metrics benchmarked empirically against Euro 2024 qualified{' '}
+                    <strong className={theme.mutedStrong}>GK</strong> cohort (n = {qualifiedGkCount}, ≥270 min).
+                  </>
+                ) : (
+                  <>
+                    Raw per-90 metrics benchmarked empirically against Euro 2024{' '}
+                    <strong className={theme.mutedStrong}>{activePreset.positions.join('/')}</strong> cohort.
+                  </>
+                )}
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className={`text-[10px] font-mono ${theme.muted}`}>Weights:</span>
-                {Object.entries(activePreset.weights).map(([k, w]) => (
-                  <span
-                    key={k}
-                    className={`px-1.5 py-0.5 rounded border text-[10px] font-mono tabular-nums ${theme.tag}`}
-                  >
-                    {METRIC_LABELS[k]?.short || k} {Math.round(w * 100)}%
-                  </span>
-                ))}
+                {Object.entries(activePreset.weights).map(([k, w]) => {
+                  const labelMap = isGKMode ? GK_METRIC_LABELS : METRIC_LABELS;
+                  return (
+                    <span
+                      key={k}
+                      className={`px-1.5 py-0.5 rounded border text-[10px] font-mono tabular-nums ${theme.tag}`}
+                    >
+                      {labelMap[k]?.short || k} {Math.round(w * 100)}%
+                    </span>
+                  );
+                })}
               </div>
             </div>
           )}
         </div>
-        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
           <div className="lg:col-span-5 flex flex-wrap gap-1">
@@ -428,9 +561,11 @@ export function TournamentScreener({
                   {activePreset && (
                     <th className="py-2.5 px-2.5 text-right whitespace-nowrap">
                       <button
-                        onClick={() => handleSort('roleFit')}
+                        onClick={() => (isGKMode ? handleGkSort('roleFit') : handleSort('roleFit'))}
                         className={`inline-flex items-center gap-1 transition-colors ${
-                          filters.sortKey === 'roleFit' ? `${theme.goldText} font-semibold` : 'hover:underline'
+                          (isGKMode ? gkSort.key : filters.sortKey) === 'roleFit'
+                            ? `${theme.goldText} font-semibold`
+                            : 'hover:underline'
                         }`}
                       >
                         <span>Role Fit</span>

@@ -365,7 +365,7 @@ export function SkillCornerLab() {
             players={pickerPlayers}
             value={compare.id}
             onChange={setCompareId}
-            label="Comparison Player (A-League 24/25)"
+            label={`Comparison Player (${players.length} A-League 24/25 Profiles)`}
             accentHex={theme.compareHex}
             placeholder="Search comparison player..."
             align="right"
