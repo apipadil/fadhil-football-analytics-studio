@@ -9,7 +9,7 @@
 ![Data: Hudl StatsBomb Open Data](https://img.shields.io/badge/Data-Hudl%20StatsBomb%20Euro%202024-2DA46F)
 ![Stack: React 19 + Vite + Recharts](https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20Vite%206%20%C2%B7%20Recharts-374151)
 
-Football performance analytics and recruitment scouting application built by **Fadhil Afif, S.Or.** (*Bachelor of Sport / B.Sp. in Sport Physical Coaching, UPI GPA 3.90/4.00 · IISMA Exchange Scholar, University of Twente*). Converts public UEFA Euro 2024 event streams and peer-reviewed physical testing norms into decision-ready scouting briefs, role rankings, and load monitoring workflows.
+Football performance analytics and recruitment scouting application built by **Fadhil Afif** (*Bachelor of Sport (B.Sp.) in Sport Physical Coaching, UPI GPA 3.90/4.00 · IISMA Exchange Scholar, University of Twente*). Converts public UEFA Euro 2024 event streams and peer-reviewed physical testing norms into decision-ready scouting briefs, role rankings, and load monitoring workflows.
 
 ---
 
@@ -93,4 +93,4 @@ npm run etl:statsbomb
 ## Attribution & Contact
 
 - **Public Event Data:** Provided by **Hudl StatsBomb Open Data** ([github.com/statsbomb/open-data](https://github.com/statsbomb/open-data)) under the StatsBomb Public Data License.
-- **Author:** Fadhil Afif, S.Or. (B.Sp.) · [LinkedIn](https://linkedin.com/in/fadhil-afif) · `afif7145@gmail.com`
+- **Author:** Fadhil Afif · [LinkedIn](https://linkedin.com/in/fadhil-afif) · `afif7145@gmail.com`

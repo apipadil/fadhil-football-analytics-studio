@@ -178,15 +178,15 @@ export const OFFICIAL_REFERENCES = [
 ];
 
 export const CANDIDATE_PROFILE = {
-  name: 'Fadhil Afif, S.Or.',
+  name: 'Fadhil Afif',
   title: 'Applied Sports Scientist & Strength & Conditioning Coach',
-  subtitle: 'Bachelor of Sport (B.Sp. / S.Or.) in Sport Physical Coaching (GPA 3.90/4.00) · IISMA University of Twente · Athlete Testing, Mobility Systems & Sports Analytics (Python)',
+  subtitle: 'Bachelor of Sport (B.Sp.) in Sport Physical Coaching (GPA 3.90/4.00) · IISMA University of Twente · Athlete Testing, Mobility Systems & Sports Analytics (Python)',
   email: 'afif7145@gmail.com',
   linkedin: 'https://linkedin.com/in/fadhil-afif',
   summary:
     'Applied Sports Scientist, Strength & Conditioning Coach, and former West Java rowing athlete (PON XX Papua 2021) bridging floor coaching with evidence-based athlete testing, mobility systems, and applied sports analytics.',
   highlights: [
-    { label: 'Sport Physical Coaching', value: 'GPA 3.90', sub: 'B.Sp. / S.Or. · UPI' },
+    { label: 'Sport Physical Coaching', value: 'GPA 3.90', sub: 'B.Sp. · UPI' },
     { label: 'IISMA Exchange (NL)', value: 'U. of Twente', sub: '30 ECTS · GIS & Python' },
     { label: 'National Coaching Staff', value: 'Silver Medal', sub: 'KONI West Java PELATDA' },
     { label: 'Applied Sports Systems', value: 'Open-Source', sub: 'Testing · Mobility · Scouting' }
