@@ -142,7 +142,7 @@ export function DossierView() {
 
       {/* Print-Ready 1-Page A4 Euro 2024 Scouting Brief */}
       {briefPlayer && briefVerdict && (
-        <section className={`rounded-xs border border-t-2 border-t-[#E11D48] overflow-hidden print-keep ${theme.surface}`}>
+        <section className={`border border-t-2 border-t-[#E11D48] overflow-hidden print-keep ${theme.surface}`}>
           <div className={`px-5 py-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${theme.divider}`}>
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -296,7 +296,7 @@ export function DossierView() {
             ))}
             <div className="p-5 space-y-1">
               <div className="text-sm font-semibold">
-                UPI (B.Sc. in Sport Physical Coaching, GPA 3.90/4.00) · IISMA University of Twente (30 ECTS)
+                UPI (Bachelor of Sport, B.Sp. / S.Or. in Sport Physical Coaching, GPA 3.90/4.00) · IISMA University of Twente (30 ECTS)
               </div>
               <p className={`text-xs ${theme.muted}`}>
                 Grade A Undergraduate Thesis (rowing ergometer predictors of 2000m PELATDA performance) · Runner-Up (2nd Place), PILMAPRES 2022 FPOK UPI · GIS &amp; Earth Observation Science (Faculty of ITC).

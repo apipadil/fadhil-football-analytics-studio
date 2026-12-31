@@ -9,7 +9,7 @@
 ![Data: Hudl StatsBomb Open Data](https://img.shields.io/badge/Data-Hudl%20StatsBomb%20Euro%202024-2DA46F)
 ![Stack: React 19 + Vite + Recharts](https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20Vite%206%20%C2%B7%20Recharts-374151)
 
-Football performance analytics and recruitment scouting application built by **Fadhil Afif** (*B.Sc. in Sport Physical Coaching, UPI GPA 3.90/4.00 · IISMA Exchange Scholar, University of Twente*). Converts public UEFA Euro 2024 event streams and peer-reviewed physical testing norms into decision-ready scouting briefs, role rankings, and load monitoring workflows.
+Football performance analytics and recruitment scouting application built by **Fadhil Afif, S.Or.** (*Bachelor of Sport / B.Sp. in Sport Physical Coaching, UPI GPA 3.90/4.00 · IISMA Exchange Scholar, University of Twente*). Converts public UEFA Euro 2024 event streams and peer-reviewed physical testing norms into decision-ready scouting briefs, role rankings, and load monitoring workflows.
 
 ---
 
@@ -20,7 +20,7 @@ Football performance analytics and recruitment scouting application built by **F
 - Filter by position (`GK`, `CB`, `FB`, `CM`, `W`, `ST`), nation (`24 teams`), minutes, `xT/90`, `npXG/90`, and under-pressure pass retention (`Press Res %`), with 1-click loading of **any of the 195 players** into Head-to-Head Comparison and 4-layer `105×68m` Event Pitch inspection (dedicated GK layers: Distribution, GK Actions, Sweeper, Touch Map — lazy-fetched per player from `public/data/events/<id>.json` with in-memory caching).
 
 ### 2. Decision Intelligence Layer (`src/utils/scoutingIntelligence.js`)
-- **5 Role Fit Presets (`0–100` score):** `Ball-Playing CB`, `Press-Resistant #6`, `Box-to-Box Progressor`, `Inverted Winger`, and `Transition Striker` — explicit metric weights benchmarked empirically against each role-eligible Euro 2024 cohort (with 1-click toggle between eligible positions and out-of-position full-pool evaluation).
+- **17 Tactical Role Fit Presets (`0–100` score across all 6 positions):** 14 outfield presets (`CB`, `FB`, `CM`, `W`, `ST`) plus 3 dedicated Goalkeeper presets (`Shot-Stopper GK`, `Sweeper-Keeper`, `Ball-Playing GK`) — explicit metric weights benchmarked empirically against each role-eligible Euro 2024 cohort (with 1-click toggle between eligible positions and out-of-position full-pool evaluation).
 - **Sample Confidence Badge (`Low / Medium / High`):** Transparent tournament sample grading (`270–359 min`: Low, `360–494 min`: Medium, `>= 495 min`: High) paired with exact `90s` played (`minutes / 90`).
 - **Top 3 Similar Players (1-click `Compare`):** Standardized per-90 z-distance across tactically compatible positions (`Same Position` or `Adjacent Roles`), displaying real per-90 shared strengths, largest stylistic trade-off, and instant transfer into `Player B`.
 - **Cross-Position Comparison & Deterministic Scouting Verdict:** Re-ranks Player B empirically against Player A's positional cohort for apples-to-apples cross-position comparisons; generates truthful exact cohort-ranked (`Rank #X of N`) `Key Strengths`, `Watch-Out & Risk`, and `Tactical Fit`, plus 1-click plain-text copy and `.md` export.
@@ -84,7 +84,7 @@ npm run etl:statsbomb
 
 ## Related Open-Source Portfolio
 
-- **[Performance-Lab](https://github.com/apipadil/performance-lab):** Local-first Python & Streamlit physical testing platform applying reliability statistics (`SEM`, `MDC95`, `SWC`, empirical `TE/ICC`, `Hedges' gz`, `Spearman's ρ`) with automated PDF/DOCX/PPTX/XLSX athlete reports and 61 pytest checks under GitHub Actions CI.
+- **[Performance-Lab](https://github.com/apipadil/performance-lab):** Local-first Python & Streamlit physical testing platform applying reliability statistics (`SEM`, `MDC95`, `SWC`, empirical `TE/ICC`, `Hedges' gz`, `Spearman's ρ`) with automated PDF/DOCX/PPTX/XLSX athlete reports and 161 pytest checks under GitHub Actions CI.
 - **[Mobility Assessment Automation](https://github.com/apipadil/mobility-assessment-automation):** Schema-validated Google Apps Script (ES6) clinical mobility screening ETL with idempotent duplicate prevention and bilateral before/after delta tracking.
 - **[Amsterdam PM10 Air Quality Spatial Analysis](https://github.com/apipadil/amsterdam-air-quality-gis):** University of Twente (Faculty of ITC) spatial environmental health analysis using QGIS interpolation and Python WHO/EEA threshold benchmarking.
 
@@ -93,4 +93,4 @@ npm run etl:statsbomb
 ## Attribution & Contact
 
 - **Public Event Data:** Provided by **Hudl StatsBomb Open Data** ([github.com/statsbomb/open-data](https://github.com/statsbomb/open-data)) under the StatsBomb Public Data License.
-- **Author:** Fadhil Afif, B.Sc. · [LinkedIn](https://linkedin.com/in/fadhil-afif) · `afif7145@gmail.com`
+- **Author:** Fadhil Afif, S.Or. (B.Sp.) · [LinkedIn](https://linkedin.com/in/fadhil-afif) · `afif7145@gmail.com`
