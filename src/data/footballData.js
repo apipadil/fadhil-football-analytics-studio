@@ -179,7 +179,7 @@ export const OFFICIAL_REFERENCES = [
 
 export const CANDIDATE_PROFILE = {
   name: 'Fadhil Afif',
-  title: 'Applied Sports Scientist & Strength & Conditioning Coach',
+  title: 'Applied Sports Scientist | Strength & Conditioning Coach',
   subtitle: 'Bachelor of Sport (B.Sp.) in Sport Physical Coaching (GPA 3.90/4.00, UPI) · IISMA University of Twente (30 ECTS)',
   email: 'afif7145@gmail.com',
   linkedin: 'https://linkedin.com/in/fadhil-afif',
