@@ -18,6 +18,7 @@ import {
 import { usePerformance } from '../context/PerformanceContext';
 import { GITHUB_REPO_URL } from '../data/footballData.js';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
+import { NationalKitAvatar } from './PlayerVisuals';
 
 export function Sidebar({ mobileOpen, setMobileOpen }) {
   const {
@@ -155,16 +156,24 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
           </div>
 
           {/* Selected Player Switcher */}
-          <div className={`pb-4 border-b space-y-2 ${theme.divider}`}>
-            <div className="flex items-center justify-between text-[11px]">
-              <span className={theme.muted}>Selected Player</span>
-              <span className={`font-mono text-[11px] tabular-nums ${theme.mutedStrong}`}>
-                {activePlayer?.position === 'GK' && typeof activePlayer?.metrics?.savePct === 'number'
-                  ? `${activePlayer.metrics.savePct.toFixed(1)}% Sv`
-                  : typeof activePlayer?.metrics?.xTPer90 === 'number'
-                    ? `${activePlayer.metrics.xTPer90.toFixed(3)} xT`
-                    : 'Local Lab'}
-              </span>
+          <div className={`pb-4 border-b space-y-2.5 ${theme.divider}`}>
+            <div className="flex items-center gap-2.5">
+              <NationalKitAvatar player={activePlayer} size="sm" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider">
+                  <span className={theme.muted}>Selected Player</span>
+                  <span className={`font-semibold tabular-nums ${theme.goldText}`}>
+                    {activePlayer?.position === 'GK' && typeof activePlayer?.metrics?.savePct === 'number'
+                      ? `${activePlayer.metrics.savePct.toFixed(1)}% Sv`
+                      : typeof activePlayer?.metrics?.xTPer90 === 'number'
+                        ? `${activePlayer.metrics.xTPer90.toFixed(3)} xT`
+                        : 'Local Lab'}
+                  </span>
+                </div>
+                <div className={`text-[11px] truncate mt-0.5 ${theme.muted}`}>
+                  {activePlayer?.team || '100% Real Data Mode'} {activePlayer?.position ? `· ${activePlayer.position}` : ''}
+                </div>
+              </div>
             </div>
             <PlayerSearchPicker
               players={allRealPlayers}
@@ -175,16 +184,6 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
               dropdownClassName="w-full min-w-0 max-w-none"
               ariaLabel="Change selected player"
             />
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className={`truncate ${theme.muted}`}>
-                {activePlayer?.team || '100% Real Data Mode'}
-              </span>
-              {activePlayer?.position && (
-                <span className={`font-mono font-medium shrink-0 ${theme.goldText}`}>
-                  {activePlayer.position}
-                </span>
-              )}
-            </div>
           </div>
 
           {/* Primary Navigation: 100% Real Public Open Data */}

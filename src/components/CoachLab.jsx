@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { STOP_REFERRAL_CRITERIA } from '../data/footballData.js';
+import { BiomechanicalHamstringDiagram } from './PlayerVisuals';
 import {
   COACH_LAB_CSV_TEMPLATE_HEADER,
   computeBilateralAsymmetry,
@@ -462,6 +463,9 @@ export function CoachLab() {
           </form>
         </section>
       )}
+
+      {/* Interactive Posterior Lower-Body Biomechanical Telemetry Diagram */}
+      <BiomechanicalHamstringDiagram nordbordRecords={nordbordRecords} />
 
       {/* Pre-Upload Guidance (Zero Dummy Data — Intentional Tool State) */}
       {!hasAnyData ? (

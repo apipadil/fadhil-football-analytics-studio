@@ -38,6 +38,11 @@ import {
 } from '../utils/scoutingIntelligence.js';
 import { TournamentScreener } from './TournamentScreener';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
+import {
+  NationalKitAvatar,
+  RoleFitGaugeRing,
+  ScoutingQuadrantScatter
+} from './PlayerVisuals';
 
 // Module-level in-memory cache for on-demand per-player Event Pitch JSON files
 const EVENT_PITCH_CACHE = new Map();
@@ -49,6 +54,7 @@ function buildEventPitchUrl(playerId) {
 }
 
 function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex }) {
+  const [hoveredTip, setHoveredTip] = useState(null);
   const sx = (x) => 20 + (x / 100) * 560;
   const sy = (y) => 20 + (y / 68) * 340;
   const pitchFill = darkMode ? '#0F1513' : '#EEF3EE';
@@ -69,9 +75,16 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
 
   const cellW = 560 / 6;
   const cellH = 340 / 4;
+  const zoneColNames = ['Def Box', 'Def 3rd', 'Mid Def', 'Mid Att', 'Att 3rd', 'Final Box'];
+  const zoneRowNames = ['Left Wing', 'Left Half-Space', 'Right Half-Space', 'Right Wing'];
 
   return (
-    <svg viewBox="0 0 600 380" className={`w-full h-auto rounded-xs border ${darkMode ? 'border-[#262C3C]' : 'border-[#D5D0C4]'}`}>
+    <div className="space-y-2">
+    <svg
+      viewBox="0 0 600 380"
+      onMouseLeave={() => setHoveredTip(null)}
+      className={`w-full h-auto rounded-xs border ${darkMode ? 'border-[#262C3C]' : 'border-[#D5D0C4]'}`}
+    >
       <defs>
         <marker id="sbPrimaryArr" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 Z" fill={accentHex} />
@@ -103,7 +116,15 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
             if (!rawCount) return null;
             const alpha = Math.max(0.08, normVal * 0.48);
             return (
-              <g key={`${rIdx}-${cIdx}`}>
+              <g
+                key={`${rIdx}-${cIdx}`}
+                style={{ cursor: 'crosshair' }}
+                onMouseEnter={() =>
+                  setHoveredTip(
+                    `Touch Zone: ${zoneColNames[cIdx] || `Col ${cIdx + 1}`} · ${zoneRowNames[rIdx] || `Row ${rIdx + 1}`} — ${rawCount} events (${Math.round(normVal * 100)}% of peak cell)`
+                  )
+                }
+              >
                 <rect
                   x={20 + cIdx * cellW + 1.5}
                   y={20 + rIdx * cellH + 1.5}
@@ -152,7 +173,15 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
       {layer === 'progression' && (
         <g>
           {passes.map((p, i) => (
-            <g key={`pass-${i}`}>
+            <g
+              key={`pass-${i}`}
+              style={{ cursor: 'pointer' }}
+              onMouseEnter={() =>
+                setHoveredTip(
+                  `Progressive Pass: ${p.label || 'High-value pass'}${typeof p.xt === 'number' ? ` (+${p.xt} xT)` : ''} · (${Math.round(p.x1)},${Math.round(p.y1)}) → (${Math.round(p.x2)},${Math.round(p.y2)})`
+                )
+              }
+            >
               <line
                 x1={sx(p.x1)}
                 y1={sy(p.y1)}
@@ -185,7 +214,15 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
               }
 
               return (
-                <g key={`carry-${i}`}>
+                <g
+                  key={`carry-${i}`}
+                  style={{ cursor: 'pointer' }}
+                  onMouseEnter={() =>
+                    setHoveredTip(
+                      `Ball Carry: ${c.label || 'Progressive carry'} (+${c.xt} xT) · (${Math.round(c.x1)},${Math.round(c.y1)}) → (${Math.round(c.x2)},${Math.round(c.y2)})`
+                    )
+                  }
+                >
                   <path
                     d={`M ${sx(c.x1)} ${sy(c.y1)} Q ${mx} ${my} ${sx(c.x2)} ${sy(c.y2)}`}
                     fill="none"
@@ -222,7 +259,13 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
       {/* Layer 3: Pressure Clusters */}
       {layer === 'pressing' &&
         pressZones.map((z, i) => (
-          <g key={`press-${i}`}>
+          <g
+            key={`press-${i}`}
+            style={{ cursor: 'pointer' }}
+            onMouseEnter={() =>
+              setHoveredTip(`Pressure Cluster: ${z.label} · Center (${Math.round(z.x)}, ${Math.round(z.y)})`)
+            }
+          >
             <circle
               cx={sx(z.x)}
               cy={sy(z.y)}
@@ -269,7 +312,15 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
               const color = isGoal ? accentHex : isSaved ? compareHex : '#C96A6A';
               const radius = Math.max(5.5, Math.min(18, 4 + s.xg * 28));
               return (
-                <g key={`shot-${i}`}>
+                <g
+                  key={`shot-${i}`}
+                  style={{ cursor: 'pointer' }}
+                  onMouseEnter={() =>
+                    setHoveredTip(
+                      `Shot #${i + 1}: ${s.outcome || 'Attempt'} · ${Number(s.xg || 0).toFixed(2)} xG${s.label ? ` · ${s.label}` : ''}`
+                    )
+                  }
+                >
                   <circle
                     cx={sx(s.x)}
                     cy={sy(s.y)}
@@ -516,6 +567,22 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
         HUDL STATSBOMB OPEN DATA · UEFA EURO 2024 · {isGK ? 'GOALKEEPER DEFENDS LEFT · DISTRIBUTION →' : 'ATTACK →'}
       </text>
     </svg>
+
+    <div
+      className={`px-3 py-1.5 border text-[11px] font-mono flex items-center justify-between gap-2 ${
+        darkMode
+          ? 'bg-[#12161E] border-[#262C3C] text-[#D8DDE6]'
+          : 'bg-[#F8F6F0] border-[#D5D0C4] text-[#262B36]'
+      }`}
+    >
+      <span className="truncate">
+        {hoveredTip || 'Interactive Pitch: Hover any zone, carry, pass, pressure cluster, or shot marker to inspect telemetry.'}
+      </span>
+      <span className="text-[10px] uppercase tracking-wider text-[#E11D48] shrink-0">
+        {hoveredTip ? 'LIVE INSPECT' : 'HOVER'}
+      </span>
+    </div>
+    </div>
   );
 }
 
@@ -1081,15 +1148,31 @@ export function PlayerScoutingStudio() {
         <div className={`xl:col-span-7 rounded-xs border overflow-hidden flex flex-col justify-between ${theme.surface}`}>
           <div className="p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="font-serif text-xl">
-                  {primary.name} <span className={`font-sans font-normal text-sm ${theme.muted}`}>· {primary.team}</span>
-                </h3>
-                <p className={`text-xs font-mono tabular-nums mt-0.5 ${theme.muted}`}>
-                  {primary.exactRole} ({primary.position}) · {primary.matches} matches · {primary.minutes} min
-                </p>
+              <div className="flex items-center gap-3 min-w-0">
+                <NationalKitAvatar
+                  player={primary}
+                  size="md"
+                  showMiniPitch
+                  avgPos={activeEventData?.avgPos}
+                />
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl truncate">
+                    {primary.name} <span className={`font-sans font-normal text-sm ${theme.muted}`}>· {primary.team}</span>
+                  </h3>
+                  <p className={`text-xs font-mono tabular-nums mt-0.5 ${theme.muted}`}>
+                    {primary.exactRole} ({primary.position}) · {primary.matches} matches · {primary.minutes} min
+                  </p>
+                </div>
               </div>
 
+              <RoleFitGaugeRing
+                score={verdict.roleFitScore}
+                label={verdict.rolePreset.label}
+                confidence={verdict.sampleConfidence}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1">
                 {(isPrimaryGK
                   ? [
@@ -1601,6 +1684,17 @@ export function PlayerScoutingStudio() {
           </div>
         </div>
       </section>
+
+      {/* Interactive Scouting Quadrant Scatter Plot */}
+      <div className="no-print">
+        <ScoutingQuadrantScatter
+          pool={activePool}
+          primary={primary}
+          compare={compare}
+          isGK={isPrimaryGK}
+          onSelectPlayer={handleSelectPrimary}
+        />
+      </div>
 
       {/* Full 166-Outfield + 29-Goalkeeper Euro 2024 Screener */}
       <div className="no-print">
