@@ -368,7 +368,7 @@ export function CoachLab() {
 
       {/* Optional Quick Manual NordBord + CMJ Entry Form */}
       {showManualNord && (
-        <section className={`p-5 rounded-xs border border-t-2 border-t-[#E11D48] space-y-4 ${theme.surface}`}>
+        <section className={`p-5 border border-t-2 border-t-[#E11D48] space-y-4 ${theme.surface}`}>
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-serif text-base">Log Real Single NordBord &amp; CMJ Screening</h3>
@@ -534,7 +534,7 @@ export function CoachLab() {
 
           {/* 4-Column Real Squad KPI Strip */}
           <section
-            className={`rounded-xs border border-t-2 border-t-[#E11D48] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x tabular-nums ${theme.surface} ${theme.divider}`}
+            className={`border border-t-2 border-t-[#E11D48] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x tabular-nums ${theme.surface} ${theme.divider}`}
           >
             <div className="p-4">
               <div className={`text-[11px] ${theme.muted}`}>Athletes Screened</div>
