@@ -24,7 +24,7 @@ import {
   generateScoutingVerdict
 } from '../utils/scoutingIntelligence.js';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
-import { InstitutionLogo, TabPartnerLogoStrip } from './BrandLogos';
+import { InstitutionLogo } from './BrandLogos';
 
 export function DossierView() {
   const { theme, darkMode, showToast } = usePerformance();
@@ -85,28 +85,24 @@ export function DossierView() {
 
   return (
     <div className="space-y-6">
-      {/* Candidate Header with Circular Profile Photo + FASE Lab Logo */}
+      {/* Candidate Header with Tightly Cropped Circular Profile Photo */}
       <section className={`border border-t-2 border-t-[#E11D48] overflow-hidden ${theme.surface}`}>
-        <div className={`p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6 border-b ${theme.divider}`}>
-          <div className="flex flex-col sm:flex-row items-start gap-5 max-w-3xl">
-            <div className="relative shrink-0">
-              <div className={`w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 ${darkMode ? 'border-[#F4F2EC]/30 bg-[#14181F]' : 'border-[#111318] bg-[#ECE9E1]'}`}>
-                <img
-                  src="./fadhil-profile.jpg"
-                  alt="Fadhil Afif — Applied Sports Scientist & S&C Coach"
-                  className="w-full h-full object-cover object-center"
-                />
-              </div>
+        <div className={`p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b ${theme.divider}`}>
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 max-w-3xl">
+            <div className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-2 shrink-0 ${darkMode ? 'border-[#F4F2EC]/30 bg-[#14181F]' : 'border-[#111318] bg-[#ECE9E1]'}`}>
               <img
-                src="./fase-lab-logo.svg"
-                alt="FASE Lab Logo"
-                className={`w-8 h-8 rounded-full border-2 absolute -bottom-1 -right-1 ${darkMode ? 'border-[#14181F]' : 'border-white'}`}
+                src="./fadhil-profile.jpg"
+                alt="Fadhil Afif — Applied Sports Scientist & S&C Coach"
+                className="w-full h-full object-cover object-center"
               />
             </div>
 
-            <div className="space-y-2 min-w-0">
-              <TabPartnerLogoStrip partners={['statsbomb', 'skillcorner']} darkMode={darkMode} />
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <div className="space-y-2 min-w-0 text-center sm:text-left">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
+                  <img src="./fase-lab-logo.svg" alt="FASE Lab" className="w-3.5 h-3.5 inline-block" />
+                  FASE Lab Creator · Applied Sports Science
+                </span>
                 <span className={`inline-flex items-center gap-1 text-[11px] font-mono ${theme.muted}`}>
                   <MapPin className="w-3 h-3" />
                   Jakarta, Indonesia · Open to International Relocation

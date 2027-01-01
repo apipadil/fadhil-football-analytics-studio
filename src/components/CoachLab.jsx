@@ -26,7 +26,6 @@ import {
 import { usePerformance } from '../context/PerformanceContext';
 import { STOP_REFERRAL_CRITERIA } from '../data/footballData.js';
 import { BiomechanicalHamstringDiagram } from './PlayerVisuals';
-import { TabPartnerLogoStrip } from './BrandLogos';
 import {
   COACH_LAB_CSV_TEMPLATE_HEADER,
   computeBilateralAsymmetry,
@@ -241,15 +240,18 @@ export function CoachLab() {
           darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'
         }`}
       >
-        <div className="space-y-2">
-          <TabPartnerLogoStrip partners={['nordbord']} darkMode={darkMode} />
+        <div>
           <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
+              <span className="w-2 h-2 bg-[#E11D48] inline-block" />
+              Coach Utility · 100% Local Browser Processing
+            </span>
             <span className={`inline-flex items-center gap-1 text-xs font-mono ${theme.muted}`}>
               <Lock className="w-3 h-3" />
               Files never leave your device · Zero dummy data
             </span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl">Coach Lab (CSV Import)</h2>
+          <h2 className="font-serif text-3xl sm:text-4xl mt-1.5">Coach Lab (CSV Import)</h2>
           <p className={`text-sm mt-1.5 max-w-2xl ${theme.muted}`}>
             Private athlete screening tool for Strength &amp; Conditioning coaches. Upload your squad&apos;s real NordBord hamstring &amp; physical testing logs (.csv or .json) to compute live L/R asymmetry, squad averages, and &gt;15% clinical alert flags locally.
           </p>

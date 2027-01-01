@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
-import { TabPartnerLogoStrip } from './BrandLogos';
 import { fetchSkillCornerData, getCachedSkillCornerData } from '../services/skillcornerClient.js';
 
 function getNestedValue(player, section, key) {
@@ -81,6 +80,8 @@ export function SkillCornerLab() {
   const [tableQuery, setTableQuery] = useState('');
   const [sortCol, setSortCol] = useState({ key: 'psv99', section: 'physical', dir: 'desc' });
   const [showAllRows, setShowAllRows] = useState(false);
+  const [activeKpiKey, setActiveKpiKey] = useState('psv99');
+  const [activeZone, setActiveZone] = useState('sprint'); // 'low' | 'hsr' | 'sprint'
 
   useEffect(() => {
     const cached = getCachedSkillCornerData();
@@ -235,39 +236,93 @@ export function SkillCornerLab() {
 
   const kpiCards = [
     {
+      id: 'psv99',
+      section: 'physical',
+      unit: 'km/h',
+      digits: 2,
       label: 'Top Sprint Speed (PSV99)',
       val: `${primary.physical.psv99.toFixed(2)} km/h`,
+      rawA: primary.physical.psv99,
+      rawB: compare.physical.psv99,
       sub: `Top-5 match peak: ${primary.physical.psv99Top5 ?? '—'} km/h`,
       rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'psv99'),
-      accent: true
+      accent: true,
+      coachNote:
+        'Measures ceiling transition & recovery velocity. Players ≥32 km/h stretch high defensive lines and recover transition space faster; monitor weekly >90% max-velocity exposures to protect hamstrings.'
     },
     {
+      id: 'hsrDistM',
+      section: 'physical',
+      unit: 'm',
+      digits: 0,
       label: 'Fast Running (>20 km/h)',
       val: `${Math.round(primary.physical.hsrDistM)} m`,
+      rawA: primary.physical.hsrDistM,
+      rawB: compare.physical.hsrDistM,
       sub: `In poss. ${Math.round(primary.physical.hsrTipM ?? 0)}m · Out of poss. ${Math.round(primary.physical.hsrOtipM ?? 0)}m`,
-      rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'hsrDistM')
+      rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'hsrDistM'),
+      coachNote:
+        'High-Speed Running (>20 km/h) captures repeated intense efforts both attacking and tracking back. Sudden spikes in HSR during 2-match weeks are a primary soft-tissue fatigue driver.'
     },
     {
+      id: 'sprintDistM',
+      section: 'physical',
+      unit: 'm',
+      digits: 0,
       label: 'All-Out Sprinting (>25 km/h)',
       val: `${Math.round(primary.physical.sprintDistM)} m`,
+      rawA: primary.physical.sprintDistM,
+      rawB: compare.physical.sprintDistM,
       sub: `${primary.physical.sprintCount ?? '—'} sprints per match`,
-      rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'sprintDistM')
+      rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'sprintDistM'),
+      coachNote:
+        'All-out sprint volume (>25 km/h) reflects explosive channel runs and recovery chases. Pair high sprint exposure with eccentric hamstring conditioning (NordBord) and adequate MD-2 taper.'
     },
     {
+      id: 'totalDistM',
+      section: 'physical',
+      unit: 'm',
+      digits: 0,
       label: 'Total Ground Covered',
       val: `${(primary.physical.totalDistM / 1000).toFixed(2)} km`,
+      rawA: primary.physical.totalDistM,
+      rawB: compare.physical.totalDistM,
       sub: `${primary.physical.metersPerMin} m/min · ${primary.avgMinutes}m avg`,
-      rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'totalDistM')
+      rank: computeRankInGroup(primary, primaryPosCohort, 'physical', 'totalDistM'),
+      coachNote:
+        'Reflects aerobic match engine and sustained positional work-rate (m/min). Always interpret alongside team possession—lower-possession sides typically accumulate higher total distance.'
     },
     {
+      id: 'runsP30Tip',
+      section: 'offBall',
+      unit: '/30m',
+      digits: 1,
       label: 'Off-Ball Runs / 30m',
       val: primary.offBall ? `${primary.offBall.runsP30Tip.toFixed(1)}` : 'N/A',
+      rawA: primary.offBall?.runsP30Tip ?? null,
+      rawB: compare.offBall?.runsP30Tip ?? null,
       sub: primary.offBall
         ? `${primary.offBall.dangerousP30Tip} threatening · per 30m in poss.`
         : 'Not in off-ball run dataset',
-      rank: primary.offBall ? computeRankInGroup(primary, primaryPosCohort, 'offBall', 'runsP30Tip') : null
+      rank: primary.offBall ? computeRankInGroup(primary, primaryPosCohort, 'offBall', 'runsP30Tip') : null,
+      coachNote:
+        'Counts purposeful off-ball movements per 30 minutes of team possession (runs in behind, overlaps, half-space pulls)—revealing tactical intent that on-ball event data completely misses.'
     }
   ];
+
+  const activeKpi = kpiCards.find((c) => c.id === activeKpiKey) || kpiCards[0];
+  const cohortValues = primaryPosCohort
+    .map((p) => getNestedValue(p, activeKpi.section, activeKpi.id))
+    .filter((v) => typeof v === 'number');
+  const cohortMin = cohortValues.length ? Math.min(...cohortValues) : 0;
+  const cohortMax = cohortValues.length ? Math.max(...cohortValues) : 1;
+  const cohortAvg = cohortValues.length
+    ? cohortValues.reduce((s, v) => s + v, 0) / cohortValues.length
+    : 0;
+  const toTrackPct = (val) => {
+    if (typeof val !== 'number' || cohortMax <= cohortMin) return 50;
+    return Math.max(2, Math.min(98, ((val - cohortMin) / (cohortMax - cohortMin)) * 100));
+  };
 
   // Plain-English Physical & Off-Ball comparison summary for coaches & general readers
   const physicalPlainRead = (() => {
@@ -304,14 +359,17 @@ export function SkillCornerLab() {
     <div className="space-y-6">
       {/* Editorial Header */}
       <div className={`pb-5 border-b-2 flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
-        <div className="space-y-2">
-          <TabPartnerLogoStrip partners={['skillcorner', 'aleague']} darkMode={darkMode} />
+        <div>
           <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
+              <span className="w-2 h-2 bg-[#E11D48] inline-block" />
+              {meta.source} · {meta.competition} {meta.season}
+            </span>
             <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>
               {meta.playerProfiles} player-role profiles · {meta.teamsCount} clubs · Broadcast Tracking
             </span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl">Physical &amp; Off-Ball Tracking</h2>
+          <h2 className="font-serif text-3xl sm:text-4xl mt-1.5">Physical &amp; Off-Ball Tracking</h2>
           <p className={`text-sm mt-1.5 max-w-2xl ${theme.muted}`}>
             Broadcast camera tracking of top sprint speed, fast running, and movement without the ball — showing the physical work event data cannot see.
           </p>
@@ -372,18 +430,104 @@ export function SkillCornerLab() {
         </div>
       </div>
 
-      {/* 5-Column Physical & Off-Ball KPI Strip */}
-      <section className={`border border-t-2 border-t-[#E11D48] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
-        {kpiCards.map((c) => (
-          <div key={c.label} className="p-4 space-y-1">
-            <div className={`text-[11px] font-medium ${theme.muted}`}>{c.label}</div>
-            <div className={`font-mono text-xl font-semibold ${c.accent ? theme.goldText : ''}`}>{c.val}</div>
-            <div className={`text-[11px] font-mono ${theme.mutedStrong}`}>
-              {c.rank ? `Rank #${c.rank.rank} of ${c.rank.total} ${primary.position}` : '—'}
+      {/* Interactive 5-Column Physical & Off-Ball KPI Strip (Click any metric to inspect cohort range) */}
+      <section className={`border border-t-2 border-t-[#E11D48] overflow-hidden ${theme.surface}`}>
+        <div className={`grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x tabular-nums ${theme.divider}`}>
+          {kpiCards.map((c) => {
+            const isSelected = c.id === activeKpi.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setActiveKpiKey(c.id)}
+                className={`p-4 space-y-1 text-left transition-colors ${
+                  isSelected
+                    ? `${theme.surfaceElevated} ring-1 ring-inset ring-[#E11D48]/60`
+                    : theme.hover
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className={`text-[11px] font-medium ${isSelected ? 'text-[#E11D48]' : theme.muted}`}>
+                    {c.label}
+                  </span>
+                  {isSelected && (
+                    <span className="text-[9px] font-mono uppercase tracking-wider px-1 py-0.5 bg-[#E11D48] text-white">
+                      ACTIVE
+                    </span>
+                  )}
+                </div>
+                <div className={`font-mono text-xl font-semibold ${isSelected || c.accent ? theme.goldText : ''}`}>{c.val}</div>
+                <div className={`text-[11px] font-mono ${theme.mutedStrong}`}>
+                  {c.rank ? `Rank #${c.rank.rank} of ${c.rank.total} ${primary.position}` : '—'}
+                </div>
+                <div className={`text-[10px] font-mono ${theme.muted}`}>{c.sub}</div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Interactive Cohort Range & Coach Interpretation Bar */}
+        <div className={`px-5 py-4 border-t space-y-3 ${theme.divider} ${theme.surfaceSubtle}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-semibold">
+              {activeKpi.label} — Position Benchmark ({primary.position} Cohort · n = {cohortValues.length})
             </div>
-            <div className={`text-[10px] font-mono ${theme.muted}`}>{c.sub}</div>
+            {typeof activeKpi.rawA === 'number' && typeof activeKpi.rawB === 'number' && (
+              <div className="font-mono text-xs tabular-nums flex items-center gap-2">
+                <span style={{ color: theme.accentHex }} className="font-semibold">
+                  {primary.name}: {activeKpi.rawA.toFixed(activeKpi.digits)} {activeKpi.unit}
+                </span>
+                <span className={theme.muted}>vs</span>
+                <span style={{ color: theme.compareHex }} className="font-semibold">
+                  {compare.name}: {activeKpi.rawB.toFixed(activeKpi.digits)} {activeKpi.unit}
+                </span>
+                <span className={`px-1.5 py-0.5 border text-[10px] ${theme.tag}`}>
+                  Δ {activeKpi.rawA - activeKpi.rawB >= 0 ? '+' : ''}
+                  {(activeKpi.rawA - activeKpi.rawB).toFixed(activeKpi.digits)} {activeKpi.unit}
+                </span>
+              </div>
+            )}
           </div>
-        ))}
+
+          {/* Interactive Position Distribution Track */}
+          {cohortValues.length >= 2 && typeof activeKpi.rawA === 'number' && (
+            <div className="space-y-1.5 pt-1">
+              <div className="relative h-6 flex items-center">
+                <div className={`w-full h-2 ${darkMode ? 'bg-white/10' : 'bg-black/10'}`} />
+                {/* Position Average Marker */}
+                <div
+                  className="absolute top-0.5 bottom-0.5 w-0.5 bg-[#94A3B8]"
+                  style={{ left: `${toTrackPct(cohortAvg)}%` }}
+                  title={`${primary.position} Avg: ${cohortAvg.toFixed(activeKpi.digits)} ${activeKpi.unit}`}
+                />
+                {/* Compare B Pin */}
+                {typeof activeKpi.rawB === 'number' && (
+                  <div
+                    className="absolute -translate-x-1/2 w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm"
+                    style={{ left: `${toTrackPct(activeKpi.rawB)}%`, backgroundColor: theme.compareHex }}
+                    title={`${compare.name}: ${activeKpi.rawB.toFixed(activeKpi.digits)} ${activeKpi.unit}`}
+                  />
+                )}
+                {/* Primary A Pin */}
+                <div
+                  className="absolute -translate-x-1/2 w-4 h-4 rounded-full border-2 border-white shadow-sm"
+                  style={{ left: `${toTrackPct(activeKpi.rawA)}%`, backgroundColor: theme.accentHex }}
+                  title={`${primary.name}: ${activeKpi.rawA.toFixed(activeKpi.digits)} ${activeKpi.unit}`}
+                />
+              </div>
+              <div className={`flex items-center justify-between text-[10px] font-mono tabular-nums ${theme.muted}`}>
+                <span>Min: {cohortMin.toFixed(activeKpi.digits)} {activeKpi.unit}</span>
+                <span>{primary.position} Avg: {cohortAvg.toFixed(activeKpi.digits)} {activeKpi.unit}</span>
+                <span>Max: {cohortMax.toFixed(activeKpi.digits)} {activeKpi.unit}</span>
+              </div>
+            </div>
+          )}
+
+          <p className={`text-xs leading-relaxed ${theme.mutedStrong}`}>
+            <strong className="text-[#E11D48] font-mono uppercase text-[10px] mr-1.5">Coach Read:</strong>
+            {activeKpi.coachNote}
+          </p>
+        </div>
       </section>
 
       {/* Interactive Speedometer Arc Gauges & Running Intensity Zone Telemetry */}
@@ -395,9 +539,24 @@ export function SkillCornerLab() {
             </div>
             <h3 className="font-serif text-xl mt-0.5">Peak Sprint Velocity (PSV99) &amp; Running Split</h3>
           </div>
-          <span className={`text-[11px] font-mono ${theme.muted}`}>
-            Ceiling benchmark: 35.0 km/h · Broadcast optical tracking
-          </span>
+          <div className="flex flex-wrap items-center gap-1">
+            {[
+              { id: 'low', label: '<20 km/h Aerobic' },
+              { id: 'hsr', label: '20–25 km/h HSR' },
+              { id: 'sprint', label: '>25 km/h Sprint' }
+            ].map((z) => (
+              <button
+                key={z.id}
+                type="button"
+                onClick={() => setActiveZone(z.id)}
+                className={`px-2 py-1 rounded-xs border text-[10px] font-mono transition-colors ${
+                  activeZone === z.id ? theme.goldButton : `${theme.surfaceSubtle} ${theme.hover} ${theme.muted}`
+                }`}
+              >
+                {z.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -485,25 +644,36 @@ export function SkillCornerLab() {
                       {(total / 1000).toFixed(2)} km · {p.physical.metersPerMin} m/min
                     </span>
                   </div>
-                  <div className="h-3 w-full flex overflow-hidden border border-black/10 dark:border-white/10">
+                  <div className="h-3.5 w-full flex overflow-hidden border border-black/10 dark:border-white/10">
                     <div
-                      style={{ width: `${lowPct}%` }}
-                      className={darkMode ? 'bg-[#2B3446]' : 'bg-[#D6D2C7]'}
-                      title={`Low–Moderate (<20 km/h): ${Math.round(lowMod)}m`}
+                      onClick={() => setActiveZone('low')}
+                      style={{ width: `${lowPct}%`, opacity: activeZone === 'low' ? 1 : 0.45 }}
+                      className={`cursor-pointer transition-opacity ${darkMode ? 'bg-[#3B4861]' : 'bg-[#B8B4A8]'}`}
+                      title={`Low–Moderate (<20 km/h): ${Math.round(lowMod)}m (${lowPct.toFixed(1)}%)`}
                     />
                     <div
-                      style={{ width: `${hsrPct}%`, backgroundColor: '#D4A259' }}
-                      title={`High-Speed Running (20–25 km/h): ${Math.round(hsrOnly)}m`}
+                      onClick={() => setActiveZone('hsr')}
+                      style={{ width: `${hsrPct}%`, backgroundColor: '#D4A259', opacity: activeZone === 'hsr' ? 1 : 0.45 }}
+                      className="cursor-pointer transition-opacity"
+                      title={`High-Speed Running (20–25 km/h): ${Math.round(hsrOnly)}m (${hsrPct.toFixed(1)}%)`}
                     />
                     <div
-                      style={{ width: `${sprintPct}%`, backgroundColor: '#E11D48' }}
-                      title={`All-Out Sprint (>25 km/h): ${Math.round(sprint)}m`}
+                      onClick={() => setActiveZone('sprint')}
+                      style={{ width: `${sprintPct}%`, backgroundColor: '#E11D48', opacity: activeZone === 'sprint' ? 1 : 0.45 }}
+                      className="cursor-pointer transition-opacity"
+                      title={`All-Out Sprint (>25 km/h): ${Math.round(sprint)}m (${sprintPct.toFixed(1)}%)`}
                     />
                   </div>
                   <div className={`flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono tabular-nums ${theme.muted}`}>
-                    <span>&lt;20 km/h: {Math.round(lowMod)}m</span>
-                    <span className="text-[#D4A259] font-semibold">20–25 km/h: {Math.round(hsrOnly)}m</span>
-                    <span className="text-[#E11D48] font-semibold">&gt;25 km/h: {Math.round(sprint)}m</span>
+                    <span className={activeZone === 'low' ? 'font-bold text-current underline' : ''}>
+                      &lt;20 km/h: {Math.round(lowMod)}m ({lowPct.toFixed(1)}%)
+                    </span>
+                    <span className={`text-[#D4A259] ${activeZone === 'hsr' ? 'font-bold underline' : 'font-semibold'}`}>
+                      20–25 km/h: {Math.round(hsrOnly)}m ({hsrPct.toFixed(1)}%)
+                    </span>
+                    <span className={`text-[#E11D48] ${activeZone === 'sprint' ? 'font-bold underline' : 'font-semibold'}`}>
+                      &gt;25 km/h: {Math.round(sprint)}m ({sprintPct.toFixed(1)}%)
+                    </span>
                   </div>
                 </div>
               );
