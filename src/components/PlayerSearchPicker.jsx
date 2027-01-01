@@ -17,6 +17,7 @@ export function PlayerSearchPicker({
   placeholder = 'Search player, team, or role...',
   compact = false,
   align = 'left',
+  dropdownClassName = '',
   ariaLabel
 }) {
   const { theme, darkMode } = usePerformance();
@@ -158,7 +159,9 @@ export function PlayerSearchPicker({
 
       {open && (
         <div
-          className={`absolute z-50 mt-1.5 w-full min-w-[300px] sm:min-w-[360px] max-w-[440px] rounded-xs border shadow-sm overflow-hidden ${
+          className={`absolute z-50 mt-1.5 w-full rounded-xs border shadow-sm overflow-hidden ${
+            dropdownClassName || 'min-w-[300px] sm:min-w-[360px] max-w-[440px]'
+          } ${
             align === 'right' ? 'right-0' : 'left-0'
           } ${theme.surface}`}
         >

@@ -194,7 +194,7 @@ export const CANDIDATE_PROFILE = {
   experience: [
     {
       role: 'Assisted Stretching & Mobility Trainer (Founding Trainer)',
-      org: 'StretchKu (PT StretchKu Gerak Lentur) · Jakarta',
+      org: 'Stretchku (PT Stretchku Gerak Lentur) · Jakarta',
       period: 'Oct 2026 – Present',
       points: [
         'Authored standardized Full-Body Assisted Stretching protocols, bilateral before/after mobility tracking (Apley Scratch, Sit-and-Reach), and non-diagnostic clinical stop-and-referral SOPs.'

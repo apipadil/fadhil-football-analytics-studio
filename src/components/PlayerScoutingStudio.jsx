@@ -520,7 +520,14 @@ function RealStatsBombPitch({ eventData, layer, darkMode, accentHex, compareHex 
 }
 
 export function PlayerScoutingStudio() {
-  const { theme, darkMode, navigateTo, showToast } = usePerformance();
+  const {
+    theme,
+    darkMode,
+    navigateTo,
+    showToast,
+    selectedAthleteId,
+    setSelectedAthleteId
+  } = usePerformance();
   const realPlayers = statsbombData.players;
   const screenerPlayers = statsbombData.screenerPlayers || [];
   const goalkeepers = statsbombData.goalkeepers || [];
@@ -534,7 +541,12 @@ export function PlayerScoutingStudio() {
   const defaultPrimaryId = realPlayers[6]?.id || allPlayers[0]?.id;
   const defaultCompareId = realPlayers[7]?.id || allPlayers[1]?.id;
 
-  const [primaryId, setPrimaryId] = useState(defaultPrimaryId);
+  const initialPrimaryId = useMemo(() => {
+    const resolved = resolveComparisonPlayer(selectedAthleteId, realPlayers, screenerPlayers, goalkeepers);
+    return resolved?.id || defaultPrimaryId;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const [primaryId, setPrimaryId] = useState(initialPrimaryId);
   const [compareId, setCompareId] = useState(defaultCompareId);
   const [pitchLayer, setPitchLayer] = useState('progression');
   const [copiedSummary, setCopiedSummary] = useState(false);
@@ -566,6 +578,14 @@ export function PlayerScoutingStudio() {
     }
     return goalkeepers.find((g) => g.id !== excludeId)?.id || excludeId;
   };
+
+  useEffect(() => {
+    if (!selectedAthleteId || selectedAthleteId === primaryId) return;
+    const resolved = resolveComparisonPlayer(selectedAthleteId, realPlayers, screenerPlayers, goalkeepers);
+    if (!resolved) return;
+    setPrimaryId(resolved.id);
+    setVerdictRoleId(null);
+  }, [selectedAthleteId, primaryId, realPlayers, screenerPlayers, goalkeepers]);
 
   useEffect(() => {
     const gkLayers = ['distribution', 'gkActions', 'sweeper', 'heatmap'];
@@ -657,6 +677,7 @@ export function PlayerScoutingStudio() {
   const handleSelectPrimary = (nextId) => {
     const nextPlayer = resolveComparisonPlayer(nextId, realPlayers, screenerPlayers, goalkeepers);
     setPrimaryId(nextId);
+    setSelectedAthleteId(nextId);
     setVerdictRoleId(null);
     if (nextPlayer?.position === 'GK') {
       if (compare.position !== 'GK' || compare.id === nextId) {
@@ -677,6 +698,7 @@ export function PlayerScoutingStudio() {
       if (chosen.position === 'GK') {
         const peerId = pickDefaultPeerGK(chosen.id);
         setPrimaryId(peerId);
+        setSelectedAthleteId(peerId);
         setCompareId(chosen.id);
         setVerdictRoleId(null);
         const peer = goalkeepers.find((g) => g.id === peerId);
@@ -684,6 +706,7 @@ export function PlayerScoutingStudio() {
       } else {
         const nextPrimaryId = defaultPrimaryId === chosen.id ? defaultCompareId : defaultPrimaryId;
         setPrimaryId(nextPrimaryId);
+        setSelectedAthleteId(nextPrimaryId);
         setCompareId(chosen.id);
         setVerdictRoleId(null);
         showToast(`Switched to Outfield comparison with ${chosen.name} (${chosen.team}, ${chosen.position}).`, 'info');
@@ -697,6 +720,7 @@ export function PlayerScoutingStudio() {
     if (!canSwap) return;
     const prevPrimary = primary.id;
     setPrimaryId(compare.id);
+    setSelectedAthleteId(compare.id);
     setCompareId(prevPrimary);
     setVerdictRoleId(null);
     showToast(`Swapped Target (A) and Comparison (B): ${compare.name} vs ${primary.name}.`, 'info');
@@ -756,12 +780,15 @@ export function PlayerScoutingStudio() {
       if (chosen.position === 'GK') {
         const peerId = pickDefaultPeerGK(chosen.id);
         setPrimaryId(chosen.id);
+        setSelectedAthleteId(chosen.id);
         setCompareId(peerId);
         setVerdictRoleId(null);
         const peer = goalkeepers.find((g) => g.id === peerId);
         showToast(`Switched to Goalkeeper view: ${chosen.name} vs ${peer?.name || 'GK peer'}.`, 'info');
       } else {
-        setPrimaryId(defaultPrimaryId === chosen.id ? defaultCompareId : defaultPrimaryId);
+        const nextPrimaryId = defaultPrimaryId === chosen.id ? defaultCompareId : defaultPrimaryId;
+        setPrimaryId(nextPrimaryId);
+        setSelectedAthleteId(nextPrimaryId);
         setCompareId(chosen.id);
         setVerdictRoleId(null);
         showToast(`Switched to Outfield view with ${chosen.name} (${chosen.team}, ${chosen.position}).`, 'info');
@@ -953,7 +980,7 @@ export function PlayerScoutingStudio() {
 
       {/* Collapsible Coach Metric Glossary */}
       {showGlossary && (
-        <section className={`rounded-xs border border-t-2 border-t-[#E11D48] p-5 space-y-3 no-print ${theme.surface}`}>
+        <section className={`border border-t-2 border-t-[#E11D48] p-5 space-y-3 no-print ${theme.surface}`}>
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="opta-kicker text-[#E11D48]">Coach &amp; Analyst Reference</div>

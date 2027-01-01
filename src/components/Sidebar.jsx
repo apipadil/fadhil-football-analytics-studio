@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { GITHUB_REPO_URL } from '../data/footballData.js';
+import { PlayerSearchPicker } from './PlayerSearchPicker';
 
 export function Sidebar({ mobileOpen, setMobileOpen }) {
   const {
@@ -30,7 +31,9 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
     setCopilotOpen,
     setSettingsOpen,
     setAddModalOpen,
+    allRealPlayers,
     selectedAthleteId,
+    setSelectedAthleteId,
     activePlayer,
     testResults,
     nordbordRecords
@@ -151,15 +154,11 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
             </button>
           </div>
 
-          {/* Selected Player Summary */}
-          <div className={`pb-4 border-b space-y-1.5 ${theme.divider}`}>
+          {/* Selected Player Switcher */}
+          <div className={`pb-4 border-b space-y-2 ${theme.divider}`}>
             <div className="flex items-center justify-between text-[11px]">
               <span className={theme.muted}>Selected Player</span>
-              <span className={`font-mono font-medium ${theme.goldText}`}>{activePlayer?.position || '—'}</span>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-mono text-sm font-semibold truncate">{activePlayer?.shortName || activePlayer?.name || selectedAthleteId}</span>
-              <span className={`font-mono text-xs tabular-nums shrink-0 ${theme.mutedStrong}`}>
+              <span className={`font-mono text-[11px] tabular-nums ${theme.mutedStrong}`}>
                 {activePlayer?.position === 'GK' && typeof activePlayer?.metrics?.savePct === 'number'
                   ? `${activePlayer.metrics.savePct.toFixed(1)}% Sv`
                   : typeof activePlayer?.metrics?.xTPer90 === 'number'
@@ -167,8 +166,24 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
                     : 'Local Lab'}
               </span>
             </div>
-            <div className={`text-[11px] truncate ${theme.muted}`}>
-              {activePlayer?.team || '100% Real Data Mode'}
+            <PlayerSearchPicker
+              players={allRealPlayers}
+              value={selectedAthleteId}
+              onChange={(nextId) => setSelectedAthleteId(nextId)}
+              compact
+              placeholder="Search player, team, pos..."
+              dropdownClassName="w-full min-w-0 max-w-none"
+              ariaLabel="Change selected player"
+            />
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className={`truncate ${theme.muted}`}>
+                {activePlayer?.team || '100% Real Data Mode'}
+              </span>
+              {activePlayer?.position && (
+                <span className={`font-mono font-medium shrink-0 ${theme.goldText}`}>
+                  {activePlayer.position}
+                </span>
+              )}
             </div>
           </div>
 
