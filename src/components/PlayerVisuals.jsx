@@ -14,9 +14,10 @@ import {
 import { Crosshair, ShieldAlert, ShieldCheck, Activity } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import playerPortraits from '../data/playerPortraits.json';
+import aleaguePortraits from '../data/aleaguePortraits.json';
 
 export function getPlayerPortraitUrl(playerId) {
-  return (playerId && playerPortraits[playerId]) || null;
+  return (playerId && (playerPortraits[playerId] || aleaguePortraits[playerId])) || null;
 }
 
 /**

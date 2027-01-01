@@ -29,28 +29,28 @@ export function getThemeTokens(darkMode) {
 
   return {
     isDark: false,
-    page: 'bg-[#F7F5F0] text-[#111318]',
-    rail: 'bg-[#F0EDE5] border-[#D8D4C9]',
-    surface: 'bg-[#FFFFFF] border-[#DDD9CE]',
-    surfaceElevated: 'bg-[#FBF9F4] border-[#CFCAC0]',
-    surfaceSubtle: 'bg-[#F3F0E8] border-[#DFDBD0]',
-    muted: 'text-[#5A6270]',
-    mutedStrong: 'text-[#282E38]',
+    page: 'bg-[#EFECE4] text-[#0F172A]',
+    rail: 'bg-[#E5E0D5] border-[#C9C2B3]',
+    surface: 'bg-[#FFFFFF] border-[#CFC9BC] shadow-[0_1px_3px_rgba(15,23,42,0.06)]',
+    surfaceElevated: 'bg-[#FFFDF9] border-[#B8B0A0] shadow-[0_2px_6px_rgba(15,23,42,0.08)]',
+    surfaceSubtle: 'bg-[#F6F3EC] border-[#D8D2C5]',
+    muted: 'text-[#4B5563]',
+    mutedStrong: 'text-[#1E293B]',
     input:
-      'bg-[#FFFFFF] border-[#CFCAC0] text-[#111318] placeholder:text-[#848C99] focus:border-[#E11D48]',
-    hover: 'hover:bg-[#EAE6DC]',
+      'bg-[#FFFFFF] border-[#C2BBAE] text-[#0F172A] placeholder:text-[#6B7280] focus:border-[#E11D48]',
+    hover: 'hover:bg-[#EAE5DA]',
     accentHex: '#E11D48',
     compareHex: '#0F62FE',
     positiveHex: '#059669',
     goldText: 'text-[#BE123C]',
-    goldBg: 'bg-[#E11D48]/8 border-[#E11D48]/35 text-[#BE123C]',
-    goldButton: 'bg-[#111318] hover:bg-[#262B36] text-[#F7F5F0] border-[#111318]',
-    tag: 'bg-[#F3F0E8] border-[#D5D0C4] text-[#3B4250]',
-    divider: 'border-[#DFDBD0]',
-    gridStroke: 'rgba(17,19,24,0.09)',
-    tickColor: '#5A6270',
+    goldBg: 'bg-[#FFF1F2] border-[#FDA4AF] text-[#BE123C]',
+    goldButton: 'bg-[#E11D48] hover:bg-[#BE123C] text-[#FFFFFF] border-[#E11D48] shadow-xs',
+    tag: 'bg-[#F6F3EC] border-[#CFC9BC] text-[#334155]',
+    divider: 'border-[#D8D2C5]',
+    gridStroke: 'rgba(15,23,42,0.09)',
+    tickColor: '#4B5563',
     tooltipBg: '#FFFFFF',
-    tooltipBorder: '#CFCAC0'
+    tooltipBorder: '#C2BBAE'
   };
 }
 

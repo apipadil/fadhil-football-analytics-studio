@@ -95,7 +95,7 @@ input[type="range"] {
 
 @page {
   size: A4 portrait;
-  margin: 10mm;
+  margin: 11mm;
 }
 
 @media print {
@@ -106,13 +106,17 @@ input[type="range"] {
     display: none !important;
   }
 
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   html,
   body {
-    background: #ffffff !important;
-    color: #111318 !important;
-    font-size: 11px !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    background: #F6F3EC !important;
+    color: #0F172A !important;
+    font-size: 10.5px !important;
+    line-height: 1.42 !important;
   }
 
   main {
@@ -122,16 +126,41 @@ input[type="range"] {
     padding: 0 !important;
   }
 
+  main::before {
+    content: "FASE LAB  ·  APPLIED SPORTS SCIENCE & FOOTBALL ANALYTICS  ·  apipadil.github.io/fadhil-football-analytics-studio";
+    display: block;
+    background: #11151E !important;
+    color: #F4F2EC !important;
+    font-family: var(--font-data);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding: 7px 12px;
+    margin-bottom: 12px;
+    border-bottom: 3px solid #E11D48 !important;
+  }
+
   section,
   .print-keep {
     break-inside: avoid;
     page-break-inside: avoid;
-    background: #ffffff !important;
-    color: #111318 !important;
-    border-color: #d1d5db !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #CFC9BC !important;
+    box-shadow: none !important;
+    margin-bottom: 10px !important;
+  }
+
+  h1, h2, h3 {
+    color: #0F172A !important;
+  }
+
+  svg {
+    max-width: 100% !important;
+    height: auto !important;
   }
 
   table {
-    font-size: 10px !important;
+    font-size: 9.5px !important;
   }
 }

@@ -1,16 +1,23 @@
 import React, { useState } from 'react';
 
 /**
- * Official Institution Logos (local downloaded assets in public/logos/ with crisp SVG fallback).
+ * Official Institution Logos (local bundled assets in public/logos/ with crisp SVG fallback).
  */
 const INSTITUTION_CONFIG = {
   stretchku: {
     name: 'Stretchku',
+    // Exact vector reproduction of Stretchku's official black circle + white arch + upper-right dot logo
     renderSvg: () => (
-      <svg viewBox="0 0 40 40" className="w-full h-full">
-        <rect width="40" height="40" rx="8" fill="#111318" />
-        <path d="M 9 25 Q 20 12 31 25" fill="none" stroke="#FFFFFF" strokeWidth="3.4" strokeLinecap="round" />
-        <circle cx="20" cy="14" r="2.6" fill="#FFFFFF" />
+      <svg viewBox="0 0 44 44" className="w-full h-full">
+        <circle cx="22" cy="22" r="21" fill="#0B0B0C" />
+        <path
+          d="M 10.5 29.5 Q 20.5 14 31.5 29.5"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="4.6"
+          strokeLinecap="butt"
+        />
+        <circle cx="31.2" cy="14.5" r="3.1" fill="#FFFFFF" />
       </svg>
     )
   },
@@ -31,6 +38,7 @@ const INSTITUTION_CONFIG = {
   },
   xgc: {
     name: 'XGC Elite Basketball',
+    imgUrl: './logos/xgc.png',
     renderSvg: () => (
       <svg viewBox="0 0 40 40" className="w-full h-full">
         <rect width="40" height="40" rx="8" fill="#1E1B24" />
@@ -91,7 +99,7 @@ const INSTITUTION_CONFIG = {
   }
 };
 
-export function InstitutionLogo({ id, size = 40, darkMode = false }) {
+export function InstitutionLogo({ id, size = 42, darkMode = false }) {
   const [imgErr, setImgErr] = useState(false);
   const cfg = INSTITUTION_CONFIG[id];
   if (!cfg) return null;
@@ -99,7 +107,7 @@ export function InstitutionLogo({ id, size = 40, darkMode = false }) {
   return (
     <div
       className={`shrink-0 rounded-md overflow-hidden border flex items-center justify-center ${
-        darkMode ? 'border-[#2C3344] bg-white' : 'border-[#D5D0C4] bg-white'
+        darkMode ? 'border-[#2C3344] bg-white' : 'border-[#CFC9BC] bg-white'
       }`}
       style={{ width: size, height: size }}
       title={cfg.name}
@@ -110,10 +118,10 @@ export function InstitutionLogo({ id, size = 40, darkMode = false }) {
           alt={cfg.name}
           loading="lazy"
           onError={() => setImgErr(true)}
-          className="w-full h-full object-contain p-1"
+          className="w-full h-full object-contain p-0.5"
         />
       ) : (
-        cfg.renderSvg()
+        <div className="w-full h-full p-0.5">{cfg.renderSvg()}</div>
       )}
     </div>
   );

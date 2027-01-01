@@ -69,7 +69,7 @@ function StudioShell() {
   }, [setCopilotOpen]);
 
   return (
-    <div className={`min-h-screen w-full transition-colors duration-200 flex flex-col lg:flex-row overflow-x-hidden ${theme.page}`}>
+    <div className={`min-h-screen w-full transition-colors duration-200 flex flex-col lg:flex-row overflow-x-clip ${theme.page}`}>
       {toast && (
         <div
           className={`fixed top-4 right-4 z-[60] max-w-sm flex items-center gap-2.5 px-3.5 py-2.5 rounded-xs border text-xs font-medium ${

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
+import { NationalKitAvatar } from './PlayerVisuals';
 import { fetchSkillCornerData, getCachedSkillCornerData } from '../services/skillcornerClient.js';
 
 function getNestedValue(player, section, key) {
@@ -572,10 +573,13 @@ export function SkillCornerLab() {
               const dashOff = arcLen * (1 - pct);
               return (
                 <div key={`${tag}-${p.id}`} className={`p-3.5 border flex flex-col items-center text-center ${theme.surfaceSubtle}`}>
-                  <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color }}>
-                    {tag} · {p.position}
-                  </span>
-                  <svg viewBox="0 0 120 74" className="w-full max-w-[140px] h-auto mt-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <NationalKitAvatar player={p} size="sm" />
+                    <span className="text-[10px] font-mono uppercase tracking-wider font-semibold" style={{ color }}>
+                      {tag} · {p.position}
+                    </span>
+                  </div>
+                  <svg viewBox="0 0 120 74" className="w-full max-w-[140px] h-auto">
                     <path
                       d="M 14 62 A 46 46 0 0 1 106 62"
                       fill="none"
