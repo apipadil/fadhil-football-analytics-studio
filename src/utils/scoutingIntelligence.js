@@ -64,6 +64,22 @@ export const ROLE_PRESETS = [
       pressResistPct: 0.12
     }
   },
+  {
+    id: 'wide_covering_cb',
+    label: 'Wide / Covering CB',
+    shortLabel: 'Covering CB',
+    positionGroup: 'CB',
+    positions: ['CB'],
+    description: 'Sweeping wide channels behind a high defensive line with progressive carrying, recovery defending, and calm ball security.',
+    deployment: 'back-three outer CB or high-line recovery defender covering wide transition space',
+    weights: {
+      defActionsPer90: 0.28,
+      progCarriesPer90: 0.22,
+      passPct: 0.20,
+      pressResistPct: 0.16,
+      xTPer90: 0.14
+    }
+  },
 
   // Full-Back / Wing-Back (FB)
   {
@@ -80,6 +96,22 @@ export const ROLE_PRESETS = [
       boxEntriesPer90: 0.20,
       xAPer90: 0.18,
       keyPassesPer90: 0.14
+    }
+  },
+  {
+    id: 'overlapping_traditional_fb',
+    label: 'Overlapping Full-Back',
+    shortLabel: 'Overlapping FB',
+    positionGroup: 'FB',
+    positions: ['FB'],
+    description: 'Balanced two-way full-back pairing reliable flank defending with progressive wide passing and final-third crossing supply.',
+    deployment: 'back-four flank balance combining defensive solidity with timed overlapping support',
+    weights: {
+      progPassesPer90: 0.24,
+      defActionsPer90: 0.24,
+      xTPer90: 0.20,
+      xAPer90: 0.18,
+      passPct: 0.14
     }
   },
   {
@@ -115,10 +147,26 @@ export const ROLE_PRESETS = [
     }
   },
 
-  // Central Midfield (CM)
+  // Central & Defensive Midfield (CDM / CM)
+  {
+    id: 'deep_lying_playmaker',
+    label: 'CDM — Deep-Lying Playmaker (Regista)',
+    shortLabel: 'Deep-Lying Playmaker',
+    positionGroup: 'CM',
+    positions: ['CM'],
+    description: 'Dictating tempo from deep central zones through high-volume progressive passing, line-breaking threat, and press-resistant distribution.',
+    deployment: 'deep #6 playmaker orchestrating first- and second-phase build-up from the base of midfield',
+    weights: {
+      progPassesPer90: 0.30,
+      passPct: 0.25,
+      xTPer90: 0.22,
+      pressResistPct: 0.15,
+      defActionsPer90: 0.08
+    }
+  },
   {
     id: 'press_resistant_6',
-    label: 'Press-Resistant #6',
+    label: 'CDM — Press-Resistant #6',
     shortLabel: 'Press-Resistant #6',
     positionGroup: 'CM',
     positions: ['CM'],
@@ -134,7 +182,7 @@ export const ROLE_PRESETS = [
   },
   {
     id: 'ball_winning_6',
-    label: 'Ball-Winning #6 (Destroyer)',
+    label: 'CDM — Ball-Winning #6 (Destroyer)',
     shortLabel: 'Ball-Winning #6',
     positionGroup: 'CM',
     positions: ['CM'],
@@ -150,7 +198,7 @@ export const ROLE_PRESETS = [
   },
   {
     id: 'box_to_box_progressor',
-    label: 'Box-to-Box #8',
+    label: 'CM — Box-to-Box #8',
     shortLabel: 'Box-to-Box #8',
     positionGroup: 'CM',
     positions: ['CM'],
@@ -164,12 +212,44 @@ export const ROLE_PRESETS = [
       boxEntriesPer90: 0.16
     }
   },
+  {
+    id: 'mezzala_8',
+    label: 'CM — Mezzala (Half-Space #8)',
+    shortLabel: 'Mezzala #8',
+    positionGroup: 'CM',
+    positions: ['CM'],
+    description: 'Operating in the left/right half-spaces to carry into the box, combine with wingers, and supply final-third key passes.',
+    deployment: 'half-space interior #8 attacking pockets between opposition full-back and center-back',
+    weights: {
+      xTPer90: 0.25,
+      progCarriesPer90: 0.22,
+      boxEntriesPer90: 0.20,
+      xAPer90: 0.18,
+      keyPassesPer90: 0.15
+    }
+  },
+  {
+    id: 'tempo_controller_cm',
+    label: 'CM — Tempo Controller',
+    shortLabel: 'Tempo Controller',
+    positionGroup: 'CM',
+    positions: ['CM'],
+    description: 'Ultra-clean circulation, elite press resistance, and structured vertical progression to sustain territorial control.',
+    deployment: 'possession-dominant central midfielder stabilizing rhythm and recycling attacks cleanly',
+    weights: {
+      passPct: 0.30,
+      pressResistPct: 0.28,
+      progPassesPer90: 0.22,
+      xTPer90: 0.12,
+      counterpressPer90: 0.08
+    }
+  },
 
-  // Winger & Attacking Midfielder (W)
+  // Attacking Midfielder (CAM) & Winger (W)
   {
     id: 'advanced_playmaker',
-    label: 'Advanced Playmaker (#10)',
-    shortLabel: 'Playmaker #10',
+    label: 'CAM — Classic #10 (Playmaker)',
+    shortLabel: 'CAM #10',
     positionGroup: 'W',
     positions: ['W'],
     description: 'Between-the-lines chance creation (xA & key passes), final-third incision, progressive passing, and tight-space composure.',
@@ -183,8 +263,24 @@ export const ROLE_PRESETS = [
     }
   },
   {
+    id: 'shadow_striker_10',
+    label: 'CAM — Shadow Striker / Second Striker',
+    shortLabel: 'Shadow Striker',
+    positionGroup: 'W',
+    positions: ['W'],
+    description: 'Goal-first #10 crashing the penalty box behind the striker with high open-play shot quality and vertical box entries.',
+    deployment: 'advanced #10 arriving late into the box as a secondary goalscorer off the #9',
+    weights: {
+      npXGPer90: 0.30,
+      boxEntriesPer90: 0.24,
+      xTPer90: 0.20,
+      xAPer90: 0.16,
+      pressuresPer90: 0.10
+    }
+  },
+  {
     id: 'inverted_winger',
-    label: 'Inverted Winger',
+    label: 'W — Inverted Winger',
     shortLabel: 'Inverted Winger',
     positionGroup: 'W',
     positions: ['W'],
@@ -200,7 +296,7 @@ export const ROLE_PRESETS = [
   },
   {
     id: 'wide_creator_winger',
-    label: 'Wide Creator / 1v1 Winger',
+    label: 'W — Wide Creator / 1v1 Touchline Winger',
     shortLabel: 'Wide Creator',
     positionGroup: 'W',
     positions: ['W'],
@@ -214,11 +310,27 @@ export const ROLE_PRESETS = [
       dribblePct: 0.16
     }
   },
+  {
+    id: 'pressing_inside_forward',
+    label: 'W — Pressing / Inside Forward',
+    shortLabel: 'Pressing Forward',
+    positionGroup: 'W',
+    positions: ['W'],
+    description: 'Relentless high pressing and counter-pressing from the wing paired with direct diagonal runs into goalscoring zones.',
+    deployment: 'high-pressing front three closing down opposition full-backs and attacking the far post',
+    weights: {
+      npXGPer90: 0.24,
+      pressuresPer90: 0.22,
+      counterpressPer90: 0.20,
+      boxEntriesPer90: 0.18,
+      xTPer90: 0.16
+    }
+  },
 
   // Striker (ST)
   {
     id: 'box_finisher_9',
-    label: 'Box Finisher / Poacher (#9)',
+    label: 'ST — Box Finisher / Poacher (#9)',
     shortLabel: 'Box Finisher #9',
     positionGroup: 'ST',
     positions: ['ST'],
@@ -233,7 +345,7 @@ export const ROLE_PRESETS = [
   },
   {
     id: 'complete_linkup_striker',
-    label: 'Complete / Link-Up Striker',
+    label: 'ST — Complete / Link-Up Striker',
     shortLabel: 'Link-Up Striker',
     positionGroup: 'ST',
     positions: ['ST'],
@@ -248,8 +360,24 @@ export const ROLE_PRESETS = [
     }
   },
   {
+    id: 'false_9_deep_striker',
+    label: 'ST — False 9 / Deep-Dropping #9',
+    shortLabel: 'False 9',
+    positionGroup: 'ST',
+    positions: ['ST'],
+    description: 'Dropping into the #10 pocket to connect build-up cleanly under pressure, release runners in behind, and arrive late for shots.',
+    deployment: 'deep-dropping central striker creating numerical superiority in midfield and feeding wingers',
+    weights: {
+      xAPer90: 0.24,
+      keyPassesPer90: 0.22,
+      pressResistPct: 0.20,
+      passPct: 0.18,
+      npXGPer90: 0.16
+    }
+  },
+  {
     id: 'transition_striker',
-    label: 'Pressing / Transition Striker',
+    label: 'ST — Pressing / Transition Striker',
     shortLabel: 'Pressing Striker',
     positionGroup: 'ST',
     positions: ['ST'],
@@ -602,34 +730,69 @@ export function getSampleConfidence(minutes) {
  * evaluations stay apples-to-apples (a CM with low attacking volume cannot outrank elite Wingers
  * as an Inverted Winger). Falls back to stored positional percentiles when `pool` is omitted.
  */
-export function computeRoleFitScore(player, rolePresetOrId, pool = null) {
+export function getRoleCompatibilityFactor(player, preset) {
+  if (!player?.position || !preset) return 1;
+  if (preset.positions.includes(player.position)) return 1;
+  if (CROSS_POSITION_ADJACENT[player.position]?.includes(preset.positionGroup)) return 0.85;
+  return 0.55;
+}
+
+export function getRoleFitBreakdown(player, rolePresetOrId, pool = null) {
   const preset = resolveRolePreset(rolePresetOrId);
   if (!player || !preset) return null;
 
+  const isGK = preset.positionGroup === 'GK';
+  const labels = isGK ? GK_METRIC_LABELS : METRIC_LABELS;
   const weightKeys = Object.keys(preset.weights);
   let pcts;
+  let cohortSize = 0;
 
   if (Array.isArray(pool) && pool.length > 0 && player.metrics) {
     const roleCohort = getBenchmarkCohort(pool, preset.positions);
     const refCohort = roleCohort.length > 0 ? roleCohort : pool;
+    cohortSize = refCohort.length;
     pcts = computeEmpiricalPercentilesAgainstPool(player, refCohort, weightKeys);
   } else {
     pcts = extractPercentiles(player);
   }
 
+  const rows = [];
   let weightedSum = 0;
   let totalWeight = 0;
-
   for (const [key, weight] of Object.entries(preset.weights)) {
-    const val = pcts[key];
-    if (typeof val === 'number' && Number.isFinite(val)) {
-      weightedSum += val * weight;
+    const pct = pcts[key];
+    const raw = player.metrics?.[key];
+    if (typeof pct === 'number' && Number.isFinite(pct)) {
+      weightedSum += pct * weight;
       totalWeight += weight;
+      rows.push({
+        key,
+        label: labels[key]?.label || key,
+        short: labels[key]?.short || key,
+        weightPct: Math.round(weight * 100),
+        percentile: Math.round(pct),
+        formattedRaw: typeof raw === 'number' && labels[key]?.format ? labels[key].format(raw) : '—'
+      });
     }
   }
 
-  if (totalWeight <= 0) return 0;
-  return Math.max(0, Math.min(100, Math.round(weightedSum / totalWeight)));
+  const rawScore = totalWeight > 0 ? weightedSum / totalWeight : 0;
+  const compatFactor = getRoleCompatibilityFactor(player, preset);
+  const finalScore = Math.max(0, Math.min(100, Math.round(rawScore * compatFactor)));
+
+  return {
+    preset,
+    rows,
+    cohortSize,
+    rawScore: Math.round(rawScore),
+    compatFactor,
+    finalScore
+  };
+}
+
+export function computeRoleFitScore(player, rolePresetOrId, pool = null) {
+  const breakdown = getRoleFitBreakdown(player, rolePresetOrId, pool);
+  return breakdown ? breakdown.finalScore : null;
 }
 
 /**

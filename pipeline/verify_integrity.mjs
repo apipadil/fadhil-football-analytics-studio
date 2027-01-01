@@ -310,10 +310,10 @@ const c180 = getSampleConfidence(180);
 if (c495.level !== 'High' || c495.nineties !== 5.5 || c180.level !== 'Very Low') {
   throw new Error(`Sample confidence check failed: ${JSON.stringify({ c495, c180 })}`);
 }
-const invertedWinger = ROLE_PRESETS.find((r) => r.label === 'Inverted Winger');
-if (ALL_ROLE_PRESETS.length !== 17 || GK_ROLE_PRESETS.length !== 3 || ROLE_PRESETS.length !== 14) {
+const invertedWinger = ROLE_PRESETS.find((r) => r.id === 'inverted_winger');
+if (ALL_ROLE_PRESETS.length !== 25 || GK_ROLE_PRESETS.length !== 3 || ROLE_PRESETS.length !== 22) {
   throw new Error(
-    `Expected 17 complete role presets (3 GK + 14 Outfield), got ${ALL_ROLE_PRESETS.length} (${GK_ROLE_PRESETS.length} GK + ${ROLE_PRESETS.length} Outfield)`
+    `Expected 25 complete role presets (3 GK + 22 Outfield), got ${ALL_ROLE_PRESETS.length} (${GK_ROLE_PRESETS.length} GK + ${ROLE_PRESETS.length} Outfield)`
   );
 }
 for (const pos of ['GK', 'CB', 'FB', 'CM', 'W', 'ST']) {

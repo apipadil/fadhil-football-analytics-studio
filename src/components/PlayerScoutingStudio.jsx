@@ -33,6 +33,7 @@ import {
   computePositionAveragesFromPool,
   findSimilarPlayers,
   generateScoutingVerdict,
+  getRoleFitBreakdown,
   getSampleConfidence,
   inferDefaultRolePreset
 } from '../utils/scoutingIntelligence.js';
@@ -732,6 +733,10 @@ export function PlayerScoutingStudio() {
 
   const verdict = useMemo(
     () => generateScoutingVerdict(primary, activeVerdictRoleId, activePool),
+    [primary, activeVerdictRoleId, activePool]
+  );
+  const roleBreakdown = useMemo(
+    () => getRoleFitBreakdown(primary, activeVerdictRoleId, activePool),
     [primary, activeVerdictRoleId, activePool]
   );
   const similarPlayers = useMemo(
@@ -1569,6 +1574,47 @@ export function PlayerScoutingStudio() {
             {verdict.plainSummary}
           </p>
         </div>
+
+        {/* Transparent Role Fit Score Formula Breakdown */}
+        {roleBreakdown && roleBreakdown.rows.length > 0 && (
+          <div className={`px-5 py-3.5 border-b space-y-2.5 ${theme.divider}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+              <span className="uppercase tracking-wider font-semibold text-[#E11D48]">
+                How {roleBreakdown.finalScore}/100 Is Calculated · Empirical Rank vs Euro 2024 {roleBreakdown.preset.positions.join('/')} Cohort (n = {roleBreakdown.cohortSize})
+              </span>
+              {roleBreakdown.compatFactor < 1 && (
+                <span className="px-1.5 py-0.5 border border-[#E11D48]/50 text-[#E11D48] text-[10px]">
+                  Out-of-Position Factor ×{roleBreakdown.compatFactor.toFixed(2)} (Raw {roleBreakdown.rawScore} → {roleBreakdown.finalScore})
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              {roleBreakdown.rows.map((r) => (
+                <div key={r.key} className={`p-2.5 border space-y-1.5 ${theme.surfaceSubtle}`}>
+                  <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
+                    <span className="font-semibold truncate">{r.short}</span>
+                    <span className={theme.muted}>w:{r.weightPct}%</span>
+                  </div>
+                  <div className="flex items-baseline justify-between font-mono tabular-nums">
+                    <span className="text-sm font-bold">{r.formattedRaw}</span>
+                    <span className="text-[10px] font-semibold" style={{ color: r.percentile >= 70 ? '#1E8E5A' : r.percentile >= 45 ? '#D4A259' : '#E11D48' }}>
+                      {r.percentile}/100
+                    </span>
+                  </div>
+                  <div className={`h-1 w-full ${darkMode ? 'bg-white/10' : 'bg-black/10'}`}>
+                    <div
+                      className="h-full"
+                      style={{
+                        width: `${r.percentile}%`,
+                        backgroundColor: r.percentile >= 70 ? '#1E8E5A' : r.percentile >= 45 ? '#D4A259' : '#E11D48'
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className={`grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>
           <div className="p-5 space-y-2">

@@ -8,7 +8,12 @@ import {
   Loader2,
   AlertTriangle,
   Search,
-  RotateCcw
+  RotateCcw,
+  Gauge,
+  Zap,
+  Flame,
+  Activity,
+  Footprints
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
@@ -375,21 +380,155 @@ export function SkillCornerLab() {
       </div>
 
       {/* 5-Column Physical & Off-Ball KPI Strip */}
-      <section className={`rounded-xs border border-t-2 border-t-[#E11D48] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
-        {kpiCards.map((c) => (
-          <div key={c.label} className="p-4 space-y-1">
-            <div className={`text-[11px] font-medium ${theme.muted}`}>{c.label}</div>
-            <div className={`font-mono text-xl font-semibold ${c.accent ? theme.goldText : ''}`}>{c.val}</div>
-            <div className={`text-[11px] font-mono ${theme.mutedStrong}`}>
-              {c.rank ? `Rank #${c.rank.rank} of ${c.rank.total} ${primary.position}` : '—'}
+      <section className={`border border-t-2 border-t-[#E11D48] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
+        {kpiCards.map((c, idx) => {
+          const Icons = [Gauge, Zap, Flame, Footprints, Activity];
+          const Icon = Icons[idx] || Activity;
+          return (
+            <div key={c.label} className="p-4 space-y-1">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className={`text-[11px] font-medium ${theme.muted}`}>{c.label}</span>
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${c.accent ? 'text-[#E11D48]' : theme.muted}`} />
+              </div>
+              <div className={`font-mono text-xl font-semibold ${c.accent ? theme.goldText : ''}`}>{c.val}</div>
+              <div className={`text-[11px] font-mono ${theme.mutedStrong}`}>
+                {c.rank ? `Rank #${c.rank.rank} of ${c.rank.total} ${primary.position}` : '—'}
+              </div>
+              <div className={`text-[10px] font-mono ${theme.muted}`}>{c.sub}</div>
             </div>
-            <div className={`text-[10px] font-mono ${theme.muted}`}>{c.sub}</div>
+          );
+        })}
+      </section>
+
+      {/* Interactive Speedometer Arc Gauges & Running Intensity Zone Telemetry */}
+      <section className={`border p-5 space-y-4 ${theme.surface}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
+              <Gauge className="w-3 h-3" />
+              <span>Locomotor Telemetry · Peak Speed &amp; Intensity Zones</span>
+            </div>
+            <h3 className="font-serif text-xl mt-0.5">Peak Sprint Velocity (PSV99) &amp; Running Split</h3>
           </div>
-        ))}
+          <span className={`text-[11px] font-mono ${theme.muted}`}>
+            Ceiling benchmark: 35.0 km/h · Broadcast optical tracking
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          {/* Dual Speedometer Arc Gauges */}
+          <div className="lg:col-span-6 grid grid-cols-2 gap-3">
+            {[
+              { p: primary, color: theme.accentHex, tag: 'Primary A' },
+              { p: compare, color: theme.compareHex, tag: 'Compare B' }
+            ].map(({ p, color, tag }) => {
+              const speed = Number(p.physical.psv99 || 0);
+              const pct = Math.max(0, Math.min(1, (speed - 22) / (35 - 22)));
+              const arcLen = Math.PI * 46;
+              const dashOff = arcLen * (1 - pct);
+              return (
+                <div key={`${tag}-${p.id}`} className={`p-3.5 border flex flex-col items-center text-center ${theme.surfaceSubtle}`}>
+                  <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color }}>
+                    {tag} · {p.position}
+                  </span>
+                  <svg viewBox="0 0 120 74" className="w-full max-w-[140px] h-auto mt-1">
+                    <path
+                      d="M 14 62 A 46 46 0 0 1 106 62"
+                      fill="none"
+                      stroke={darkMode ? 'rgba(244,242,236,0.12)' : 'rgba(17,19,24,0.12)'}
+                      strokeWidth="9"
+                      strokeLinecap="butt"
+                    />
+                    <path
+                      d="M 14 62 A 46 46 0 0 1 106 62"
+                      fill="none"
+                      stroke={color}
+                      strokeWidth="9"
+                      strokeLinecap="butt"
+                      strokeDasharray={arcLen}
+                      strokeDashoffset={dashOff}
+                      style={{ transition: 'stroke-dashoffset 450ms ease' }}
+                    />
+                    <text
+                      x="60"
+                      y="52"
+                      textAnchor="middle"
+                      fill={darkMode ? '#F4F2EC' : '#111318'}
+                      fontSize="16"
+                      fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
+                      fontWeight="700"
+                    >
+                      {speed.toFixed(1)}
+                    </text>
+                    <text
+                      x="60"
+                      y="65"
+                      textAnchor="middle"
+                      fill={darkMode ? '#9BA4B5' : '#5C6472'}
+                      fontSize="8.5"
+                      fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
+                    >
+                      km/h PSV99
+                    </text>
+                  </svg>
+                  <div className="text-xs font-semibold truncate w-full mt-0.5">{p.name}</div>
+                  <div className={`text-[10px] font-mono truncate w-full ${theme.muted}`}>{p.team}</div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Running Intensity Zone Split Bars */}
+          <div className="lg:col-span-6 space-y-3">
+            {[
+              { p: primary, color: theme.accentHex, label: 'Primary A' },
+              { p: compare, color: theme.compareHex, label: 'Compare B' }
+            ].map(({ p, color, label }) => {
+              const total = Math.max(1, Number(p.physical.totalDistM || 1));
+              const sprint = Math.max(0, Number(p.physical.sprintDistM || 0));
+              const hsr = Math.max(0, Number(p.physical.hsrDistM || 0));
+              const hsrOnly = Math.max(0, hsr - sprint);
+              const lowMod = Math.max(0, total - hsr);
+              const sprintPct = (sprint / total) * 100;
+              const hsrPct = (hsrOnly / total) * 100;
+              const lowPct = Math.max(0, 100 - sprintPct - hsrPct);
+              return (
+                <div key={`zone-${label}-${p.id}`} className={`p-3 border space-y-2 ${theme.surfaceSubtle}`}>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold truncate">{p.name}</span>
+                    <span className="font-mono text-[11px] tabular-nums" style={{ color }}>
+                      {(total / 1000).toFixed(2)} km · {p.physical.metersPerMin} m/min
+                    </span>
+                  </div>
+                  <div className="h-3 w-full flex overflow-hidden border border-black/10 dark:border-white/10">
+                    <div
+                      style={{ width: `${lowPct}%` }}
+                      className={darkMode ? 'bg-[#2B3446]' : 'bg-[#D6D2C7]'}
+                      title={`Low–Moderate (<20 km/h): ${Math.round(lowMod)}m`}
+                    />
+                    <div
+                      style={{ width: `${hsrPct}%`, backgroundColor: '#D4A259' }}
+                      title={`High-Speed Running (20–25 km/h): ${Math.round(hsrOnly)}m`}
+                    />
+                    <div
+                      style={{ width: `${sprintPct}%`, backgroundColor: '#E11D48' }}
+                      title={`All-Out Sprint (>25 km/h): ${Math.round(sprint)}m`}
+                    />
+                  </div>
+                  <div className={`flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono tabular-nums ${theme.muted}`}>
+                    <span>&lt;20 km/h: {Math.round(lowMod)}m</span>
+                    <span className="text-[#D4A259] font-semibold">20–25 km/h: {Math.round(hsrOnly)}m</span>
+                    <span className="text-[#E11D48] font-semibold">&gt;25 km/h: {Math.round(sprint)}m</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
       {/* Plain-English Physical & Off-Ball Read */}
-      <section className={`px-5 py-4 rounded-xs border border-l-2 border-l-[#E11D48] ${theme.surface}`}>
+      <section className={`px-5 py-4 border border-l-2 border-l-[#E11D48] ${theme.surface}`}>
         <div className="opta-kicker text-[#E11D48] mb-1">In Plain English</div>
         <p className={`font-editorial text-[15px] leading-relaxed ${theme.mutedStrong}`}>
           {physicalPlainRead}

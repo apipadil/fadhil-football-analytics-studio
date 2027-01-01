@@ -7,7 +7,12 @@ import {
   RotateCcw,
   Sparkles,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  ShieldCheck,
+  Zap,
+  Flame,
+  Target,
+  Activity
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { DATA_PROVENANCE_NOTICE, GITHUB_REPO_URL } from '../data/footballData.js';
@@ -769,52 +774,82 @@ export function OverviewView() {
         </div>
       </section>
 
-      {/* Live Aggregated XI Telemetry Strip */}
+      {/* Live Aggregated XI Telemetry Strip with Visual Balance Meters */}
       <section className={`border grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
-        <div className="p-4">
-          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>Positional Fit</div>
-          <div className="font-mono text-2xl font-semibold mt-1 text-[#1E8E5A]">
+        <div className="p-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>Positional Fit</span>
+            <ShieldCheck className="w-3.5 h-3.5 text-[#1E8E5A]" />
+          </div>
+          <div className="font-mono text-2xl font-semibold text-[#1E8E5A]">
             {xiAggregates.naturalCount} / 11
           </div>
-          <div className={`text-[11px] mt-0.5 ${theme.muted}`}>
+          <div className={`h-1.5 w-full ${darkMode ? 'bg-white/10' : 'bg-black/10'}`}>
+            <div className="h-full bg-[#1E8E5A]" style={{ width: `${(xiAggregates.naturalCount / 11) * 100}%` }} />
+          </div>
+          <div className={`text-[11px] ${theme.muted}`}>
             {xiAggregates.outOfPosCount === 0 ? 'Zero out-of-position' : `${xiAggregates.outOfPosCount} out-of-position`}
           </div>
         </div>
 
-        <div className="p-4">
-          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Avg xT / 90</div>
-          <div className={`font-mono text-2xl font-semibold mt-1 ${theme.goldText}`}>
+        <div className="p-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Avg xT / 90</span>
+            <Zap className="w-3.5 h-3.5 text-[#E11D48]" />
+          </div>
+          <div className={`font-mono text-2xl font-semibold ${theme.goldText}`}>
             {xiAggregates.avgXT.toFixed(3)}
           </div>
-          <div className={`text-[11px] mt-0.5 ${theme.muted}`}>10 outfield real average</div>
+          <div className={`h-1.5 w-full ${darkMode ? 'bg-white/10' : 'bg-black/10'}`}>
+            <div className="h-full bg-[#E11D48]" style={{ width: `${Math.min(100, (xiAggregates.avgXT / 0.35) * 100)}%` }} />
+          </div>
+          <div className={`text-[11px] ${theme.muted}`}>10 outfield real average</div>
         </div>
 
-        <div className="p-4">
-          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Pressing / 90</div>
-          <div className="font-mono text-2xl font-semibold mt-1">
+        <div className="p-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Pressing / 90</span>
+            <Flame className="w-3.5 h-3.5 text-[#D4A259]" />
+          </div>
+          <div className="font-mono text-2xl font-semibold">
             {xiAggregates.avgPressures.toFixed(1)}
           </div>
-          <div className={`text-[11px] mt-0.5 ${theme.muted}`}>
+          <div className={`h-1.5 w-full ${darkMode ? 'bg-white/10' : 'bg-black/10'}`}>
+            <div className="h-full bg-[#D4A259]" style={{ width: `${Math.min(100, (xiAggregates.avgPressures / 22) * 100)}%` }} />
+          </div>
+          <div className={`text-[11px] ${theme.muted}`}>
             Counter-press: {xiAggregates.avgCounterPress.toFixed(1)}/90
           </div>
         </div>
 
-        <div className="p-4">
-          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>Build-Up Pass %</div>
-          <div className="font-mono text-2xl font-semibold mt-1">
+        <div className="p-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>Build-Up Pass %</span>
+            <Activity className={`w-3.5 h-3.5 ${theme.muted}`} />
+          </div>
+          <div className="font-mono text-2xl font-semibold">
             {xiAggregates.avgPassPct.toFixed(1)}%
           </div>
-          <div className={`text-[11px] mt-0.5 ${theme.muted}`}>
+          <div className={`h-1.5 w-full ${darkMode ? 'bg-white/10' : 'bg-black/10'}`}>
+            <div className="h-full bg-[#2563EB]" style={{ width: `${Math.min(100, xiAggregates.avgPassPct)}%` }} />
+          </div>
+          <div className={`text-[11px] ${theme.muted}`}>
             Under press: {xiAggregates.avgPressRes.toFixed(1)}%
           </div>
         </div>
 
-        <div className="p-4 col-span-2 lg:col-span-1">
-          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Goals / npXG</div>
-          <div className="font-mono text-2xl font-semibold mt-1">
+        <div className="p-4 col-span-2 lg:col-span-1 space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Goals / npXG</span>
+            <Target className="w-3.5 h-3.5 text-[#E11D48]" />
+          </div>
+          <div className="font-mono text-2xl font-semibold">
             {xiAggregates.totalGoals} <span className={`text-sm font-normal ${theme.muted}`}>({xiAggregates.totalNpXG.toFixed(1)})</span>
           </div>
-          <div className={`text-[11px] mt-0.5 ${theme.muted}`}>
+          <div className={`h-1.5 w-full ${darkMode ? 'bg-white/10' : 'bg-black/10'}`}>
+            <div className="h-full bg-[#1E8E5A]" style={{ width: `${Math.min(100, (xiAggregates.totalGoals / 20) * 100)}%` }} />
+          </div>
+          <div className={`text-[11px] ${theme.muted}`}>
             Total xA: {xiAggregates.totalXA.toFixed(1)} · GK {xiAggregates.gkMember?.shortName || '—'}
           </div>
         </div>

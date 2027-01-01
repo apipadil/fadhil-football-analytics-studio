@@ -6,7 +6,13 @@ import {
   Printer,
   ExternalLink,
   Copy,
-  Check
+  Check,
+  GraduationCap,
+  Award,
+  BookOpen,
+  Code2,
+  MapPin,
+  CheckCircle2
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import statsbombData from '../data/statsbombEuro2024.json';
@@ -81,16 +87,64 @@ export function DossierView() {
 
   return (
     <div className="space-y-6">
-      {/* Candidate Header */}
-      <section className={`rounded-xs border overflow-hidden ${theme.surface}`}>
+      {/* Candidate Header with Real Profile Photo + FASE Lab Logo */}
+      <section className={`border border-t-2 border-t-[#E11D48] overflow-hidden ${theme.surface}`}>
         <div className={`p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6 border-b ${theme.divider}`}>
-          <div className="space-y-2 max-w-2xl">
-            <p className={`text-xs font-mono ${theme.muted}`}>{CANDIDATE_PROFILE.title}</p>
-            <h2 className="font-serif text-3xl leading-tight">{CANDIDATE_PROFILE.name}</h2>
-            <p className={`text-xs font-mono ${theme.muted}`}>{CANDIDATE_PROFILE.subtitle}</p>
-            <p className={`font-editorial text-[15px] leading-relaxed pt-1 ${theme.mutedStrong}`}>
-              {CANDIDATE_PROFILE.summary}
-            </p>
+          <div className="flex flex-col sm:flex-row items-start gap-5 max-w-3xl">
+            <div className="relative shrink-0">
+              <div className={`w-24 h-24 sm:w-28 sm:h-28 overflow-hidden border-2 ${darkMode ? 'border-[#F4F2EC]/25 bg-[#14181F]' : 'border-[#111318] bg-[#ECE9E1]'}`}>
+                <img
+                  src="./fadhil-profile.jpg"
+                  alt="Fadhil Afif — Applied Sports Scientist & S&C Coach"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              <img
+                src="./fase-lab-logo.svg"
+                alt="FASE Lab Logo"
+                className={`w-8 h-8 border-2 absolute -bottom-2 -right-2 ${darkMode ? 'border-[#14181F]' : 'border-white'}`}
+              />
+            </div>
+
+            <div className="space-y-2 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
+                  <span className="w-2 h-2 bg-[#E11D48] inline-block" />
+                  FASE Lab Creator · Applied Sports Science
+                </span>
+                <span className={`inline-flex items-center gap-1 text-[11px] font-mono ${theme.muted}`}>
+                  <MapPin className="w-3 h-3" />
+                  Jakarta, Indonesia · Open to International Relocation
+                </span>
+              </div>
+              <h2 className="font-serif text-3xl leading-tight">{CANDIDATE_PROFILE.name}</h2>
+              <p className={`text-xs font-mono ${theme.muted}`}>{CANDIDATE_PROFILE.title} · {CANDIDATE_PROFILE.subtitle}</p>
+              <p className={`font-editorial text-[15px] leading-relaxed pt-1 ${theme.mutedStrong}`}>
+                {CANDIDATE_PROFILE.summary}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <a
+                  href="https://doi.org/10.17509/scesj.v2i2.109272"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] font-mono transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+                >
+                  <BookOpen className="w-3 h-3 text-[#E11D48]" />
+                  <span>SCESJ 2024 First-Author DOI</span>
+                  <ExternalLink className="w-2.5 h-2.5" />
+                </a>
+                <a
+                  href="https://github.com/apipadil/performance-lab"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] font-mono transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+                >
+                  <CheckCircle2 className="w-3 h-3 text-[#1E8E5A]" />
+                  <span>Performance-Lab · 166 pytest CI</span>
+                  <ExternalLink className="w-2.5 h-2.5" />
+                </a>
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-wrap lg:flex-col gap-2 shrink-0 no-print">
@@ -130,13 +184,20 @@ export function DossierView() {
         </div>
 
         <div className={`grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x ${theme.divider}`}>
-          {CANDIDATE_PROFILE.highlights.map((h) => (
-            <div key={h.label} className="p-4">
-              <div className={`text-[11px] ${theme.muted}`}>{h.label}</div>
-              <div className={`font-serif text-lg mt-0.5 tabular-nums ${theme.goldText}`}>{h.value}</div>
-              <div className={`text-xs mt-0.5 ${theme.mutedStrong}`}>{h.sub}</div>
-            </div>
-          ))}
+          {CANDIDATE_PROFILE.highlights.map((h, idx) => {
+            const Icons = [GraduationCap, Award, BookOpen, Code2];
+            const Icon = Icons[idx] || Award;
+            return (
+              <div key={h.label} className="p-4 space-y-1">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>{h.label}</span>
+                  <Icon className="w-3.5 h-3.5 text-[#E11D48] shrink-0" />
+                </div>
+                <div className={`font-serif text-lg tabular-nums ${theme.goldText}`}>{h.value}</div>
+                <div className={`text-xs ${theme.mutedStrong}`}>{h.sub}</div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
