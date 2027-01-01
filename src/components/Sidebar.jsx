@@ -50,7 +50,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
     {
       id: 'overview',
       label: 'Squad Overview',
-      sub: '5 Formations · 195 Real',
+      sub: '7 Formations · 195 Real',
       icon: Compass
     },
     {

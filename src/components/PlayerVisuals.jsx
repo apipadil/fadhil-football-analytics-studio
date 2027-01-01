@@ -13,6 +13,11 @@ import {
 } from 'recharts';
 import { Crosshair, ShieldAlert, ShieldCheck, Activity } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
+import playerPortraits from '../data/playerPortraits.json';
+
+export function getPlayerPortraitUrl(playerId) {
+  return (playerId && playerPortraits[playerId]) || null;
+}
 
 /**
  * Euro 2024 National Kit Palette (primary, secondary, text, ISO-3 code).
@@ -64,13 +69,20 @@ export function getKitColors(team) {
 }
 
 /**
- * Dynamic National Kit + Position Emblem SVG (copyright-safe bespoke player identity).
+ * Real Player Portrait Avatar (Wikimedia Commons public thumbnails) with
+ * National Kit ring & seamless fallback to bespoke SVG National Kit Crest.
  */
 export function NationalKitAvatar({ player, size = 'md', showMiniPitch = false, avgPos = null }) {
   const { darkMode } = usePerformance();
+  const [imgError, setImgError] = useState(false);
   const kit = getKitColors(player?.team);
   const initials = getInitials(player?.shortName || player?.name);
-  const dim = size === 'sm' ? 36 : size === 'lg' ? 56 : 44;
+  const dim = size === 'sm' ? 38 : size === 'lg' ? 58 : 48;
+  const portraitUrl = !imgError ? getPlayerPortraitUrl(player?.id) : null;
+
+  React.useEffect(() => {
+    setImgError(false);
+  }, [player?.id]);
 
   return (
     <div className="inline-flex items-center gap-2 shrink-0">
@@ -79,56 +91,59 @@ export function NationalKitAvatar({ player, size = 'md', showMiniPitch = false, 
         style={{ width: dim, height: dim }}
         title={`${player?.name || 'Player'} · ${player?.team || 'FASE Lab'} (${player?.position || '—'})`}
       >
-        <svg viewBox="0 0 64 64" width={dim} height={dim} className="block">
-          {/* Editorial Crest Base */}
-          <rect
-            x="2"
-            y="2"
-            width="60"
-            height="60"
-            rx="4"
-            fill={kit.primary}
-            stroke={darkMode ? 'rgba(244,242,236,0.22)' : 'rgba(17,19,24,0.22)'}
-            strokeWidth="2"
-          />
-          {/* Kit Diagonal Sash / Accent Stripe */}
-          <path d="M 2 46 L 62 46 L 62 56 L 2 56 Z" fill={kit.secondary} fillOpacity="0.95" />
-          <path d="M 2 2 L 14 2 L 2 14 Z" fill={kit.secondary} fillOpacity="0.9" />
-          {/* Subtle Jersey Collar Notch */}
-          <path
-            d="M 24 2 Q 32 10 40 2"
-            fill="none"
-            stroke={kit.secondary}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          {/* Player Initials */}
-          <text
-            x="32"
-            y="34"
-            textAnchor="middle"
-            fill={kit.text}
-            fontSize="21"
-            fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
-            fontWeight="700"
-            letterSpacing="0.04em"
+        {portraitUrl ? (
+          <div
+            className="w-full h-full rounded-full overflow-hidden border-2 relative"
+            style={{
+              borderColor: kit.primary === '#F8FAFC' ? kit.secondary : kit.primary,
+              backgroundColor: darkMode ? '#14181F' : '#E8E5DC'
+            }}
           >
-            {initials}
-          </text>
-          {/* Nation 3-Letter Code */}
-          <text
-            x="32"
-            y="53.5"
-            textAnchor="middle"
-            fill={kit.secondary === '#F8FAFC' || kit.secondary === '#FFFFFF' || kit.secondary === '#F1BF00' || kit.secondary === '#FACC15' || kit.secondary === '#FFD500' ? '#111318' : '#FFFFFF'}
-            fontSize="8.5"
-            fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
-            fontWeight="700"
-            letterSpacing="0.12em"
-          >
-            {kit.code}
-          </text>
-        </svg>
+            <img
+              src={portraitUrl}
+              alt={player?.name || 'Player portrait'}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover object-top"
+            />
+          </div>
+        ) : (
+          <svg viewBox="0 0 64 64" width={dim} height={dim} className="block">
+            <rect
+              x="2"
+              y="2"
+              width="60"
+              height="60"
+              rx="30"
+              fill={kit.primary}
+              stroke={darkMode ? 'rgba(244,242,236,0.22)' : 'rgba(17,19,24,0.22)'}
+              strokeWidth="2"
+            />
+            <text
+              x="32"
+              y="38"
+              textAnchor="middle"
+              fill={kit.text}
+              fontSize="20"
+              fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
+              fontWeight="700"
+              letterSpacing="0.04em"
+            >
+              {initials}
+            </text>
+          </svg>
+        )}
+        <span
+          className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1 py-0 text-[8px] font-mono font-bold leading-tight border"
+          style={{
+            backgroundColor: kit.primary,
+            color: kit.text,
+            borderColor: darkMode ? '#14181F' : '#FFFFFF'
+          }}
+        >
+          {kit.code}
+        </span>
       </div>
 
       {showMiniPitch && avgPos && (

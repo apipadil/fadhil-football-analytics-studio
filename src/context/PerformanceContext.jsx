@@ -214,6 +214,39 @@ export function PerformanceProvider({ children }) {
     [showToast]
   );
 
+  const applyPresetLineup = useCallback(
+    (formId, nextLineup, label) => {
+      if (!nextLineup) return;
+      setFormationLineups((prev) => ({
+        ...prev,
+        [formId]: { ...nextLineup }
+      }));
+      showToast(`Loaded ${label} in ${formId}.`, 'success');
+    },
+    [showToast]
+  );
+
+  const swapFormationSlots = useCallback(
+    (formId, slotA, slotB, currentLineup) => {
+      if (!slotA || !slotB || slotA === slotB) return;
+      const pidA = currentLineup?.[slotA];
+      const pidB = currentLineup?.[slotB];
+      if (!pidA || !pidB) return;
+      setFormationLineups((prev) => ({
+        ...prev,
+        [formId]: {
+          ...(prev[formId] || currentLineup),
+          [slotA]: pidB,
+          [slotB]: pidA
+        }
+      }));
+      const pA = allRealPlayers.find((p) => p.id === pidA);
+      const pB = allRealPlayers.find((p) => p.id === pidB);
+      showToast(`Swapped ${pA?.shortName || slotA} (${slotA}) ↔ ${pB?.shortName || slotB} (${slotB}).`, 'info');
+    },
+    [allRealPlayers, showToast]
+  );
+
   const importTestingFile = useCallback(
     (rawText, fileName = 'uploaded.csv', merge = true) => {
       try {
@@ -518,6 +551,8 @@ export function PerformanceProvider({ children }) {
     activeLineup,
     assignPlayerToSlot,
     resetFormationLineup,
+    applyPresetLineup,
+    swapFormationSlots,
     testResults,
     testSourceLabel,
     athleteRows,

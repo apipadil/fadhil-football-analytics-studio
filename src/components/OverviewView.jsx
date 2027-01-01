@@ -1,63 +1,141 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   ArrowUpRight,
+  ArrowLeftRight,
   Printer,
   MessageSquare,
-  RotateCcw
+  RotateCcw,
+  Sparkles,
+  CheckCircle2,
+  AlertTriangle
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { DATA_PROVENANCE_NOTICE, GITHUB_REPO_URL } from '../data/footballData.js';
 import statsbombData from '../data/statsbombEuro2024.json';
-import { FORMATION_KEYS, FORMATIONS, buildDefaultFormationLineup } from '../services/formations.js';
+import {
+  FORMATION_KEYS,
+  FORMATIONS,
+  buildDefaultFormationLineup,
+  buildPresetLineup,
+  getSlotRoleFitLevel,
+  getRecommendedPlayersForSlot
+} from '../services/formations.js';
 import {
   computePositionAveragesFromPool,
   generateScoutingVerdict
 } from '../utils/scoutingIntelligence.js';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
+import { NationalKitAvatar, getPlayerPortraitUrl, getKitColors } from './PlayerVisuals';
+
+const OVERLAY_MODES = [
+  { id: 'role_fit', label: 'Role Fit' },
+  { id: 'xt', label: 'xT / 90' },
+  { id: 'pressing', label: 'Pressing' },
+  { id: 'minutes', label: 'Minutes' }
+];
+
+const FEATURED_NATIONS = [
+  'Spain',
+  'England',
+  'France',
+  'Germany',
+  'Netherlands',
+  'Portugal',
+  'Switzerland',
+  'Turkey',
+  'Italy',
+  'Austria'
+];
 
 function FormationPitchSelector({
   formation,
   lineup,
   playersById,
   activeSlotId,
+  swapSourceSlotId,
+  overlayMode,
   onSelectSlot,
   darkMode,
   accentHex
 }) {
-  const pitchFill = darkMode ? '#101514' : '#EEF3EE';
+  const pitchFill = darkMode ? '#0F1513' : '#EEF3EE';
   const pitchStripe = darkMode ? '#121A17' : '#E6EEE6';
   const lineStroke = darkMode ? 'rgba(244,242,236,0.2)' : 'rgba(17,19,24,0.22)';
 
   return (
-    <svg viewBox="0 0 460 296" className={`w-full h-auto rounded-xs border ${darkMode ? 'border-[#262C3C]' : 'border-[#D5D0C4]'}`}>
-      <rect x="0" y="0" width="460" height="296" fill={pitchFill} />
+    <svg viewBox="0 0 500 326" className={`w-full h-auto border ${darkMode ? 'border-[#262C3C]' : 'border-[#D5D0C4]'}`}>
+      <defs>
+        {formation.slots.map((slot) => {
+          const cx = 18 + (slot.x / 100) * 464;
+          const cy = 18 + (slot.y / 68) * 284;
+          return (
+            <clipPath key={`clip-${slot.slotId}`} id={`pitch-avatar-clip-${slot.slotId}`}>
+              <circle cx={cx} cy={cy} r="15.5" />
+            </clipPath>
+          );
+        })}
+      </defs>
+
+      <rect x="0" y="0" width="500" height="326" fill={pitchFill} />
       {[0, 2, 4, 6, 8].map((idx) => (
         <rect
           key={`stripe-${idx}`}
-          x={16 + idx * 42.8}
-          y="16"
-          width="42.8"
-          height="264"
+          x={18 + idx * 46.4}
+          y="18"
+          width="46.4"
+          height="284"
           fill={pitchStripe}
           fillOpacity="0.65"
         />
       ))}
-      <rect x="16" y="16" width="428" height="264" fill="none" stroke={lineStroke} strokeWidth="1.3" />
-      <line x1="230" y1="16" x2="230" y2="280" stroke={lineStroke} strokeWidth="1.2" />
-      <circle cx="230" cy="148" r="34" fill="none" stroke={lineStroke} strokeWidth="1.2" />
-      <circle cx="230" cy="148" r="2" fill={lineStroke} />
-      <rect x="16" y="72" width="64" height="152" fill="none" stroke={lineStroke} strokeWidth="1.2" />
-      <rect x="380" y="72" width="64" height="152" fill="none" stroke={lineStroke} strokeWidth="1.2" />
-      <line x1="16" y1="76" x2="444" y2="76" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.4" />
-      <line x1="16" y1="220" x2="444" y2="220" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.4" />
+      <rect x="18" y="18" width="464" height="284" fill="none" stroke={lineStroke} strokeWidth="1.3" />
+      <line x1="250" y1="18" x2="250" y2="302" stroke={lineStroke} strokeWidth="1.2" />
+      <circle cx="250" cy="160" r="36" fill="none" stroke={lineStroke} strokeWidth="1.2" />
+      <circle cx="250" cy="160" r="2" fill={lineStroke} />
+      <rect x="18" y="78" width="68" height="164" fill="none" stroke={lineStroke} strokeWidth="1.2" />
+      <rect x="414" y="78" width="68" height="164" fill="none" stroke={lineStroke} strokeWidth="1.2" />
+      <line x1="18" y1="82" x2="482" y2="82" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.4" />
+      <line x1="18" y1="238" x2="482" y2="238" stroke={lineStroke} strokeDasharray="3 4" strokeOpacity="0.4" />
 
       {formation.slots.map((slot) => {
-        const cx = 16 + (slot.x / 100) * 428;
-        const cy = 16 + (slot.y / 68) * 264;
+        const cx = 18 + (slot.x / 100) * 464;
+        const cy = 18 + (slot.y / 68) * 284;
         const assignedId = lineup[slot.slotId];
         const player = playersById.get(assignedId);
         const active = slot.slotId === activeSlotId;
+        const isSwapSrc = slot.slotId === swapSourceSlotId;
+        const fit = getSlotRoleFitLevel(slot, player);
+        const portraitUrl = getPlayerPortraitUrl(player?.id);
+        const kit = getKitColors(player?.team);
         const shortName = (player?.shortName || assignedId || slot.label).slice(0, 11);
+
+        const fitRingColor =
+          fit === 'natural' ? '#1E8E5A' : fit === 'compatible' ? '#D4A259' : '#E11D48';
+
+        const ringColor = isSwapSrc
+          ? '#2563EB'
+          : active
+            ? accentHex
+            : overlayMode === 'role_fit'
+              ? fitRingColor
+              : darkMode
+                ? '#475569'
+                : '#64748B';
+
+        let metricPill = slot.label;
+        if (overlayMode === 'xt') {
+          metricPill =
+            player?.position === 'GK'
+              ? `${Number(player?.metrics?.savePct || 0).toFixed(0)}% Sv`
+              : `${Number(player?.metrics?.xTPer90 || 0).toFixed(2)} xT`;
+        } else if (overlayMode === 'pressing') {
+          metricPill =
+            player?.position === 'GK'
+              ? `${Number(player?.metrics?.sweeperActionsPer90 || 0).toFixed(1)} Sw`
+              : `${Number(player?.metrics?.pressuresPer90 || 0).toFixed(1)} Pr`;
+        } else if (overlayMode === 'minutes') {
+          metricPill = `${player?.minutes || 0}m`;
+        }
 
         return (
           <g
@@ -65,37 +143,90 @@ function FormationPitchSelector({
             onClick={() => onSelectSlot(slot.slotId, assignedId)}
             className="cursor-pointer"
           >
+            {/* Active / Swap Halo */}
+            {(active || isSwapSrc) && (
+              <circle
+                cx={cx}
+                cy={cy}
+                r="20.5"
+                fill="none"
+                stroke={isSwapSrc ? '#2563EB' : accentHex}
+                strokeWidth="1.8"
+                strokeDasharray={isSwapSrc ? '3 2' : undefined}
+              />
+            )}
+
+            {/* Avatar Circle Base */}
             <circle
               cx={cx}
               cy={cy}
-              r="14.5"
-              fill={active ? accentHex : darkMode ? '#14181F' : '#FFFFFF'}
-              stroke={active ? (darkMode ? '#F4F2EC' : '#111318') : darkMode ? '#3A4252' : '#949087'}
-              strokeWidth={active ? '2.1' : '1.4'}
+              r="16"
+              fill={kit.primary}
+              stroke={ringColor}
+              strokeWidth={active || isSwapSrc ? '2.6' : '2.1'}
+            />
+
+            {/* Real Face Portrait inside Pitch Node */}
+            {portraitUrl ? (
+              <image
+                href={portraitUrl}
+                x={cx - 16}
+                y={cy - 16}
+                width="32"
+                height="32"
+                clipPath={`url(#pitch-avatar-clip-${slot.slotId})`}
+                preserveAspectRatio="xMidYMin slice"
+              />
+            ) : (
+              <text
+                x={cx}
+                y={cy + 3.5}
+                textAnchor="middle"
+                fill={kit.text}
+                fontSize="8.5"
+                fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
+                fontWeight="700"
+              >
+                {slot.label}
+              </text>
+            )}
+
+            {/* Slot Role / Live Metric Micro-Badge */}
+            <rect
+              x={cx - 16}
+              y={cy + 11}
+              width="32"
+              height="10.5"
+              rx="2"
+              fill={active ? accentHex : darkMode ? '#14181F' : '#111318'}
+              stroke={ringColor}
+              strokeWidth="0.7"
             />
             <text
               x={cx}
-              y={cy + 3.2}
+              y={cy + 18.6}
               textAnchor="middle"
-              fill={active ? '#FFFFFF' : darkMode ? '#ECEAE4' : '#111318'}
-              fontSize="8.5"
-              fontFamily="JetBrains Mono, monospace"
+              fill="#FFFFFF"
+              fontSize="7"
+              fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
               fontWeight="700"
             >
-              {slot.label}
+              {metricPill}
             </text>
+
+            {/* Player Name */}
             <text
               x={cx}
-              y={cy + 24}
+              y={cy + 31}
               textAnchor="middle"
-              fill={active ? accentHex : darkMode ? '#CBD5E1' : '#1E293B'}
+              fill={active ? accentHex : darkMode ? '#ECEAE4' : '#111318'}
               stroke={pitchFill}
-              strokeWidth="3"
+              strokeWidth="3.2"
               strokeLinejoin="round"
               paintOrder="stroke"
-              fontSize="8.2"
-              fontFamily="JetBrains Mono, monospace"
-              fontWeight="600"
+              fontSize="8.4"
+              fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
+              fontWeight="700"
             >
               {shortName}
             </text>
@@ -104,14 +235,16 @@ function FormationPitchSelector({
       })}
 
       <text
-        x="440"
-        y="291"
+        x="480"
+        y="319"
         textAnchor="end"
         fill={darkMode ? '#7B8496' : '#646C7A'}
         fontSize="8.2"
         fontFamily="Barlow Semi Condensed, IBM Plex Sans, sans-serif"
       >
-        CLICK ANY SLOT TO INSPECT OR SWAP · {formation.label} ATTACK →
+        {swapSourceSlotId
+          ? `SWAP MODE: CLICK TARGET SLOT TO SWAP WITH ${swapSourceSlotId}`
+          : `CLICK ANY PLAYER TO INSPECT OR ASSIGN · ${formation.label} ATTACK →`}
       </text>
     </svg>
   );
@@ -132,6 +265,8 @@ export function OverviewView() {
     activeLineup,
     assignPlayerToSlot,
     resetFormationLineup,
+    applyPresetLineup,
+    swapFormationSlots,
     navigateTo,
     openCopilotWithQuestion
   } = usePerformance();
@@ -146,14 +281,19 @@ export function OverviewView() {
   );
 
   const [selectedSlotId, setSelectedSlotId] = useState(
-    () => activeFormation.slots[activeFormation.slots.length - 1]?.slotId || activeFormation.slots[0].slotId
+    () => activeFormation.slots.find((s) => s.slotId === 'CAM')?.slotId || activeFormation.slots[activeFormation.slots.length - 1]?.slotId || 'GK'
   );
+  const [overlayMode, setOverlayMode] = useState('role_fit');
+  const [swapMode, setSwapMode] = useState(false);
+  const [swapSourceSlotId, setSwapSourceSlotId] = useState(null);
+  const [selectedNationPreset, setSelectedNationPreset] = useState('');
 
   useEffect(() => {
     const valid = activeFormation.slots.some((s) => s.slotId === selectedSlotId);
     if (!valid) {
       const targetSlot =
         activeFormation.slots.find((s) => activeLineup[s.slotId] === selectedAthleteId) ||
+        activeFormation.slots.find((s) => s.slotId === 'CAM') ||
         activeFormation.slots[activeFormation.slots.length - 1] ||
         activeFormation.slots[0];
       if (targetSlot) {
@@ -180,21 +320,57 @@ export function OverviewView() {
     [playersById, slotPlayerId, euroOnlyRoster]
   );
 
+  const slotFitLevel = useMemo(
+    () => getSlotRoleFitLevel(activeSlot, slotPlayer),
+    [activeSlot, slotPlayer]
+  );
+
+  const recommendedForSlot = useMemo(
+    () => getRecommendedPlayersForSlot(activeSlot, euroOnlyRoster, activeLineup, 5),
+    [activeSlot, euroOnlyRoster, activeLineup]
+  );
+
   const handleSelectSlot = (slotId, playerId) => {
+    if (swapMode) {
+      if (!swapSourceSlotId) {
+        setSwapSourceSlotId(slotId);
+        setSelectedSlotId(slotId);
+        return;
+      }
+      if (swapSourceSlotId === slotId) {
+        setSwapSourceSlotId(null);
+        return;
+      }
+      swapFormationSlots(activeFormation.id, swapSourceSlotId, slotId, activeLineup);
+      setSwapSourceSlotId(null);
+      setSwapMode(false);
+      setSelectedSlotId(slotId);
+      return;
+    }
     setSelectedSlotId(slotId);
     if (playerId) setSelectedAthleteId(playerId);
   };
 
   const handleFormationChange = (nextKey) => {
     setFormationKey(nextKey);
+    setSwapMode(false);
+    setSwapSourceSlotId(null);
+    setSelectedNationPreset('');
     const nextForm = FORMATIONS[nextKey];
     if (nextForm?.slots?.length) {
-      const targetSlot = nextForm.slots[nextForm.slots.length - 1];
+      const targetSlot = nextForm.slots.find((s) => s.slotId === 'CAM') || nextForm.slots[nextForm.slots.length - 1];
       setSelectedSlotId(targetSlot.slotId);
       const nextDefaults = buildDefaultFormationLineup(nextForm.id, euroOnlyRoster);
       const nextPid = nextDefaults[targetSlot.slotId];
       if (nextPid) setSelectedAthleteId(nextPid);
     }
+  };
+
+  const handleApplyPreset = (mode, label) => {
+    const nextLineup = buildPresetLineup(activeFormation.id, euroOnlyRoster, mode);
+    applyPresetLineup(activeFormation.id, nextLineup, label);
+    const nextPid = nextLineup[activeSlot.slotId];
+    if (nextPid) setSelectedAthleteId(nextPid);
   };
 
   const isSlotGK = slotPlayer?.position === 'GK';
@@ -210,15 +386,36 @@ export function OverviewView() {
     return computePositionAveragesFromPool(euroPlayers, slotPlayer.position);
   }, [slotPlayer, isSlotGK, euroPlayers]);
 
-  // 100% Real Aggregated Metrics across the 10 outfield players + selected GK in the formation
+  // 100% Real Aggregated Metrics + Positional Fit Count across the active XI
   const xiAggregates = useMemo(() => {
+    let naturalCount = 0;
+    let outOfPosCount = 0;
+    for (const s of activeFormation.slots) {
+      const p = playersById.get(activeLineup[s.slotId]);
+      const fit = getSlotRoleFitLevel(s, p);
+      if (fit === 'natural') naturalCount += 1;
+      if (fit === 'out_of_position') outOfPosCount += 1;
+    }
+
     const members = activeFormation.slots
       .filter((s) => s.posGroup !== 'GK')
       .map((s) => playersById.get(activeLineup[s.slotId]))
       .filter((p) => p && p.metrics && p.position !== 'GK');
     const gkMember = playersById.get(activeLineup.GK) || null;
     if (!members.length) {
-      return { avgXT: 0, avgPressures: 0, avgCounterPress: 0, totalGoals: 0, totalNpXG: 0, totalXA: 0, avgPressRes: 0, avgPassPct: 0, gkMember };
+      return {
+        avgXT: 0,
+        avgPressures: 0,
+        avgCounterPress: 0,
+        totalGoals: 0,
+        totalNpXG: 0,
+        totalXA: 0,
+        avgPressRes: 0,
+        avgPassPct: 0,
+        gkMember,
+        naturalCount,
+        outOfPosCount
+      };
     }
     const avg = (fn) => members.reduce((acc, p) => acc + fn(p), 0) / members.length;
     const sum = (fn) => members.reduce((acc, p) => acc + fn(p), 0);
@@ -231,7 +428,9 @@ export function OverviewView() {
       totalXA: sum((p) => p.totals?.xA || 0),
       avgPressRes: avg((p) => p.metrics.pressResistPct),
       avgPassPct: avg((p) => p.metrics.passPct),
-      gkMember
+      gkMember,
+      naturalCount,
+      outOfPosCount
     };
   }, [activeFormation.slots, activeLineup, playersById]);
 
@@ -245,12 +444,12 @@ export function OverviewView() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
               <span className="w-2 h-2 bg-[#E11D48] inline-block" />
-              100% Real Data · UEFA Euro 2024 ({statsbombData.metadata.qualifiedOutfieldPlayers} Outfield + {goalkeepers.length} Goalkeepers)
+              Interactive Tactical Builder · {FORMATION_KEYS.length} Formations · {euroOnlyRoster.length} Real Euro 2024 Players
             </span>
           </div>
           <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">Squad Overview &amp; Tactical Formations</h2>
           <p className={`text-sm mt-1 max-w-2xl ${theme.muted}`}>
-            Switch dynamically across 5 tactical formations, assign any of the {euroOnlyRoster.length} real Euro 2024 players to any slot, and inspect live aggregated XI event output from Hudl StatsBomb Open Data.
+            Build and stress-test real Euro 2024 XIs across 7 modern shapes (including 4-2-3-1 CAM, 3-4-2-1 Box Midfield, and 4-4-2 Diamond), auto-pick Nation or tactical presets, swap slots, and inspect live XI balance.
           </p>
         </div>
 
@@ -276,11 +475,96 @@ export function OverviewView() {
         </div>
       </div>
 
-      {/* Main Formation Switcher + Interactive 10-Slot Pitch + Slot Player Brief */}
-      <section className={`rounded-xs border border-t-2 border-t-[#E11D48] overflow-visible ${theme.surface}`}>
+      {/* Quick Auto-Pick Presets & Nation XI Bar */}
+      <div className={`p-3.5 border flex flex-wrap items-center justify-between gap-3 no-print ${theme.surface}`}>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className={`inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider mr-1 ${theme.muted}`}>
+            <Sparkles className="w-3 h-3 text-[#E11D48]" />
+            Auto-Pick XI:
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedNationPreset('');
+              handleApplyPreset('default', 'Euro 2024 All-Star XI');
+            }}
+            className={`px-2.5 py-1 rounded-xs border text-xs font-medium transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+          >
+            All-Star XI
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedNationPreset('');
+              handleApplyPreset('best_xt', 'Max xT/90 Attacking XI');
+            }}
+            className={`px-2.5 py-1 rounded-xs border text-xs font-medium transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+          >
+            Max xT XI
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedNationPreset('');
+              handleApplyPreset('best_press', 'High-Press Intensity XI');
+            }}
+            className={`px-2.5 py-1 rounded-xs border text-xs font-medium transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+          >
+            High-Press XI
+          </button>
+          <select
+            value={selectedNationPreset}
+            onChange={(e) => {
+              const nation = e.target.value;
+              setSelectedNationPreset(nation);
+              if (nation) handleApplyPreset(`nation:${nation}`, `${nation} Euro 2024 XI`);
+            }}
+            aria-label="Load Nation XI"
+            className={`px-2.5 py-1 rounded-xs border text-xs font-mono outline-none ${theme.input}`}
+          >
+            <option value="">Load Nation XI…</option>
+            {FEATURED_NATIONS.map((n) => (
+              <option key={n} value={n}>
+                {n} XI
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setSwapMode((prev) => !prev);
+              setSwapSourceSlotId(null);
+            }}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border text-xs font-medium transition-colors ${
+              swapMode ? theme.goldButton : `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
+            }`}
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" />
+            <span>{swapMode ? 'Cancel Swap' : 'Swap 2 Slots'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedNationPreset('');
+              resetFormationLineup(activeFormation.id);
+            }}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xs border text-xs font-mono ${theme.surfaceSubtle} ${theme.hover} ${theme.muted}`}
+            title="Restore default Euro 2024 XI for this formation"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Formation Switcher + Interactive 11-Slot Face Pitch + Slot Inspector */}
+      <section className={`border border-t-2 border-t-[#E11D48] overflow-visible ${theme.surface}`}>
         <div className={`grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x ${theme.divider}`}>
-          <div className="xl:col-span-6 p-5 space-y-3.5">
-            {/* Formation Switcher Bar */}
+          {/* Left: Formation Switcher + Overlay Modes + Pitch */}
+          <div className="xl:col-span-7 p-5 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Formation Switcher">
                 {FORMATION_KEYS.map((fKey) => (
@@ -294,28 +578,30 @@ export function OverviewView() {
                         : `${theme.surfaceSubtle} ${theme.hover} ${theme.mutedStrong}`
                     }`}
                   >
-                    {fKey}
+                    {FORMATIONS[fKey].label}
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={() => resetFormationLineup(activeFormation.id)}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-xs border text-[11px] font-mono ${theme.surfaceSubtle} ${theme.hover} ${theme.muted}`}
-                title="Restore default Euro 2024 XI for this formation"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset XI</span>
-              </button>
             </div>
 
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <span className="font-semibold">
-                {activeFormation.label} Tactical Map · <span className={theme.muted}>{activeFormation.style}</span>
+                {activeFormation.label} · <span className={theme.muted}>{activeFormation.style}</span>
               </span>
-              <span className={`font-mono ${theme.muted}`}>
-                Active Slot: <strong className={theme.goldText}>{activeSlot.label}</strong> ({activeSlot.posGroup})
-              </span>
+              <div className="flex items-center gap-1">
+                {OVERLAY_MODES.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setOverlayMode(m.id)}
+                    className={`px-2 py-0.5 rounded-xs border text-[10px] font-mono transition-colors ${
+                      overlayMode === m.id ? theme.goldBg : `${theme.surfaceSubtle} ${theme.hover} ${theme.muted}`
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <FormationPitchSelector
@@ -323,270 +609,224 @@ export function OverviewView() {
               lineup={activeLineup}
               playersById={playersById}
               activeSlotId={activeSlot.slotId}
+              swapSourceSlotId={swapSourceSlotId}
+              overlayMode={overlayMode}
               onSelectSlot={handleSelectSlot}
               darkMode={darkMode}
               accentHex={theme.accentHex}
             />
 
-            {/* Slot Assignment Picker (GK slot filters to all Euro 2024 GKs; outfield slots show full Euro 2024 pool) */}
-            <div className={`pt-2 border-t ${theme.divider}`}>
+            {/* Role Fit Legend */}
+            <div className={`flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono ${theme.muted}`}>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#1E8E5A] inline-block" />
+                  Natural Role ({xiAggregates.naturalCount}/11)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#D4A259] inline-block" />
+                  Compatible
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#E11D48] inline-block" />
+                  Out of Position ({xiAggregates.outOfPosCount})
+                </span>
+              </div>
+              <span>Active: <strong className={theme.goldText}>{activeSlot.label}</strong></span>
+            </div>
+          </div>
+
+          {/* Right: Active Slot Inspector + Top 5 Best-Fit Candidates */}
+          <div className="xl:col-span-5 p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-4">
+              {/* Active Slot Header with Real Face Avatar */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <NationalKitAvatar player={slotPlayer} size="md" />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-[#E11D48] text-white">
+                        {activeSlot.label}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 border text-[10px] font-mono ${
+                          slotFitLevel === 'natural'
+                            ? 'border-[#1E8E5A]/50 text-[#1E8E5A]'
+                            : slotFitLevel === 'compatible'
+                              ? 'border-[#D4A259]/50 text-[#D4A259]'
+                              : 'border-[#E11D48]/50 text-[#E11D48]'
+                        }`}
+                      >
+                        {slotFitLevel === 'natural' ? (
+                          <CheckCircle2 className="w-2.5 h-2.5" />
+                        ) : (
+                          <AlertTriangle className="w-2.5 h-2.5" />
+                        )}
+                        <span>
+                          {slotFitLevel === 'natural'
+                            ? 'Natural Fit'
+                            : slotFitLevel === 'compatible'
+                              ? 'Compatible'
+                              : 'Out of Position'}
+                        </span>
+                      </span>
+                    </div>
+                    <h3 className="font-serif text-xl truncate mt-1">{slotPlayer.name}</h3>
+                    <p className={`text-xs font-mono ${theme.muted}`}>
+                      {slotPlayer.team} · {slotPlayer.exactRole} · {slotPlayer.minutes}m
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Search Any Player for This Slot */}
               <PlayerSearchPicker
                 players={activeSlot.posGroup === 'GK' ? gkOnlyRoster : euroOnlyRoster}
                 value={slotPlayer.id}
-                onChange={(nextPlayerId) => assignPlayerToSlot(activeFormation.id, activeSlot.slotId, nextPlayerId)}
-                label={
-                  activeSlot.posGroup === 'GK'
-                    ? `Assign Real Goalkeeper to Slot GK (${gkOnlyRoster.length} Euro 2024 GKs)`
-                    : `Assign Real Player to Slot ${activeSlot.label} (${activeSlot.posGroup})`
-                }
+                onChange={(pid) => assignPlayerToSlot(activeFormation.id, activeSlot.slotId, pid)}
+                label={`Assign Player to ${activeSlot.label} (${activeSlot.posGroup === 'GK' ? `${gkOnlyRoster.length} GKs` : `${euroOnlyRoster.length} Euro 2024 Pool`})`}
                 accentHex={theme.accentHex}
-                placeholder={
-                  activeSlot.posGroup === 'GK'
-                    ? 'Search Euro 2024 Goalkeepers (Mamardashvili, Unai Simón, Maignan, Pickford)...'
-                    : 'Search any of 166 UEFA Euro 2024 players...'
-                }
-                ariaLabel={`Assign player to ${activeSlot.label}`}
+                placeholder={`Search player for ${activeSlot.label}...`}
+                compact
               />
+
+              {/* Quick-Assign Top 5 Natural Fits for Active Slot */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-mono">
+                  <span className="uppercase tracking-wider text-[#E11D48] font-semibold">
+                    Best-Fit Euro 2024 {activeSlot.label} Options
+                  </span>
+                  <span className={theme.muted}>1-Click Assign</span>
+                </div>
+                <div className={`border divide-y ${theme.divider}`}>
+                  {recommendedForSlot.map(({ player: cand, fit, isCurrent, inLineup }) => (
+                    <button
+                      key={cand.id}
+                      type="button"
+                      onClick={() => assignPlayerToSlot(activeFormation.id, activeSlot.slotId, cand.id)}
+                      className={`w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors ${
+                        isCurrent ? theme.surfaceElevated : theme.hover
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <NationalKitAvatar player={cand} size="sm" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold truncate flex items-center gap-1.5">
+                            <span>{cand.name}</span>
+                            {isCurrent && (
+                              <span className="text-[9px] font-mono px-1 py-0.5 bg-[#E11D48]/15 text-[#E11D48]">
+                                ACTIVE
+                              </span>
+                            )}
+                            {inLineup && (
+                              <span className={`text-[9px] font-mono px-1 py-0.5 border ${theme.tag}`}>
+                                IN XI
+                              </span>
+                            )}
+                          </div>
+                          <div className={`text-[10px] font-mono truncate ${theme.muted}`}>
+                            {cand.team} · {cand.exactRole}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 font-mono tabular-nums">
+                        <div className="text-xs font-semibold">
+                          {cand.position === 'GK'
+                            ? `${Number(cand.metrics?.savePct || 0).toFixed(1)}% Sv`
+                            : `${Number(cand.metrics?.xTPer90 || 0).toFixed(3)} xT`}
+                        </div>
+                        <div
+                          className="text-[9px] uppercase"
+                          style={{ color: fit === 'natural' ? '#1E8E5A' : '#D4A259' }}
+                        >
+                          {fit === 'natural' ? 'Natural' : 'Compat'}
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
 
-          {/* Right Panel: 100% Real StatsBomb Euro 2024 Player Brief */}
-          <div className="xl:col-span-6 p-5 sm:p-6 flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className={`font-mono text-xs font-semibold ${theme.goldText}`}>
-                  {slotPlayer.name} · {slotPlayer.exactRole} ({slotPlayer.position})
-                </span>
-                <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
-                  StatsBomb · {slotVerdict.sampleConfidence.level} ({slotVerdict.sampleConfidence.nineties.toFixed(1)}×90)
-                </span>
+            {/* Jump to Full Scouting Profile */}
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-black/10 dark:border-white/10">
+              <div className={`text-xs font-mono ${theme.muted}`}>
+                Role Fit: <strong className={theme.goldText}>{slotVerdict.roleFitScore}/100</strong> ({slotVerdict.rolePreset.shortLabel})
               </div>
-
-              <div>
-                <h3 className="font-serif text-2xl tabular-nums">
-                  {slotVerdict.rolePreset.label} Fit:{' '}
-                  <span className={theme.goldText}>{slotVerdict.roleFitScore}/100</span>
-                </h3>
-                <p className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
-                  {isSlotGK
-                    ? `${slotPlayer.team} · ${slotPlayer.matches} matches · ${slotPlayer.minutes} min · Saves: ${slotPlayer.metrics.saves}/${slotPlayer.metrics.shotsOnTargetFaced} (${slotPlayer.metrics.savePct}%) · GC: ${slotPlayer.metrics.goalsConceded}`
-                    : `${slotPlayer.team} · ${slotPlayer.matches} matches · ${slotPlayer.minutes} min · Goals: ${slotPlayer.totals.goals} (npXG ${slotPlayer.totals.npXG.toFixed(2)}) · xA: ${slotPlayer.totals.xA.toFixed(2)}`}
-                </p>
-              </div>
-
-              <div className="space-y-1.5 text-xs leading-relaxed">
-                {slotVerdict.strengths.map((s) => (
-                  <div key={s} className={theme.mutedStrong}>· {s}</div>
-                ))}
-              </div>
-              <p className={`text-xs ${theme.muted}`}>{slotVerdict.tacticalFit}</p>
-            </div>
-
-            {/* Real Euro 2024 Strip (Automatically GK-specific vs Outfield-specific) */}
-            {isSlotGK ? (
-              <div className={`pt-4 border-t grid grid-cols-3 gap-4 tabular-nums ${theme.divider}`}>
-                <div>
-                  <div className={`text-[11px] ${theme.muted}`}>Save % (SoT Faced)</div>
-                  <div className={`font-mono text-base font-semibold mt-0.5 ${theme.goldText}`}>
-                    {slotPlayer.metrics.savePct.toFixed(1)}%
-                  </div>
-                  <div className={`text-[11px] font-mono ${theme.muted}`}>
-                    {slotPlayer.metrics.saves} / {slotPlayer.metrics.shotsOnTargetFaced} · GK Avg {posAvg?.savePct ?? '—'}%
-                  </div>
-                </div>
-                <div>
-                  <div className={`text-[11px] ${theme.muted}`}>xG Prevented</div>
-                  <div className="font-mono text-base font-semibold mt-0.5">
-                    {slotPlayer.metrics.xgPrevented >= 0 ? '+' : ''}{slotPlayer.metrics.xgPrevented.toFixed(2)}
-                  </div>
-                  <div className={`text-[11px] font-mono ${theme.muted}`}>
-                    xG Faced {slotPlayer.metrics.xgFaced.toFixed(2)} · GC {slotPlayer.metrics.goalsConceded}
-                  </div>
-                </div>
-                <div>
-                  <div className={`text-[11px] ${theme.muted}`}>Distribution (Long %)</div>
-                  <div className="font-mono text-base font-semibold mt-0.5">
-                    {slotPlayer.metrics.passPct.toFixed(1)}%
-                  </div>
-                  <div className={`text-[11px] font-mono ${theme.muted}`}>
-                    Long: {slotPlayer.metrics.longPassPct.toFixed(1)}% · Swp {slotPlayer.metrics.sweeperActions}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className={`pt-4 border-t grid grid-cols-3 gap-4 tabular-nums ${theme.divider}`}>
-                <div>
-                  <div className={`text-[11px] ${theme.muted}`}>Expected Threat (xT/90)</div>
-                  <div className={`font-mono text-base font-semibold mt-0.5 ${theme.goldText}`}>
-                    {slotPlayer.metrics.xTPer90.toFixed(3)}
-                  </div>
-                  <div className={`text-[11px] font-mono ${theme.muted}`}>
-                    Euro {slotPlayer.position} Avg: {posAvg?.xTPer90?.toFixed(3) ?? '—'}
-                  </div>
-                </div>
-                <div>
-                  <div className={`text-[11px] ${theme.muted}`}>Pressures / 90</div>
-                  <div className="font-mono text-base font-semibold mt-0.5">
-                    {slotPlayer.metrics.pressuresPer90.toFixed(1)}
-                  </div>
-                  <div className={`text-[11px] font-mono ${theme.muted}`}>
-                    Counter: {slotPlayer.metrics.counterpressPer90.toFixed(1)}/90
-                  </div>
-                </div>
-                <div>
-                  <div className={`text-[11px] ${theme.muted}`}>Press Retention %</div>
-                  <div className="font-mono text-base font-semibold mt-0.5">
-                    {slotPlayer.metrics.pressResistPct.toFixed(1)}%
-                  </div>
-                  <div className={`text-[11px] font-mono ${theme.muted}`}>
-                    Pass Acc: {slotPlayer.metrics.passPct.toFixed(1)}%
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Plain-English Slot Read */}
-            <p className={`font-editorial text-[14.5px] leading-relaxed pt-3 border-t ${theme.divider} ${theme.mutedStrong}`}>
-              {slotVerdict.plainSummary}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
-                onClick={() => navigateTo('scouting')}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xs text-xs font-semibold ${theme.goldButton}`}
+                type="button"
+                onClick={() => {
+                  setSelectedAthleteId(slotPlayer.id);
+                  navigateTo('scouting');
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs text-xs font-semibold ${theme.goldButton}`}
               >
-                <span>Open 195-Player Event Pitch</span>
+                <span>Open Full Scouting Profile</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
-              <button
-                onClick={() => navigateTo('physical')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
-              >
-                <span>SkillCorner Physical &amp; Off-Ball</span>
-              </button>
-              <button
-                onClick={() => navigateTo('coachlab')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs border text-xs font-medium ${theme.surfaceSubtle} ${theme.hover}`}
-              >
-                <span>Coach Lab (CSV Import)</span>
-              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Head Coach Collective XI Tactical Read */}
-      <section className={`px-5 py-3.5 rounded-xs border border-l-2 border-l-[#E11D48] ${theme.surface}`}>
-        <div className="opta-kicker text-[#E11D48] mb-0.5">Head Coach XI Read · {activeFormation.label}</div>
-        <p className={`font-editorial text-[14.5px] leading-relaxed ${theme.mutedStrong}`}>
-          This {activeFormation.label} lineup averages{' '}
-          <strong>{xiAggregates.avgPressures.toFixed(1)} pressures/90</strong> (
-          {xiAggregates.avgPressures >= 16
-            ? 'high-pressing setup'
-            : xiAggregates.avgPressures >= 13
-              ? 'balanced mid-to-high press'
-              : 'measured mid-block'}
-          ),{' '}
-          <strong>{xiAggregates.avgXT.toFixed(3)} Expected Threat/90</strong>, and{' '}
-          <strong>{xiAggregates.avgPressRes.toFixed(1)}%</strong> pass retention under pressure
-          {xiAggregates.gkMember?.metrics
-            ? ` — backed in goal by ${xiAggregates.gkMember.name} (${xiAggregates.gkMember.metrics.savePct.toFixed(1)}% save rate, ${xiAggregates.gkMember.metrics.xgPrevented >= 0 ? '+' : ''}${xiAggregates.gkMember.metrics.xgPrevented.toFixed(2)} goals saved vs expected).`
-            : '.'}
-        </p>
-      </section>
-
-      {/* 4 Live Real Aggregated XI Metrics (Computed Directly from the 10 Players on the Pitch) */}
-      <section className={`rounded-xs border grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x ${theme.surface} ${theme.divider}`}>
-        <button
-          onClick={() => navigateTo('scouting')}
-          className={`text-left p-5 transition-colors ${theme.hover}`}
-        >
-          <div className="flex items-center justify-between text-xs">
-            <span className={theme.muted}>Selected {activeFormation.label} Avg xT/90</span>
-            <ArrowUpRight className={`w-3.5 h-3.5 ${theme.muted}`} />
+      {/* Live Aggregated XI Telemetry Strip */}
+      <section className={`border grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
+        <div className="p-4">
+          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>Positional Fit</div>
+          <div className="font-mono text-2xl font-semibold mt-1 text-[#1E8E5A]">
+            {xiAggregates.naturalCount} / 11
           </div>
-          <div className={`font-mono text-2xl font-semibold tabular-nums mt-2 ${theme.goldText}`}>
+          <div className={`text-[11px] mt-0.5 ${theme.muted}`}>
+            {xiAggregates.outOfPosCount === 0 ? 'Zero out-of-position' : `${xiAggregates.outOfPosCount} out-of-position`}
+          </div>
+        </div>
+
+        <div className="p-4">
+          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Avg xT / 90</div>
+          <div className={`font-mono text-2xl font-semibold mt-1 ${theme.goldText}`}>
             {xiAggregates.avgXT.toFixed(3)}
           </div>
-          <div className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
-            10 outfield slots · Hudl StatsBomb
-          </div>
-        </button>
+          <div className={`text-[11px] mt-0.5 ${theme.muted}`}>10 outfield real average</div>
+        </div>
 
-        <button
-          onClick={() => navigateTo('scouting')}
-          className={`text-left p-5 transition-colors ${theme.hover}`}
-        >
-          <div className="flex items-center justify-between text-xs">
-            <span className={theme.muted}>Selected XI Avg Pressures/90</span>
-            <ArrowUpRight className={`w-3.5 h-3.5 ${theme.muted}`} />
-          </div>
-          <div className="font-mono text-2xl font-semibold tabular-nums mt-2">
+        <div className="p-4">
+          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Pressing / 90</div>
+          <div className="font-mono text-2xl font-semibold mt-1">
             {xiAggregates.avgPressures.toFixed(1)}
           </div>
-          <div className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
-            Avg Counter-Press: {xiAggregates.avgCounterPress.toFixed(2)}/90
+          <div className={`text-[11px] mt-0.5 ${theme.muted}`}>
+            Counter-press: {xiAggregates.avgCounterPress.toFixed(1)}/90
           </div>
-        </button>
-
-        <button
-          onClick={() => navigateTo('scouting')}
-          className={`text-left p-5 transition-colors ${theme.hover}`}
-        >
-          <div className="flex items-center justify-between text-xs">
-            <span className={theme.muted}>Selected XI Euro 2024 Output</span>
-            <ArrowUpRight className={`w-3.5 h-3.5 ${theme.muted}`} />
-          </div>
-          <div className="font-mono text-2xl font-semibold tabular-nums mt-2">
-            {xiAggregates.totalGoals} G
-          </div>
-          <div className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
-            {xiAggregates.totalNpXG.toFixed(2)} npXG · {xiAggregates.totalXA.toFixed(2)} xA
-          </div>
-        </button>
-
-        <button
-          onClick={() => navigateTo('physical')}
-          className={`text-left p-5 transition-colors ${theme.hover}`}
-        >
-          <div className="flex items-center justify-between text-xs">
-            <span className={theme.muted}>Selected XI Press Retention</span>
-            <ArrowUpRight className={`w-3.5 h-3.5 ${theme.muted}`} />
-          </div>
-          <div className="font-mono text-2xl font-semibold tabular-nums mt-2">
-            {xiAggregates.avgPressRes.toFixed(1)}%
-          </div>
-          <div className={`text-xs font-mono tabular-nums mt-1 ${theme.muted}`}>
-            Avg Pass Completion: {xiAggregates.avgPassPct.toFixed(1)}%
-          </div>
-        </button>
-      </section>
-
-      {/* Provenance & Repo Bar */}
-      <section className={`p-5 rounded-xl border flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${theme.surface}`}>
-        <div className="space-y-1 max-w-3xl">
-          <div className="text-xs font-semibold">100% Real-Data Provenance Policy</div>
-          <p className={`text-xs leading-relaxed ${theme.muted}`}>{DATA_PROVENANCE_NOTICE}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
-          <button
-            onClick={() => navigateTo('dossier')}
-            className={`px-3.5 py-2 rounded-xs border text-xs font-medium inline-flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
-          >
-            <span>Reference Library</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </button>
-          <a
-            href={GITHUB_REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className={`px-3.5 py-2 rounded-xs border text-xs font-medium inline-flex items-center gap-1.5 ${theme.surfaceSubtle} ${theme.hover}`}
-          >
-            <span>GitHub Repo</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
+
+        <div className="p-4">
+          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>Build-Up Pass %</div>
+          <div className="font-mono text-2xl font-semibold mt-1">
+            {xiAggregates.avgPassPct.toFixed(1)}%
+          </div>
+          <div className={`text-[11px] mt-0.5 ${theme.muted}`}>
+            Under press: {xiAggregates.avgPressRes.toFixed(1)}%
+          </div>
+        </div>
+
+        <div className="p-4 col-span-2 lg:col-span-1">
+          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Goals / npXG</div>
+          <div className="font-mono text-2xl font-semibold mt-1">
+            {xiAggregates.totalGoals} <span className={`text-sm font-normal ${theme.muted}`}>({xiAggregates.totalNpXG.toFixed(1)})</span>
+          </div>
+          <div className={`text-[11px] mt-0.5 ${theme.muted}`}>
+            Total xA: {xiAggregates.totalXA.toFixed(1)} · GK {xiAggregates.gkMember?.shortName || '—'}
+          </div>
         </div>
       </section>
+
+      {/* Provenance Footer */}
+      <div className={`px-4 py-3 border text-[11px] flex flex-wrap items-center justify-between gap-2 ${theme.surfaceSubtle} ${theme.muted}`}>
+        <span>{DATA_PROVENANCE_NOTICE} · Portraits via Wikimedia Commons public thumbnails with kit fallback.</span>
+        <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer" className={`font-mono underline ${theme.mutedStrong}`}>
+          Source &amp; Attribution
+        </a>
+      </div>
     </div>
   );
 }

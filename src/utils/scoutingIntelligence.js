@@ -357,6 +357,15 @@ export const ADJACENT_POSITIONS = {
   ST: ['ST', 'W']
 };
 
+export const CROSS_POSITION_ADJACENT = {
+  GK: ['GK'],
+  CB: ['FB', 'CM'],
+  FB: ['CB', 'CM', 'W'],
+  CM: ['FB', 'W', 'ST'],
+  W: ['ST', 'CM', 'FB'],
+  ST: ['W', 'CM']
+};
+
 const GK_SIMILARITY_KEYS = [
   'savePct',
   'xgPreventedPer90',
@@ -691,7 +700,7 @@ export function findSimilarPlayers(target, players = [], limit = 3, options = {}
   const allowedPositions =
     scope === 'same'
       ? [target.position]
-      : ADJACENT_POSITIONS[target.position] || [target.position];
+      : CROSS_POSITION_ADJACENT[target.position] || ADJACENT_POSITIONS[target.position] || [target.position];
 
   const poolStats = buildPoolZStats(isolatedPool, activeSimKeys);
   const useRawMetrics = Boolean(target.metrics && Object.keys(poolStats).length >= 4);
@@ -758,7 +767,7 @@ export function findSimilarPlayers(target, players = [], limit = 3, options = {}
       }
 
       const rmsZ = Math.sqrt(sqSum / sharedKeys.length);
-      const posPenalty = candidate.position === target.position ? 0 : 0.18;
+      const posPenalty = scope === 'adjacent' ? 0 : candidate.position === target.position ? 0 : 0.18;
       const similarityPct = Math.max(0, Math.min(99, Math.round(100 * Math.exp(-0.52 * (rmsZ + posPenalty)))));
 
       const tFmt = bestShared.format(bestShared.targetRaw);

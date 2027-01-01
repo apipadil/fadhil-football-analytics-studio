@@ -618,7 +618,7 @@ export function PlayerScoutingStudio() {
   const [pitchLayer, setPitchLayer] = useState('progression');
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [verdictRoleId, setVerdictRoleId] = useState(null);
-  const [similarScope, setSimilarScope] = useState('adjacent'); // 'adjacent' | 'same'
+  const [similarScope, setSimilarScope] = useState('same'); // 'same' | 'adjacent'
   const [compareViz, setCompareViz] = useState('bars'); // 'bars' (Opta bars) | 'radar'
   const [showGlossary, setShowGlossary] = useState(false);
 
@@ -1626,7 +1626,7 @@ export function PlayerScoutingStudio() {
                     similarScope === 'adjacent' ? theme.goldButton : `${theme.muted} ${theme.hover}`
                   }`}
                 >
-                  Adjacent Roles
+                  Adjacent Roles (Cross-Pos)
                 </button>
               </div>
             )}
@@ -1640,10 +1640,13 @@ export function PlayerScoutingStudio() {
                 <div key={sim.player.id} className="p-4 flex flex-col justify-between gap-3">
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold truncate">{sim.player.name}</div>
-                        <div className={`text-[11px] ${theme.muted}`}>
-                          {sim.player.team} · {sim.player.exactRole} ({sim.player.position})
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <NationalKitAvatar player={sim.player} size="sm" />
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold truncate">{sim.player.name}</div>
+                          <div className={`text-[11px] ${theme.muted}`}>
+                            {sim.player.team} · {sim.player.exactRole} ({sim.player.position})
+                          </div>
                         </div>
                       </div>
                       <span className={`font-mono text-sm font-semibold tabular-nums shrink-0 ${theme.goldText}`}>
