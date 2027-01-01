@@ -44,6 +44,7 @@ import {
   RoleFitGaugeRing,
   ScoutingQuadrantScatter
 } from './PlayerVisuals';
+import { TabPartnerLogoStrip } from './BrandLogos';
 
 // Module-level in-memory cache for on-demand per-player Event Pitch JSON files
 const EVENT_PITCH_CACHE = new Map();
@@ -997,17 +998,14 @@ export function PlayerScoutingStudio() {
     <div className="space-y-6">
       {/* Editorial Masthead Header */}
       <div className={`pb-5 border-b-2 flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
-        <div>
+        <div className="space-y-2">
+          <TabPartnerLogoStrip partners={['statsbomb', 'euro2024']} darkMode={darkMode} />
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
-              <span className="w-2 h-2 bg-[#E11D48] inline-block" />
-              UEFA Euro 2024 · Hudl StatsBomb Open Data
-            </span>
             <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>
               {meta.matchesProcessed} matches · {meta.totalEventsProcessed.toLocaleString()} events
             </span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl mt-1.5">Player Scouting &amp; Comparison</h2>
+          <h2 className="font-serif text-3xl sm:text-4xl">Player Scouting &amp; Comparison</h2>
           <p className={`text-sm mt-1.5 max-w-2xl ${theme.muted}`}>
             Event-level pitch profiles and isolated empirical rankings across {meta.qualifiedOutfieldPlayers} qualified outfield players and {goalkeepers.length} Euro 2024 goalkeepers.
           </p>

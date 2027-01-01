@@ -193,6 +193,7 @@ export const CANDIDATE_PROFILE = {
   ],
   experience: [
     {
+      logoId: 'stretchku',
       role: 'Assisted Stretching & Mobility Trainer (Founding Trainer)',
       org: 'Stretchku (PT Stretchku Gerak Lentur) · Jakarta',
       period: 'Oct 2026 – Present',
@@ -201,6 +202,7 @@ export const CANDIDATE_PROFILE = {
       ]
     },
     {
+      logoId: 'fithub',
       role: 'Personal Trainer',
       org: 'FIT HUB (PT Jaya Digital Properti) · Jakarta & Bandung',
       period: 'Sep 2023 – May 2026',
@@ -209,6 +211,7 @@ export const CANDIDATE_PROFILE = {
       ]
     },
     {
+      logoId: 'xgc',
       role: 'Strength & Conditioning Coach',
       org: 'XGC Elite Basketball · Bandung',
       period: 'May 2023 – Aug 2023',
@@ -217,6 +220,7 @@ export const CANDIDATE_PROFILE = {
       ]
     },
     {
+      logoId: 'koni',
       role: 'Strength & Conditioning Assistant Coach',
       org: 'National Sports Committee of Indonesia (KONI) – West Java',
       period: 'Aug 2022 – Dec 2022',
@@ -225,12 +229,29 @@ export const CANDIDATE_PROFILE = {
       ]
     },
     {
-      role: 'Rowing Athlete (Bandung & West Java / PELATDA)',
+      logoId: 'podsi',
+      role: 'West Java Rowing Athlete | PON XX Papua 2021 (PELATDA)',
       org: 'Indonesian Rowing and Canoeing Association (PODSI)',
       period: 'Jan 2020 – Dec 2022',
       points: [
-        'Represented West Java at the 20th Indonesian National Games (PON XX Papua), training under national-level conditioning, nutrition, and recovery standards.'
+        'Represented West Java at the 20th Indonesian National Games (PON XX Papua 2021), training under elite regional conditioning, nutrition, and recovery standards.'
       ]
+    }
+  ],
+  education: [
+    {
+      logoId: 'upi',
+      degree: 'Bachelor of Sport (B.Sp.) in Sport Physical Coaching',
+      institution: 'Universitas Pendidikan Indonesia (UPI) · Faculty of Sport and Health Education (FPOK)',
+      period: 'Aug 2019 – Jan 2025',
+      detail: 'GPA 3.90 / 4.00 (157 credits) · Grade A Undergraduate Thesis (rowing ergometer predictors of 2000m PELATDA performance) · Runner-Up (2nd Place), PILMAPRES 2022 FPOK UPI.'
+    },
+    {
+      logoId: 'utwente',
+      degree: 'IISMA 2021 Exchange Scholar — GIS & Earth Observation Science',
+      institution: 'University of Twente · Faculty of Geo-Information Science and Earth Observation (ITC), Netherlands',
+      period: 'Aug 2021 – Feb 2022',
+      detail: '30 ECTS (High Tech Human Touch Minor: Geographic Information Systems 15 EC & Earth Observation 15 EC) · Spatial health & Python analytics.'
     }
   ]
 };

@@ -7,12 +7,7 @@ import {
   RotateCcw,
   Sparkles,
   CheckCircle2,
-  AlertTriangle,
-  ShieldCheck,
-  Zap,
-  Flame,
-  Target,
-  Activity
+  AlertTriangle
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { DATA_PROVENANCE_NOTICE, GITHUB_REPO_URL } from '../data/footballData.js';
@@ -31,6 +26,7 @@ import {
 } from '../utils/scoutingIntelligence.js';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
 import { NationalKitAvatar, getPlayerPortraitUrl, getKitColors } from './PlayerVisuals';
+import { TabPartnerLogoStrip } from './BrandLogos';
 
 const OVERLAY_MODES = [
   { id: 'role_fit', label: 'Role Fit' },
@@ -445,14 +441,9 @@ export function OverviewView() {
     <div className="space-y-6">
       {/* Page Header */}
       <div className={`pb-5 border-b-2 flex flex-col md:flex-row md:items-end justify-between gap-4 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
-              <span className="w-2 h-2 bg-[#E11D48] inline-block" />
-              Interactive Tactical Builder · {FORMATION_KEYS.length} Formations · {euroOnlyRoster.length} Real Euro 2024 Players
-            </span>
-          </div>
-          <h2 className="font-serif text-2xl sm:text-3xl mt-1.5">Squad Overview &amp; Tactical Formations</h2>
+        <div className="space-y-2">
+          <TabPartnerLogoStrip partners={['statsbomb', 'euro2024']} darkMode={darkMode} />
+          <h2 className="font-serif text-2xl sm:text-3xl">Squad Overview &amp; Tactical Formations</h2>
           <p className={`text-sm mt-1 max-w-2xl ${theme.muted}`}>
             Build and stress-test real Euro 2024 XIs across 7 modern shapes (including 4-2-3-1 CAM, 3-4-2-1 Box Midfield, and 4-4-2 Diamond), auto-pick Nation or tactical presets, swap slots, and inspect live XI balance.
           </p>
@@ -777,10 +768,7 @@ export function OverviewView() {
       {/* Live Aggregated XI Telemetry Strip with Visual Balance Meters */}
       <section className={`border grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
         <div className="p-4 space-y-1.5">
-          <div className="flex items-center justify-between gap-1">
-            <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>Positional Fit</span>
-            <ShieldCheck className="w-3.5 h-3.5 text-[#1E8E5A]" />
-          </div>
+          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>Positional Fit</div>
           <div className="font-mono text-2xl font-semibold text-[#1E8E5A]">
             {xiAggregates.naturalCount} / 11
           </div>
@@ -793,10 +781,7 @@ export function OverviewView() {
         </div>
 
         <div className="p-4 space-y-1.5">
-          <div className="flex items-center justify-between gap-1">
-            <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Avg xT / 90</span>
-            <Zap className="w-3.5 h-3.5 text-[#E11D48]" />
-          </div>
+          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Avg xT / 90</div>
           <div className={`font-mono text-2xl font-semibold ${theme.goldText}`}>
             {xiAggregates.avgXT.toFixed(3)}
           </div>
@@ -807,10 +792,7 @@ export function OverviewView() {
         </div>
 
         <div className="p-4 space-y-1.5">
-          <div className="flex items-center justify-between gap-1">
-            <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Pressing / 90</span>
-            <Flame className="w-3.5 h-3.5 text-[#D4A259]" />
-          </div>
+          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Pressing / 90</div>
           <div className="font-mono text-2xl font-semibold">
             {xiAggregates.avgPressures.toFixed(1)}
           </div>
@@ -823,10 +805,7 @@ export function OverviewView() {
         </div>
 
         <div className="p-4 space-y-1.5">
-          <div className="flex items-center justify-between gap-1">
-            <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>Build-Up Pass %</span>
-            <Activity className={`w-3.5 h-3.5 ${theme.muted}`} />
-          </div>
+          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>Build-Up Pass %</div>
           <div className="font-mono text-2xl font-semibold">
             {xiAggregates.avgPassPct.toFixed(1)}%
           </div>
@@ -839,10 +818,7 @@ export function OverviewView() {
         </div>
 
         <div className="p-4 col-span-2 lg:col-span-1 space-y-1.5">
-          <div className="flex items-center justify-between gap-1">
-            <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Goals / npXG</span>
-            <Target className="w-3.5 h-3.5 text-[#E11D48]" />
-          </div>
+          <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>XI Goals / npXG</div>
           <div className="font-mono text-2xl font-semibold">
             {xiAggregates.totalGoals} <span className={`text-sm font-normal ${theme.muted}`}>({xiAggregates.totalNpXG.toFixed(1)})</span>
           </div>

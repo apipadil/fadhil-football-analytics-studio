@@ -7,10 +7,7 @@ import {
   ExternalLink,
   Copy,
   Check,
-  GraduationCap,
-  Award,
   BookOpen,
-  Code2,
   MapPin,
   CheckCircle2
 } from 'lucide-react';
@@ -27,6 +24,7 @@ import {
   generateScoutingVerdict
 } from '../utils/scoutingIntelligence.js';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
+import { InstitutionLogo, TabPartnerLogoStrip } from './BrandLogos';
 
 export function DossierView() {
   const { theme, darkMode, showToast } = usePerformance();
@@ -87,31 +85,28 @@ export function DossierView() {
 
   return (
     <div className="space-y-6">
-      {/* Candidate Header with Real Profile Photo + FASE Lab Logo */}
+      {/* Candidate Header with Circular Profile Photo + FASE Lab Logo */}
       <section className={`border border-t-2 border-t-[#E11D48] overflow-hidden ${theme.surface}`}>
         <div className={`p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6 border-b ${theme.divider}`}>
           <div className="flex flex-col sm:flex-row items-start gap-5 max-w-3xl">
             <div className="relative shrink-0">
-              <div className={`w-24 h-24 sm:w-28 sm:h-28 overflow-hidden border-2 ${darkMode ? 'border-[#F4F2EC]/25 bg-[#14181F]' : 'border-[#111318] bg-[#ECE9E1]'}`}>
+              <div className={`w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 ${darkMode ? 'border-[#F4F2EC]/30 bg-[#14181F]' : 'border-[#111318] bg-[#ECE9E1]'}`}>
                 <img
                   src="./fadhil-profile.jpg"
                   alt="Fadhil Afif — Applied Sports Scientist & S&C Coach"
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover object-center"
                 />
               </div>
               <img
                 src="./fase-lab-logo.svg"
                 alt="FASE Lab Logo"
-                className={`w-8 h-8 border-2 absolute -bottom-2 -right-2 ${darkMode ? 'border-[#14181F]' : 'border-white'}`}
+                className={`w-8 h-8 rounded-full border-2 absolute -bottom-1 -right-1 ${darkMode ? 'border-[#14181F]' : 'border-white'}`}
               />
             </div>
 
             <div className="space-y-2 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
-                  <span className="w-2 h-2 bg-[#E11D48] inline-block" />
-                  FASE Lab Creator · Applied Sports Science
-                </span>
+              <TabPartnerLogoStrip partners={['statsbomb', 'skillcorner']} darkMode={darkMode} />
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 <span className={`inline-flex items-center gap-1 text-[11px] font-mono ${theme.muted}`}>
                   <MapPin className="w-3 h-3" />
                   Jakarta, Indonesia · Open to International Relocation
@@ -184,20 +179,13 @@ export function DossierView() {
         </div>
 
         <div className={`grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x ${theme.divider}`}>
-          {CANDIDATE_PROFILE.highlights.map((h, idx) => {
-            const Icons = [GraduationCap, Award, BookOpen, Code2];
-            const Icon = Icons[idx] || Award;
-            return (
-              <div key={h.label} className="p-4 space-y-1">
-                <div className="flex items-center justify-between gap-1.5">
-                  <span className={`text-[11px] font-mono uppercase ${theme.muted}`}>{h.label}</span>
-                  <Icon className="w-3.5 h-3.5 text-[#E11D48] shrink-0" />
-                </div>
-                <div className={`font-serif text-lg tabular-nums ${theme.goldText}`}>{h.value}</div>
-                <div className={`text-xs ${theme.mutedStrong}`}>{h.sub}</div>
-              </div>
-            );
-          })}
+          {CANDIDATE_PROFILE.highlights.map((h) => (
+            <div key={h.label} className="p-4 space-y-0.5">
+              <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>{h.label}</div>
+              <div className={`font-serif text-lg tabular-nums ${theme.goldText}`}>{h.value}</div>
+              <div className={`text-xs ${theme.mutedStrong}`}>{h.sub}</div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -338,31 +326,45 @@ export function DossierView() {
         </section>
       )}
 
-      {/* Experience + Official Citations */}
+      {/* Experience & Education with Institution Logos + Official Citations */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 no-print">
         <section className={`xl:col-span-6 rounded-xs border overflow-hidden ${theme.surface}`}>
           <div className={`px-5 py-4 border-b ${theme.divider}`}>
-            <h3 className="font-serif text-lg">Experience &amp; Education</h3>
+            <h3 className="font-serif text-lg">Experience</h3>
           </div>
           <div className={`divide-y ${theme.divider}`}>
             {CANDIDATE_PROFILE.experience.map((exp) => (
-              <div key={exp.role} className="p-5 space-y-1">
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                  <div className="text-sm font-semibold">{exp.role}</div>
-                  <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>{exp.period}</span>
+              <div key={exp.role} className="p-5 flex items-start gap-3.5">
+                <InstitutionLogo id={exp.logoId} size={40} darkMode={darkMode} />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                    <div className="text-sm font-semibold">{exp.role}</div>
+                    <span className={`text-xs font-mono tabular-nums shrink-0 ${theme.muted}`}>{exp.period}</span>
+                  </div>
+                  <div className={`text-xs ${theme.goldText}`}>{exp.org}</div>
+                  <p className={`text-xs leading-relaxed pt-0.5 ${theme.mutedStrong}`}>{exp.points[0]}</p>
                 </div>
-                <div className={`text-xs ${theme.goldText}`}>{exp.org}</div>
-                <p className={`text-xs leading-relaxed pt-0.5 ${theme.mutedStrong}`}>{exp.points[0]}</p>
               </div>
             ))}
-            <div className="p-5 space-y-1">
-              <div className="text-sm font-semibold">
-                UPI (Bachelor of Sport, B.Sp. in Sport Physical Coaching, GPA 3.90/4.00) · IISMA University of Twente (30 ECTS)
+          </div>
+
+          <div className={`px-5 py-3.5 border-y ${theme.divider} ${theme.surfaceSubtle}`}>
+            <h3 className="font-serif text-lg">Education</h3>
+          </div>
+          <div className={`divide-y ${theme.divider}`}>
+            {(CANDIDATE_PROFILE.education || []).map((edu) => (
+              <div key={edu.degree} className="p-5 flex items-start gap-3.5">
+                <InstitutionLogo id={edu.logoId} size={40} darkMode={darkMode} />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                    <div className="text-sm font-semibold">{edu.degree}</div>
+                    <span className={`text-xs font-mono tabular-nums shrink-0 ${theme.muted}`}>{edu.period}</span>
+                  </div>
+                  <div className={`text-xs ${theme.goldText}`}>{edu.institution}</div>
+                  <p className={`text-xs leading-relaxed pt-0.5 ${theme.mutedStrong}`}>{edu.detail}</p>
+                </div>
               </div>
-              <p className={`text-xs ${theme.muted}`}>
-                Grade A Undergraduate Thesis (rowing ergometer predictors of 2000m PELATDA performance) · Runner-Up (2nd Place), PILMAPRES 2022 FPOK UPI · GIS &amp; Earth Observation Science (Faculty of ITC).
-              </p>
-            </div>
+            ))}
           </div>
         </section>
 

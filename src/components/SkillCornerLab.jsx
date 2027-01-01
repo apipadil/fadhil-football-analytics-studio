@@ -8,15 +8,11 @@ import {
   Loader2,
   AlertTriangle,
   Search,
-  RotateCcw,
-  Gauge,
-  Zap,
-  Flame,
-  Activity,
-  Footprints
+  RotateCcw
 } from 'lucide-react';
 import { usePerformance } from '../context/PerformanceContext';
 import { PlayerSearchPicker } from './PlayerSearchPicker';
+import { TabPartnerLogoStrip } from './BrandLogos';
 import { fetchSkillCornerData, getCachedSkillCornerData } from '../services/skillcornerClient.js';
 
 function getNestedValue(player, section, key) {
@@ -308,17 +304,14 @@ export function SkillCornerLab() {
     <div className="space-y-6">
       {/* Editorial Header */}
       <div className={`pb-5 border-b-2 flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${darkMode ? 'border-[#F4F2EC]/25' : 'border-[#111318]'}`}>
-        <div>
+        <div className="space-y-2">
+          <TabPartnerLogoStrip partners={['skillcorner', 'aleague']} darkMode={darkMode} />
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
-              <span className="w-2 h-2 bg-[#E11D48] inline-block" />
-              {meta.source} · {meta.competition} {meta.season}
-            </span>
             <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>
               {meta.playerProfiles} player-role profiles · {meta.teamsCount} clubs · Broadcast Tracking
             </span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl mt-1.5">Physical &amp; Off-Ball Tracking</h2>
+          <h2 className="font-serif text-3xl sm:text-4xl">Physical &amp; Off-Ball Tracking</h2>
           <p className={`text-sm mt-1.5 max-w-2xl ${theme.muted}`}>
             Broadcast camera tracking of top sprint speed, fast running, and movement without the ball — showing the physical work event data cannot see.
           </p>
@@ -381,32 +374,24 @@ export function SkillCornerLab() {
 
       {/* 5-Column Physical & Off-Ball KPI Strip */}
       <section className={`border border-t-2 border-t-[#E11D48] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x tabular-nums ${theme.surface} ${theme.divider}`}>
-        {kpiCards.map((c, idx) => {
-          const Icons = [Gauge, Zap, Flame, Footprints, Activity];
-          const Icon = Icons[idx] || Activity;
-          return (
-            <div key={c.label} className="p-4 space-y-1">
-              <div className="flex items-center justify-between gap-1.5">
-                <span className={`text-[11px] font-medium ${theme.muted}`}>{c.label}</span>
-                <Icon className={`w-3.5 h-3.5 shrink-0 ${c.accent ? 'text-[#E11D48]' : theme.muted}`} />
-              </div>
-              <div className={`font-mono text-xl font-semibold ${c.accent ? theme.goldText : ''}`}>{c.val}</div>
-              <div className={`text-[11px] font-mono ${theme.mutedStrong}`}>
-                {c.rank ? `Rank #${c.rank.rank} of ${c.rank.total} ${primary.position}` : '—'}
-              </div>
-              <div className={`text-[10px] font-mono ${theme.muted}`}>{c.sub}</div>
+        {kpiCards.map((c) => (
+          <div key={c.label} className="p-4 space-y-1">
+            <div className={`text-[11px] font-medium ${theme.muted}`}>{c.label}</div>
+            <div className={`font-mono text-xl font-semibold ${c.accent ? theme.goldText : ''}`}>{c.val}</div>
+            <div className={`text-[11px] font-mono ${theme.mutedStrong}`}>
+              {c.rank ? `Rank #${c.rank.rank} of ${c.rank.total} ${primary.position}` : '—'}
             </div>
-          );
-        })}
+            <div className={`text-[10px] font-mono ${theme.muted}`}>{c.sub}</div>
+          </div>
+        ))}
       </section>
 
       {/* Interactive Speedometer Arc Gauges & Running Intensity Zone Telemetry */}
       <section className={`border p-5 space-y-4 ${theme.surface}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="inline-flex items-center gap-1.5 opta-kicker text-[#E11D48]">
-              <Gauge className="w-3 h-3" />
-              <span>Locomotor Telemetry · Peak Speed &amp; Intensity Zones</span>
+            <div className="opta-kicker text-[#E11D48]">
+              Locomotor Telemetry · Peak Speed &amp; Intensity Zones
             </div>
             <h3 className="font-serif text-xl mt-0.5">Peak Sprint Velocity (PSV99) &amp; Running Split</h3>
           </div>
