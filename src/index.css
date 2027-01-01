@@ -95,7 +95,7 @@ input[type="range"] {
 
 @page {
   size: A4 portrait;
-  margin: 11mm;
+  margin: 10mm;
 }
 
 @media print {
@@ -112,11 +112,15 @@ input[type="range"] {
   }
 
   html,
-  body {
-    background: #F6F3EC !important;
+  body,
+  #root,
+  #root > div {
+    background: #FFFFFF !important;
     color: #0F172A !important;
     font-size: 10.5px !important;
-    line-height: 1.42 !important;
+    line-height: 1.45 !important;
+    min-height: 0 !important;
+    height: auto !important;
   }
 
   main {
@@ -124,35 +128,131 @@ input[type="range"] {
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
   }
 
+  /* FASE Lab LinkedIn-Editorial Publication Masthead */
   main::before {
     content: "FASE LAB  ·  APPLIED SPORTS SCIENCE & FOOTBALL ANALYTICS  ·  apipadil.github.io/fadhil-football-analytics-studio";
     display: block;
-    background: #11151E !important;
-    color: #F4F2EC !important;
+    background: #0F172A !important;
+    color: #F8FAFC !important;
     font-family: var(--font-data);
-    font-size: 9px;
+    font-size: 8.8px;
     font-weight: 700;
     letter-spacing: 0.14em;
-    padding: 7px 12px;
+    padding: 8px 14px;
     margin-bottom: 12px;
     border-bottom: 3px solid #E11D48 !important;
   }
 
+  /* Clean Print Footer */
+  main::after {
+    content: "FASE Lab Technical Brief  ·  100% Real Open Data (Hudl StatsBomb UEFA Euro 2024 & SkillCorner A-League 24/25)  ·  Contact: afif7145@gmail.com";
+    display: block;
+    margin-top: 12px;
+    padding-top: 6px;
+    border-top: 1px solid #CBD5E1 !important;
+    color: #64748B !important;
+    font-family: var(--font-data);
+    font-size: 8px;
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  /* Force crisp light-editorial cards even when printed from Dark Mode */
   section,
   .print-keep {
     break-inside: avoid;
     page-break-inside: avoid;
     background: #FFFFFF !important;
     color: #0F172A !important;
-    border: 1px solid #CFC9BC !important;
+    border: 1px solid #CBD5E1 !important;
+    border-top: 3px solid #E11D48 !important;
     box-shadow: none !important;
-    margin-bottom: 10px !important;
+    margin-bottom: 12px !important;
   }
 
-  h1, h2, h3 {
+  /* Neutralize dark-mode text & surface tokens inside print */
+  section *,
+  .print-keep * {
+    border-color: #E2E8F0 !important;
+  }
+
+  section p,
+  section li,
+  section div,
+  section span,
+  section td,
+  section th,
+  .print-keep p,
+  .print-keep li,
+  .print-keep div,
+  .print-keep span {
+    color: #1E293B !important;
+  }
+
+  section h1,
+  section h2,
+  section h3,
+  section strong,
+  .print-keep h1,
+  .print-keep h2,
+  .print-keep h3,
+  .print-keep strong {
     color: #0F172A !important;
+  }
+
+  /* Preserve crimson editorial accents */
+  .opta-kicker,
+  .print-accent {
+    color: #BE123C !important;
+  }
+
+  /* Editorial light-ivory callout band (replaces dark summary box in print) */
+  .print-callout {
+    background: #F6F3EC !important;
+    border-left: 3px solid #E11D48 !important;
+    border-top: 1px solid #E2E8F0 !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+  }
+
+  /* Dark-navy section header band for LinkedIn-carousel contrast */
+  .print-dark-band {
+    background: #0F172A !important;
+    border-bottom: 2px solid #E11D48 !important;
+  }
+
+  .print-dark-band,
+  .print-dark-band * {
+    color: #F8FAFC !important;
+  }
+
+  .print-dark-band .print-band-muted {
+    color: #CBD5E1 !important;
+  }
+
+  /* Clean print credential pills */
+  .print-pill {
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    color: #0F172A !important;
+  }
+
+  .print-grid-4 {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .print-grid-5 {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+
+  .print-grid-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
   svg {

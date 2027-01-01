@@ -109,30 +109,31 @@ export function DossierView() {
                 </span>
               </div>
               <h2 className="font-serif text-3xl leading-tight">{CANDIDATE_PROFILE.name}</h2>
-              <p className={`text-xs font-mono ${theme.muted}`}>{CANDIDATE_PROFILE.title} · {CANDIDATE_PROFILE.subtitle}</p>
-              <p className={`font-editorial text-[15px] leading-relaxed pt-1 ${theme.mutedStrong}`}>
+              <p className={`text-xs font-mono font-medium ${theme.mutedStrong}`}>{CANDIDATE_PROFILE.title}</p>
+              <p className={`text-xs font-mono ${theme.muted}`}>{CANDIDATE_PROFILE.subtitle}</p>
+              <p className={`font-editorial text-[14.5px] leading-relaxed pt-1 ${theme.mutedStrong}`}>
                 {CANDIDATE_PROFILE.summary}
               </p>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
                 <a
                   href="https://doi.org/10.17509/scesj.v2i2.109272"
                   target="_blank"
                   rel="noreferrer"
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] font-mono transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+                  className={`print-pill inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] font-mono transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
                 >
                   <BookOpen className="w-3 h-3 text-[#E11D48]" />
                   <span>SCESJ 2024 First-Author DOI</span>
-                  <ExternalLink className="w-2.5 h-2.5" />
+                  <ExternalLink className="w-2.5 h-2.5 no-print" />
                 </a>
                 <a
                   href="https://github.com/apipadil/performance-lab"
                   target="_blank"
                   rel="noreferrer"
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] font-mono transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
+                  className={`print-pill inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] font-mono transition-colors ${theme.surfaceSubtle} ${theme.hover}`}
                 >
                   <CheckCircle2 className="w-3 h-3 text-[#1E8E5A]" />
                   <span>Performance-Lab · 166 pytest CI</span>
-                  <ExternalLink className="w-2.5 h-2.5" />
+                  <ExternalLink className="w-2.5 h-2.5 no-print" />
                 </a>
               </div>
             </div>
@@ -174,11 +175,11 @@ export function DossierView() {
           </div>
         </div>
 
-        <div className={`grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x ${theme.divider}`}>
+        <div className={`print-grid-4 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x ${theme.divider}`}>
           {CANDIDATE_PROFILE.highlights.map((h) => (
             <div key={h.label} className="p-4 space-y-0.5">
               <div className={`text-[11px] font-mono uppercase ${theme.muted}`}>{h.label}</div>
-              <div className={`font-serif text-lg tabular-nums ${theme.goldText}`}>{h.value}</div>
+              <div className={`print-accent font-serif text-lg tabular-nums ${theme.goldText}`}>{h.value}</div>
               <div className={`text-xs ${theme.mutedStrong}`}>{h.sub}</div>
             </div>
           ))}
@@ -188,18 +189,18 @@ export function DossierView() {
       {/* Print-Ready 1-Page A4 Euro 2024 Scouting Brief */}
       {briefPlayer && briefVerdict && (
         <section className={`border border-t-2 border-t-[#E11D48] overflow-hidden print-keep ${theme.surface}`}>
-          <div className={`px-5 py-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${theme.divider}`}>
+          <div className={`print-dark-band px-5 py-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${theme.divider}`}>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${theme.tag}`}>
                   UEFA Euro 2024 · Hudl StatsBomb Open Data
                 </span>
-                <span className={`text-xs font-mono tabular-nums ${theme.muted}`}>
+                <span className={`print-band-muted text-xs font-mono tabular-nums ${theme.muted}`}>
                   1-Page A4 Scouting Brief
                 </span>
               </div>
               <h3 className="font-serif text-lg mt-1">
-                {briefPlayer.name} <span className={`font-normal text-sm ${theme.muted}`}>· {briefPlayer.team} ({briefPlayer.exactRole}, {briefPlayer.position})</span>
+                {briefPlayer.name} <span className={`print-band-muted font-normal text-sm ${theme.muted}`}>· {briefPlayer.team} ({briefPlayer.exactRole}, {briefPlayer.position})</span>
               </h3>
             </div>
 
@@ -234,10 +235,10 @@ export function DossierView() {
             </div>
           </div>
 
-          <div className={`grid grid-cols-2 sm:grid-cols-5 border-b divide-y sm:divide-y-0 sm:divide-x tabular-nums ${theme.divider}`}>
+          <div className={`print-grid-5 grid grid-cols-2 sm:grid-cols-5 border-b divide-y sm:divide-y-0 sm:divide-x tabular-nums ${theme.divider}`}>
             <div className="px-4 py-3">
               <div className={`text-[11px] ${theme.muted}`}>Role Fit ({briefVerdict.rolePreset.shortLabel})</div>
-              <div className={`font-mono text-base font-semibold mt-0.5 ${theme.goldText}`}>
+              <div className={`print-accent font-mono text-base font-semibold mt-0.5 ${theme.goldText}`}>
                 {briefVerdict.roleFitScore}/100
               </div>
             </div>
@@ -289,16 +290,16 @@ export function DossierView() {
           </div>
 
           {/* Plain-English Lead inside A4 Brief */}
-          <div className={`px-5 py-3.5 border-b ${theme.divider} ${theme.surfaceSubtle}`}>
-            <div className="opta-kicker text-[#E11D48] mb-0.5">Summary</div>
+          <div className={`print-callout px-5 py-3.5 border-b ${theme.divider} ${theme.surfaceSubtle}`}>
+            <div className="opta-kicker text-[#E11D48] mb-0.5">Executive Summary</div>
             <p className={`font-editorial text-[14.5px] leading-relaxed ${theme.mutedStrong}`}>
               {briefVerdict.plainSummary}
             </p>
           </div>
 
-          <div className={`grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>
+          <div className={`print-grid-3 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${theme.divider}`}>
             <div className="p-4 space-y-1.5">
-              <div className={`text-xs font-mono font-semibold ${theme.goldText}`}>Strengths</div>
+              <div className={`print-accent text-xs font-mono font-semibold ${theme.goldText}`}>Strengths</div>
               <ul className="space-y-1 text-xs leading-snug">
                 {briefVerdict.strengths.map((s) => (
                   <li key={s} className={theme.mutedStrong}>· {s}</li>
