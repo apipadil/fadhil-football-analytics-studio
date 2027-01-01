@@ -700,7 +700,7 @@ export function SkillCornerLab() {
       </div>
 
       {/* Full A-League 2024/25 Leaderboard */}
-      <section className={`rounded-xs border border-t-2 ${darkMode ? 'border-t-[#F4F2EC]/30' : 'border-t-[#111318]'} overflow-hidden ${theme.surface}`}>
+      <section className={`border border-t-2 ${darkMode ? 'border-t-[#F4F2EC]/30' : 'border-t-[#111318]'} overflow-hidden ${theme.surface}`}>
         <div className={`px-5 py-4 border-b flex flex-col md:flex-row md:items-center justify-between gap-3 ${theme.divider}`}>
           <div>
             <h3 className="font-serif text-lg">A-League 2024/25 Physical &amp; Off-Ball Screener</h3>
